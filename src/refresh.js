@@ -26,7 +26,8 @@ const KINDS = {
   // p.libraryInfo = { checkedAt, lastLogin, q: [library quest ids], a: [attunement quest ids] }
   // `a` was added later: records fetched before that are fetched again once.
   // p.gearInfo = { checkedAt, lastLogin, g: [{ s: slot, id, h }] }
-  gear: { field: 'gearInfo', minLevel: 10, path: '/equipment', fromRaw: (raw) => ({ g: slimGear(raw?.equipped_items) }) },
+  // Gear stored before item quality was kept (no `q`) is fetched again once.
+  gear: { field: 'gearInfo', minLevel: 10, path: '/equipment', fromRaw: (raw) => ({ g: slimGear(raw?.equipped_items) }), outdated: (t) => Array.isArray(t.g) && t.g.some((i) => !('q' in i)) },
   library: { field: 'libraryInfo', minLevel: 10, path: '/quests/completed', fromRaw: (raw) => ({ q: libraryQuests(raw), a: attunementQuests(raw) }), outdated: (t) => Array.isArray(t.q) && !Array.isArray(t.a) },
 };
 

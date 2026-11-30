@@ -19,14 +19,17 @@
   const now = () => Date.now() + state.serverOffset;
   const rankOf = (p) => (p.rank == null ? 999 : p.rank);
   // The level sort orders level 60s by item level; their item level is tinted to show it.
-  const SUBSORT_TIP = 'Level 60s are ordered by item level';
+  const SUBSORT_TIP = 'Level 60s are ordered by item level, then epic and rare count';
   const ilvlKey = (p) => state.sort === 'level' && p.data?.level === MAX_LEVEL;
   const ilvlOf = (p) => p.data?.itemLevelExact ?? p.data?.itemLevel ?? -1;
+  // Equal item levels: more epics, then more rares, first; unknown gear quality sorts last.
+  const byQuality = (a, b) => (b.data?.gearQuality?.epic ?? -1) - (a.data?.gearQuality?.epic ?? -1)
+    || (b.data?.gearQuality?.rare ?? -1) - (a.data?.gearQuality?.rare ?? -1);
 
   const sorters = {
-    // Level 60s are ordered by item level (unrounded) within the level.
+    // Level 60s are ordered by item level (unrounded) within the level, then by epic and rare count.
     level: (a, b) => (b.data?.level ?? -1) - (a.data?.level ?? -1)
-      || (a.data?.level === MAX_LEVEL ? ilvlOf(b) - ilvlOf(a) : 0)
+      || (a.data?.level === MAX_LEVEL ? ilvlOf(b) - ilvlOf(a) || byQuality(a, b) : 0)
       || (b.data?.experience ?? 0) - (a.data?.experience ?? 0) || displayName(a).localeCompare(displayName(b)),
     rank: (a, b) => rankOf(a) - rankOf(b) || sorters.level(a, b),
     name: (a, b) => displayName(a).localeCompare(displayName(b)),

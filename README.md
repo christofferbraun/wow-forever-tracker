@@ -126,7 +126,9 @@ logout), so the site computes item level itself:
   If Blizzard still sends an item level for a character, that one is used.
 
 Level 60s are ordered by item level on the roster's default sort, labelled **Level › ilvl**; the item level of
-the 60s is highlighted and the Item Level column header shows a ▾ while that sort is on.
+the 60s is highlighted and the Item Level column header shows a ▾ while that sort is on. Two 60s with exactly
+the same item level are ordered by epic items worn, then rare items worn (shirt and tabard aside), from the same
+`/equipment` fetch, so no extra API calls.
 
 ## Roles (Tank / Healer / DPS)
 

@@ -21,7 +21,7 @@ const { Refresher } = require('./src/refresh');
 const leaderboards = require('./src/leaderboards');
 const { bookCount } = require('./src/library');
 const attunement = require('./src/attunement');
-const { ItemLevels } = require('./src/itemlevel');
+const { ItemLevels, gearQuality } = require('./src/itemlevel');
 
 const store = new Store(config.dataDir);
 const client = new BlizzardClient(config);
@@ -132,6 +132,8 @@ function withItemLevel(p, data) {
   const blizzard = data.itemLevel ?? data.equippedItemLevel ?? null;
   return {
     ...data,
+    // { epic, rare } items worn: tiebreak for equal item levels; null until known.
+    gearQuality: gearQuality(p.gearInfo?.g),
     itemLevel: blizzard ?? (computed == null ? null : Math.floor(computed)),
     itemLevelExact: blizzard != null && (computed == null || Math.floor(computed) !== blizzard) ? blizzard : computed,
   };

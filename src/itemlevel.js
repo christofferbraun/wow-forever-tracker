@@ -31,11 +31,26 @@ const USER_AGENT = 'wow-forever-tracker (guild roster site; +https://github.com/
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Slim gear list kept per player: [{ s: slot, id, h: 1 if two-hander }]. */
+/** Slim gear list kept per player: [{ s: slot, id, h: 1 if two-hander, q: quality ("epic", "rare"…) }]. */
 function slimGear(items) {
   return (Array.isArray(items) ? items : [])
-    .map((e) => ({ s: e.slot?.type ?? e.slot ?? null, id: Number(e.item?.id ?? e.id) || null, h: (e.inventory_type?.type ?? e.inv) === 'TWOHWEAPON' ? 1 : 0 }))
+    .map((e) => ({
+      s: e.slot?.type ?? e.slot ?? null,
+      id: Number(e.item?.id ?? e.id) || null,
+      h: (e.inventory_type?.type ?? e.inv) === 'TWOHWEAPON' ? 1 : 0,
+      q: String(e.quality?.type ?? e.quality ?? '').toLowerCase() || null,
+    }))
     .filter((i) => i.s && i.id);
+}
+
+/**
+ * Epic and rare items worn (shirt and tabard aside), the tiebreak for equal item levels.
+ * Null when unknown, e.g. gear stored before quality was kept.
+ */
+function gearQuality(gear) {
+  if (!Array.isArray(gear) || gear.some((i) => !('q' in i))) return null;
+  const worn = gear.filter((i) => i.s !== 'SHIRT' && i.s !== 'TABARD');
+  return { epic: worn.filter((i) => i.q === 'epic').length, rare: worn.filter((i) => i.q === 'rare').length };
 }
 
 /** Unrounded equipped item level, or null if any counted item's level is unknown. */
@@ -153,4 +168,4 @@ class ItemLevels {
   }
 }
 
-module.exports = { ItemLevels, slimGear, equippedItemLevel, SKIP_SLOTS };
+module.exports = { ItemLevels, slimGear, gearQuality, equippedItemLevel, SKIP_SLOTS };
