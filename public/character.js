@@ -421,15 +421,26 @@
     const learned = new Map();
     for (const tree of d.talents?.trees || []) {
       for (const t of tree.talents) {
-        if (t.id) learned.set(`id:${t.id}`, t.rank || 0);
-        if (t.name) learned.set(`name:${t.name}`, t.rank || 0);
+        if (t.id) learned.set(`id:${t.id}`, t);
+        if (t.name) learned.set(`name:${t.name}`, t);
       }
     }
-    const rankOf = (n) => learned.get(`id:${n.talentId}`) ?? learned.get(`name:${n.name}`) ?? 0;
+    const learnedOf = (n) => learned.get(`id:${n.talentId}`) ?? learned.get(`name:${n.name}`) ?? null;
     talentNodes = new Map();
 
+    // The character's own profile is newer than the cached tree: after a talent hotfix it has the new
+    // name and text first, so those win for talents the character has.
+    const withLearned = (n) => {
+      const t = learnedOf(n);
+      const rank = Math.min(t?.rank || 0, n.max);
+      if (!t || !rank) return { ...n, rank };
+      const ranks = n.ranks.slice();
+      if (t.desc) ranks[rank - 1] = t.desc;
+      return { ...n, name: t.name || n.name, ranks, rank };
+    };
+
     const trees = layout.map((tree) => {
-      const nodes = tree.nodes.map((n) => ({ ...n, rank: Math.min(rankOf(n), n.max) }));
+      const nodes = tree.nodes.map(withLearned);
       const points = nodes.reduce((s, n) => s + n.rank, 0);
       return { ...tree, nodes, points };
     });

@@ -6,21 +6,36 @@
  *   /data/wow/talent-tree/{tree}/playable-specialization/{spec}   one spec tree: nodes with
  *        display_row/display_col, ranks (one tooltip per rank), locked_by/unlocks
  *   /data/wow/media/spell/{id}                                    talent icons
- * Static data only changes with game patches, so trees are kept for a week and icons for good.
+ * Blizzard also changes talents with server-side hotfixes (the Balance tree on Nov 25, 2026), so
+ * trees are kept for a day and icons (one per spell, so a new talent gets its own) for good.
  */
 
 const fs = require('node:fs');
 const path = require('node:path');
 const { RateLimitError } = require('./blizzard');
 
-const TREE_TTL = 7 * 24 * 3600e3;
+const TREE_TTL = 24 * 3600e3;
+// Bump to refetch every cached tree on the next deploy (e.g. after a mapping change).
+const TREE_VERSION = 2;
 const ICON_RETRY = 24 * 3600e3;
 
 const arr = (x) => (Array.isArray(x) ? x : []);
 const str = (x) => (typeof x === 'string' && x.trim() ? x.replace(/\r\n/g, '\n').trim() : null);
 
+/**
+ * When Blizzard cuts a talent's ranks it can leave the old ones in the static data as copies of the
+ * new top rank (Improved Starfire went from 5 to 2 points on Nov 25, 2026; ranks 3-5 still repeat
+ * rank 2). Trailing ranks that repeat the one before are dropped. No other talent repeats a rank.
+ */
+function trimRepeatedRanks(ranks) {
+  const text = (r) => str(r?.tooltip?.spell_tooltip?.description);
+  let n = ranks.length;
+  while (n > 1 && text(ranks[n - 1]) && text(ranks[n - 1]) === text(ranks[n - 2])) n--;
+  return ranks.slice(0, n);
+}
+
 function mapNode(node) {
-  const ranks = arr(node.ranks);
+  const ranks = trimRepeatedRanks(arr(node.ranks));
   const tip = ranks[0]?.tooltip || {};
   const spell = tip.spell_tooltip || {};
   return {
@@ -85,7 +100,7 @@ class TalentTrees {
   /** { specs: [{ treeId, specId, name }], classes: [{ treeId, name }] } for a region, in Blizzard's order. */
   async index(region) {
     const cached = this.state.index[region];
-    if (cached && Date.now() - cached.fetchedAt < TREE_TTL) return cached;
+    if (cached && Date.now() - cached.fetchedAt < TREE_TTL && cached.v === TREE_VERSION) return cached;
     return this.once(`index:${region}`, async () => {
       const r = await this.client.request(region, '/data/wow/talent-tree/index', { namespace: 'static' });
       if (r.status !== 200) {
@@ -100,7 +115,7 @@ class TalentTrees {
         const m = /talent-tree\/(\d+)/.exec(t?.key?.href || '');
         return m ? { treeId: Number(m[1]), name: str(t.name) } : null;
       }).filter(Boolean);
-      this.state.index[region] = { fetchedAt: Date.now(), specs, classes };
+      this.state.index[region] = { v: TREE_VERSION, fetchedAt: Date.now(), specs, classes };
       this.scheduleSave();
       return this.state.index[region];
     });
@@ -109,8 +124,7 @@ class TalentTrees {
   async tree(region, treeId, specId) {
     const key = `${region}:${specId}`;
     const cached = this.state.trees[key];
-    // Entries cached before positions were kept (no "x") are refetched.
-    if (cached && Date.now() - cached.fetchedAt < TREE_TTL && cached.nodes.every((n) => 'x' in n)) return cached;
+    if (cached && Date.now() - cached.fetchedAt < TREE_TTL && cached.v === TREE_VERSION) return cached;
     return this.once(`tree:${key}`, async () => {
       const r = await this.client.request(region, `/data/wow/talent-tree/${treeId}/playable-specialization/${specId}`, { namespace: 'static' });
       if (r.status !== 200) {
@@ -118,7 +132,7 @@ class TalentTrees {
         throw new Error(`talent tree ${treeId}/${specId}: HTTP ${r.status}`);
       }
       const nodes = arr(r.data?.spec_talent_nodes).map(mapNode);
-      this.state.trees[key] = { fetchedAt: Date.now(), specId, name: str(r.data?.name), nodes };
+      this.state.trees[key] = { v: TREE_VERSION, fetchedAt: Date.now(), specId, name: str(r.data?.name), nodes };
       this.scheduleSave();
       return this.state.trees[key];
     });

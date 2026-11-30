@@ -98,6 +98,11 @@ On Forever the item lookup (`/data/wow/item/{id}`) returns 404 for most items, b
 already carries everything a tooltip needs, so it isn't used. The admin **API probe** panel shows the raw
 responses for any character if you want to check what Blizzard sends.
 
+Talent trees are drawn from Blizzard's static talent data, kept for a day (Blizzard changes talents with
+server-side hotfixes, like the Balance tree on Nov 25, 2026). Until a tree is refetched, the character's own
+profile supplies the name and text of the talents they have. Ranks Blizzard left behind as repeats of the
+top rank (Improved Starfire, cut from 5 to 2) are dropped.
+
 ## Item level
 
 Since the Forever client update of Nov 24, 2026 Blizzard's API no longer sends `average_item_level`,
