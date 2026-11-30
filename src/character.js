@@ -70,6 +70,7 @@ function mapItem(e) {
     binding: str(e.binding?.name),
     unique: str(e.unique_equipped),
     type: str(e.inventory_type?.name),
+    inv: str(e.inventory_type?.type),
     subclass: e.is_subclass_hidden ? null : str(e.item_subclass?.name),
     armor: str(e.armor?.display?.display_string),
     weapon: e.weapon ? {

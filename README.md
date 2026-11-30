@@ -98,6 +98,30 @@ On Forever the item lookup (`/data/wow/item/{id}`) returns 404 for most items, b
 already carries everything a tooltip needs, so it isn't used. The admin **API probe** panel shows the raw
 responses for any character if you want to check what Blizzard sends.
 
+## Item level
+
+Since the Forever client update of Nov 24, 2026 Blizzard's API no longer sends `average_item_level`,
+`equipped_item_level` or per-item levels. `/equipment` still lists every equipped item id live (it updates on
+logout), so the site computes item level itself:
+
+- **Gear:** each level-10+ character's `/equipment` is fetched in the background, again only after they log
+  out (1 call per play session, or none if their panel was opened since).
+- **Item levels:** looked up once per item id and kept for good in `data/item-levels.json`, since an item's
+  level never changes. Only ids not seen before are looked up (2 at a time, throttled); a failed lookup is
+  retried after 6 hours. After the first fill this is a handful of lookups a day.
+- **Source:** Wowhead's Forever tooltip data
+  (`https://nether.wowhead.com/forever/tooltip/item/{id}?locale=0`, the number after `<!--ilvl-->`). It's
+  free and needs no key, but it's **unofficial and undocumented** (it's what Wowhead's hover tooltips use),
+  so it can change without notice. Blizzard's own item data (`static-forever`) knows only about a quarter
+  of the items players wear, and Classic item data has different values, so neither is used.
+- **Formula** (matches Blizzard's own value on every character that still had one): the sum of the item
+  levels of all equipped slots except shirt, tabard and the ranged/relic slot, with a two-hander counted twice
+  when there's no off hand, divided by 16 (empty slots count as 0). The site shows it rounded down and sorts
+  by the unrounded value. If any counted item's level is unknown it shows `—` rather than a partial value.
+  If Blizzard still sends an item level for a character, that one is used.
+
+Level 60s are ordered by item level on the roster's default (level) sort.
+
 ## Roles (Tank / Healer / DPS)
 
 From level 30 each character's talent split is fetched in the background (1 call each, and again only after
@@ -334,7 +358,8 @@ src/character.js     Character panel data: fetch, trim and cache gear, stats, ta
 src/talents.js       Talent tree layouts and talent icons from Blizzard's static data
 src/raids.js         Raid opening schedule for the header countdown
 src/roles.js         Role guess from talents
-src/refresh.js       Background refresh of talents, statistics and completed quests after each logout
+src/refresh.js       Background refresh of talents, statistics, completed quests and gear after each logout
+src/itemlevel.js     Item level: cached per-item levels (Wowhead Forever tooltips) and the equipped formula
 src/leaderboards.js  Guild leaderboards from in-game statistics
 src/library.js       The 40 library books' quest IDs (Bookworms board)
 src/attunement.js    Raid attunement quest chains (Onyxia's Lair) and progress

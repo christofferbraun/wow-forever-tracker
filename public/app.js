@@ -18,13 +18,17 @@
 
   const now = () => Date.now() + state.serverOffset;
   const rankOf = (p) => (p.rank == null ? 999 : p.rank);
+  const ilvlOf = (p) => p.data?.itemLevelExact ?? p.data?.itemLevel ?? -1;
 
   const sorters = {
-    level: (a, b) => (b.data?.level ?? -1) - (a.data?.level ?? -1) || (b.data?.experience ?? 0) - (a.data?.experience ?? 0) || displayName(a).localeCompare(displayName(b)),
+    // Level 60s are ordered by item level (unrounded) within the level.
+    level: (a, b) => (b.data?.level ?? -1) - (a.data?.level ?? -1)
+      || (a.data?.level === MAX_LEVEL ? ilvlOf(b) - ilvlOf(a) : 0)
+      || (b.data?.experience ?? 0) - (a.data?.experience ?? 0) || displayName(a).localeCompare(displayName(b)),
     rank: (a, b) => rankOf(a) - rankOf(b) || sorters.level(a, b),
     name: (a, b) => displayName(a).localeCompare(displayName(b)),
     class: (a, b) => (a.data?.className || '~').localeCompare(b.data?.className || '~') || sorters.level(a, b),
-    ilvl: (a, b) => (b.data?.itemLevel ?? -1) - (a.data?.itemLevel ?? -1),
+    ilvl: (a, b) => ilvlOf(b) - ilvlOf(a),
     login: (a, b) => (b.data?.lastLogin ?? 0) - (a.data?.lastLogin ?? 0),
     ding: (a, b) => (b.lastDingAt ?? 0) - (a.lastDingAt ?? 0),
     role: (a, b) => (a.role?.label || '~').localeCompare(b.role?.label || '~') || sorters.level(a, b),

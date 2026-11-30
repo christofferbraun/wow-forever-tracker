@@ -21,15 +21,17 @@ const { Refresher } = require('./src/refresh');
 const leaderboards = require('./src/leaderboards');
 const { bookCount } = require('./src/library');
 const attunement = require('./src/attunement');
+const { ItemLevels } = require('./src/itemlevel');
 
 const store = new Store(config.dataDir);
 const client = new BlizzardClient(config);
 const poller = new Poller({ store, client, config });
 const auth = createAuth(config);
 const visits = new Visits(config.dataDir);
+const itemLevels = new ItemLevels({ dataDir: config.dataDir });
 const characters = new CharacterDetails({ client, dataDir: config.dataDir });
 const talentTrees = new TalentTrees({ client, dataDir: config.dataDir });
-const refresher = new Refresher({ store, client });
+const refresher = new Refresher({ store, client, itemLevels });
 // Visitor tracking must never break a page or API response.
 const track = (fn) => { try { fn(); } catch (err) { console.error(`[visits] ${err.message}`); } };
 const { mergedLevel } = Poller;
@@ -120,6 +122,21 @@ function mergedData(p, g) {
   return out;
 }
 
+/**
+ * Blizzard's item level when it still sends one, else computed from live gear (itemlevel.js).
+ * itemLevelExact is the unrounded value, for sorting.
+ */
+function withItemLevel(p, data) {
+  if (!data) return data;
+  const computed = itemLevels.equipped(p.gearInfo?.g);
+  const blizzard = data.itemLevel ?? data.equippedItemLevel ?? null;
+  return {
+    ...data,
+    itemLevel: blizzard ?? (computed == null ? null : Math.floor(computed)),
+    itemLevelExact: blizzard != null && (computed == null || Math.floor(computed) !== blizzard) ? blizzard : computed,
+  };
+}
+
 function levelsGained24h(p, level, now) {
   const hist = p.levelHistory || [];
   if (level == null || !hist.length) return 0;
@@ -150,7 +167,7 @@ function attunementsFor(p, data) {
 }
 
 function publicPlayer(p, g, now = Date.now()) {
-  const data = mergedData(p, g);
+  const data = withItemLevel(p, mergedData(p, g));
   const dings = (p.levelHistory || []).filter((h) => !h.initial);
   const inGuild = inConfiguredGuild(p, g);
   return {
@@ -305,6 +322,8 @@ app.get('/api/characters/:slug', async (req, res) => {
     const keep = new Set(store.list().map((x) => x.id));
     const details = await characters.get(p, keep);
     refresher.recordDetails(p, details);
+    // Blizzard no longer sends per-item levels; fill them from the item level cache.
+    if (details.gear) await itemLevels.fill(details.gear);
     // The class's talent tree layouts (static data, cached); the panel falls back to a list without them.
     let talentLayout = null;
     try {
@@ -313,7 +332,8 @@ app.get('/api/characters/:slug', async (req, res) => {
     } catch (err) {
       console.error(`[talents] ${p.slug}: ${err.message}`);
     }
-    res.json({ player, render: p.media?.main || null, ...details, talentLayout });
+    // Re-read the player: the fetch above may have brought newer gear (item level).
+    res.json({ player: publicPlayer(p, g), render: p.media?.main || null, ...details, talentLayout });
   } catch (err) {
     const status = err instanceof NotVisibleError ? 404 : 502;
     if (status === 502) console.error(`[characters] ${p.slug}: ${err.message}`);

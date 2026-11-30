@@ -3,7 +3,8 @@
 /**
  * Background refresh of per-character extras the roster pages need for everyone, not just
  * characters someone opened: talent splits (roles), in-game statistics (leaderboards) and
- * completed library-book and raid attunement quests (leaderboards, attunement).
+ * completed library-book and raid attunement quests (leaderboards, attunement), and equipped
+ * item ids (item level; levels of item ids not seen before are then looked up in itemlevel.js).
  * Blizzard only updates these on logout, so each is fetched again only after the poller sees
  * a newer last login (or once a week). That's 1 call per kind per play session.
  */
@@ -13,6 +14,7 @@ const { mapTalents, mapFun } = require('./character');
 const { pickStats } = require('./leaderboards');
 const { libraryQuests } = require('./library');
 const { attunementQuests } = require('./attunement');
+const { slimGear } = require('./itemlevel');
 
 const slimTrees = (talents) => (talents?.trees || []).map((t) => ({ name: t.name, points: t.points || 0 }));
 
@@ -23,13 +25,16 @@ const KINDS = {
   fun: { field: 'funStats', minLevel: 10, path: '/achievements/statistics', fromRaw: (raw) => ({ s: pickStats(mapFun(raw)) }) },
   // p.libraryInfo = { checkedAt, lastLogin, q: [library quest ids], a: [attunement quest ids] }
   // `a` was added later: records fetched before that are fetched again once.
+  // p.gearInfo = { checkedAt, lastLogin, g: [{ s: slot, id, h }] }
+  gear: { field: 'gearInfo', minLevel: 10, path: '/equipment', fromRaw: (raw) => ({ g: slimGear(raw?.equipped_items) }) },
   library: { field: 'libraryInfo', minLevel: 10, path: '/quests/completed', fromRaw: (raw) => ({ q: libraryQuests(raw), a: attunementQuests(raw) }), outdated: (t) => Array.isArray(t.q) && !Array.isArray(t.a) },
 };
 
 class Refresher {
-  constructor({ store, client, intervalMs = 2 * 60e3, batch = 40 }) {
+  constructor({ store, client, itemLevels = null, intervalMs = 2 * 60e3, batch = 40 }) {
     this.store = store;
     this.client = client;
+    this.itemLevels = itemLevels;
     this.intervalMs = intervalMs;
     this.batch = batch;
     this.timer = null;
@@ -73,6 +78,8 @@ class Refresher {
     if (details.stale) return;
     let changed = false;
     if (details.talents && (p.data?.level ?? 0) >= KINDS.talents.minLevel) changed = this.record(p, 'talents', { trees: slimTrees(details.talents) }, false) || changed;
+    // Panel copies cached before item levels existed have no `inv`; the background fetch covers those.
+    if (Array.isArray(details.gear) && !details.missing?.includes('equipment') && details.gear.every((i) => 'inv' in i)) changed = this.record(p, 'gear', { g: slimGear(details.gear) }, false) || changed;
     if (Array.isArray(details.fun)) changed = this.record(p, 'fun', { s: pickStats(details.fun) }, false) || changed;
     if (changed) this.store.save();
   }
@@ -108,6 +115,8 @@ class Refresher {
       };
       await Promise.all([worker(), worker(), worker()]);
       if (jobs.length) this.store.save();
+      // Item ids nobody has looked up yet (no-op once everything worn is cached).
+      await this.itemLevels?.ensure(this.store.list().flatMap((p) => (p.gearInfo?.g || []).map((i) => i.id)));
     } finally {
       this.running = false;
     }
