@@ -3,7 +3,7 @@
 /**
  * Background refresh of per-character extras the roster pages need for everyone, not just
  * characters someone opened: talent splits (roles), in-game statistics (leaderboards) and
- * completed library-book quests (leaderboards).
+ * completed library-book and raid attunement quests (leaderboards, attunement).
  * Blizzard only updates these on logout, so each is fetched again only after the poller sees
  * a newer last login (or once a week). That's 1 call per kind per play session.
  */
@@ -12,6 +12,7 @@ const { BlizzardClient, RateLimitError } = require('./blizzard');
 const { mapTalents, mapFun } = require('./character');
 const { pickStats } = require('./leaderboards');
 const { libraryQuests } = require('./library');
+const { attunementQuests } = require('./attunement');
 
 const slimTrees = (talents) => (talents?.trees || []).map((t) => ({ name: t.name, points: t.points || 0 }));
 
@@ -20,8 +21,9 @@ const KINDS = {
   talents: { field: 'talentInfo', minLevel: 30, path: '/specializations', fromRaw: (raw) => ({ trees: slimTrees(mapTalents(raw)) }) },
   // p.funStats = { checkedAt, lastLogin, s: { statId: qty } }
   fun: { field: 'funStats', minLevel: 10, path: '/achievements/statistics', fromRaw: (raw) => ({ s: pickStats(mapFun(raw)) }) },
-  // p.libraryInfo = { checkedAt, lastLogin, q: [library quest ids] }
-  library: { field: 'libraryInfo', minLevel: 10, path: '/quests/completed', fromRaw: (raw) => ({ q: libraryQuests(raw) }) },
+  // p.libraryInfo = { checkedAt, lastLogin, q: [library quest ids], a: [attunement quest ids] }
+  // `a` was added later: records fetched before that are fetched again once.
+  library: { field: 'libraryInfo', minLevel: 10, path: '/quests/completed', fromRaw: (raw) => ({ q: libraryQuests(raw), a: attunementQuests(raw) }), outdated: (t) => Array.isArray(t.q) && !Array.isArray(t.a) },
 };
 
 class Refresher {
@@ -51,6 +53,7 @@ class Refresher {
     const t = p[k.field];
     if (!t) return true;
     if (now - t.checkedAt < 10 * 60e3) return false; // just tried (or failed); wait a bit
+    if (k.outdated?.(t)) return true;
     return t.lastLogin !== (p.data.lastLogin ?? null) || now - t.checkedAt > 7 * 24 * 3600e3;
   }
 

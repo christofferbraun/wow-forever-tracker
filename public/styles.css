@@ -586,6 +586,19 @@ li.row-ph { display: block; color: transparent; user-select: none; }
 .gh-card:hover .gh-arrow { color: var(--gold); }
 .foot-links { white-space: nowrap; }
 
+/* ---------- raid attunement (Stats tab) ---------- */
+.attune { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2px 12px; }
+.attune li {
+  --class: var(--gold); position: relative; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; align-items: center; gap: 8px;
+  padding: 5px 8px; border-radius: 8px; font-size: 13.5px; isolation: isolate; overflow: hidden;
+}
+.attune .b-bar { position: absolute; inset: 0 auto 0 0; z-index: -1; border-radius: 8px; background: linear-gradient(90deg, color-mix(in srgb, var(--class) 24%, transparent), color-mix(in srgb, var(--class) 8%, transparent)); }
+.attune .b-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attune .b-lvl { color: var(--muted); font-size: 11.5px; margin-left: 4px; }
+.att-next { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 12px; }
+.att-count { font: 700 14px var(--display); font-variant-numeric: tabular-nums; text-align: right; min-width: 38px; }
+.attune li.done .att-next, .attune li.done .att-count { color: var(--gold-hi); }
+
 /* ---------- guild leaderboards (Stats tab) ---------- */
 .boards-card[hidden] { display: none; }
 .board-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 14px; }
@@ -829,9 +842,10 @@ li.row-ph { display: block; color: transparent; user-select: none; }
   #view-stats { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 0 18px; align-items: start; }
   #view-stats[hidden] { display: none; }
   #boards-card { grid-column: 1 / -1; grid-row: 1; }
-  #pace-card { grid-column: 1; grid-row: 2 / span 2; }
-  #trend-grid { grid-column: 2; grid-row: 2; grid-template-columns: 1fr; gap: 0; }
-  #heat-card { grid-column: 2; grid-row: 3; }
+  #pace-card { grid-column: 1; grid-row: 2 / span 3; }
+  #attune-card { grid-column: 2; grid-row: 2; }
+  #trend-grid { grid-column: 2; grid-row: 3; grid-template-columns: 1fr; gap: 0; }
+  #heat-card { grid-column: 2; grid-row: 4; }
   .boards { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 }
 

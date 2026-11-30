@@ -20,6 +20,7 @@ const { guessRole } = require('./src/roles');
 const { Refresher } = require('./src/refresh');
 const leaderboards = require('./src/leaderboards');
 const { bookCount } = require('./src/library');
+const attunement = require('./src/attunement');
 
 const store = new Store(config.dataDir);
 const client = new BlizzardClient(config);
@@ -141,6 +142,13 @@ function hintFor(p, data) {
   return 'Waiting for first update…';
 }
 
+function attunementsFor(p, data) {
+  const list = attunement.progress(p.libraryInfo?.a);
+  if (!list || (data?.factionType && data.factionType !== 'HORDE')) return null;
+  const minLevel = Math.min(...attunement.ATTUNEMENTS.map((a) => a.minLevel));
+  return (data?.level ?? 0) >= minLevel || list.some((a) => a.done) ? list : null;
+}
+
 function publicPlayer(p, g, now = Date.now()) {
   const data = mergedData(p, g);
   const dings = (p.levelHistory || []).filter((h) => !h.initial);
@@ -162,6 +170,9 @@ function publicPlayer(p, g, now = Date.now()) {
     avatar: p.media?.avatar || null,
     // Tank/Healer/DPS guessed from talent points (level 30+); null until known.
     role: guessRole(p.talentInfo?.trees, data?.level),
+    // Raid attunement steps from completed quests ([{ key, raid, done, of, attuned, next }]);
+    // null until checked, and below the level the chains start unless a step is done.
+    attunements: attunementsFor(p, data),
     lastDingAt: dings.length ? dings[dings.length - 1].at : null,
     levelsToday: levelsGained24h(p, data?.level ?? null, now),
     inGuild,
@@ -325,7 +336,7 @@ app.get('/api/stats', (req, res) => {
   const entries = statEntries();
   const extras = store.list().filter((p) => !p.hidden).map((p) => {
     const data = mergedData(p, store.meta.guild);
-    return { p, who: stats.who({ ...p, data }), level: data?.level ?? null };
+    return { p, data, who: stats.who({ ...p, data }), level: data?.level ?? null };
   });
   res.set('Cache-Control', 'no-store');
   res.json({
@@ -335,6 +346,7 @@ app.get('/api/stats', (req, res) => {
     heatmap: stats.heatmap(entries, now),
     trackingSince: stats.trackingSince(entries),
     leaderboards: leaderboards.build(extras.map(({ who, level, p }) => ({ who, level, s: p.funStats?.s || null, books: bookCount(p.libraryInfo?.q) }))),
+    attunements: attunement.build(extras.map(({ who, level, p, data }) => ({ who, level, faction: data?.factionType ?? null, ids: p.libraryInfo?.a ?? null }))),
     serverTime: now,
   });
 });

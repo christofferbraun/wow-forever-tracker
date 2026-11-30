@@ -142,11 +142,35 @@
 
   function renderStats() {
     if (!statsData || view !== 'stats') return;
+    renderAttune();
     renderBoards();
     renderPace();
     renderTrend();
     renderDist();
     renderHeat();
+  }
+
+  // Raid attunement (only Onyxia's Lair has one): everyone level 55+, most steps first.
+  function renderAttune() {
+    const a = statsData.attunements?.[0];
+    const card = $('attune-card');
+    card.hidden = !a || !a.coverage.of;
+    if (card.hidden) return;
+    $('attune-title').textContent = `${a.raid} attunement`;
+    const sub = [a.item, `${a.attunedSixties} of ${a.sixties} level 60${a.sixties === 1 ? '' : 's'} attuned`, `${a.started} started`];
+    if (a.coverage.have < a.coverage.of) sub.push(`${a.coverage.have} of ${a.coverage.of} checked so far`);
+    $('attune-sub').textContent = sub.join(' · ');
+    $('attune').replaceChildren(...a.rows.map((r) => {
+      const color = classColor(r);
+      return h(`li${r.attuned ? '.done' : ''}`, {
+        style: color ? { '--class': color } : null,
+        'data-tip': r.attuned ? `${r.name}: attuned` : `${r.name}: ${r.done} of ${a.steps} quests done · next: ${r.next}`,
+      },
+      h('span.b-bar', { style: { width: `${(r.done / a.steps) * 100}%` }, 'aria-hidden': 'true' }),
+      h('span.b-name', nameTag(r), r.level ? h('span.b-lvl', `${r.level}`) : null),
+      h('span.att-next', r.attuned ? 'Attuned' : r.next),
+      h('span.att-count', r.attuned ? '✓' : `${r.done}/${a.steps}`));
+    }));
   }
 
   // Guild leaderboards from in-game statistics. The first few show; the rest behind "Show all".

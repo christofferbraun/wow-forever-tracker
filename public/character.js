@@ -132,6 +132,10 @@
 
     const facts = [];
     if (d.itemLevel != null) facts.push(h('span', 'Item level ', h('b', String(d.itemLevel))));
+    for (const a of p?.attunements || []) {
+      facts.push(h('span', { title: a.attuned ? `Attuned to ${a.raid}` : `${a.done} of ${a.of} attunement quests done. Next: ${a.next}` },
+        `${a.raid.replace(/'s Lair$/, '')} `, h('b', a.attuned ? 'Attuned' : `${a.done}/${a.of}`)));
+    }
     if (res?.achievements?.count) facts.push(h('span', 'Achievements ', h('b', String(res.achievements.count))));
     if (d.lastLogin) facts.push(h('span', { title: fullDate(d.lastLogin) }, 'Last login ', h('b', ago(d.lastLogin))));
     if (res?.fetchedAt) {

@@ -119,6 +119,19 @@ totals and "Untouchables" (fewest deaths per 10 levels, 30+). The statistics com
 how many of the 40 book quest IDs (`src/library.js`) appear in `/quests/completed`, fetched the same way
 (1 more call per play session).
 
+## Raid attunement
+
+Of the three raids opening on December 9 only Onyxia's Lair needs an attunement: every raider carries the
+Drakefire Amulet. The Barrow Deeps and Hyjal Summit have none. The Horde chain is 15 quests, from
+"Blood and Thunder" (added in Forever) through "Blood of the Black Dragon Champion", and each step is a
+completed quest, so progress is how many of those quest IDs (`src/attunement.js`) appear in
+`/quests/completed`. That is the same fetch as the library books, so it costs no extra calls.
+
+The Stats tab has an attunement card: everyone level 55+ (the chain starts at 55) or with a step done, with
+steps done of 15 and the next quest, and how many level 60s are attuned. The character panel header shows
+"Onyxia 7/15" or "Onyxia Attuned". Progress shows up after the character logs out, like everything else.
+Only the Horde chain is listed; characters of the other faction are left out.
+
 ## Raid countdown
 
 The "Raids open in" card in the header counts down to the raid openings listed in `src/raids.js`
@@ -321,9 +334,10 @@ src/character.js     Character panel data: fetch, trim and cache gear, stats, ta
 src/talents.js       Talent tree layouts and talent icons from Blizzard's static data
 src/raids.js         Raid opening schedule for the header countdown
 src/roles.js         Role guess from talents
-src/refresh.js       Background refresh of talents and statistics after each logout
+src/refresh.js       Background refresh of talents, statistics and completed quests after each logout
 src/leaderboards.js  Guild leaderboards from in-game statistics
 src/library.js       The 40 library books' quest IDs (Bookworms board)
+src/attunement.js    Raid attunement quest chains (Onyxia's Lair) and progress
 public/              index.html (roster), admin.html, styles.css, *.js
 Dockerfile, docker-compose.yml, deploy/  Hosting (deploy/auto-update.sh: redeploy on push)
 ```
