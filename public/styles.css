@@ -65,7 +65,7 @@ h2 { font: 600 18px/1.2 var(--display); color: var(--gold); margin: 0 0 16px; le
 .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px 40px; }
 
 /* ---------- stats ---------- */
-.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
+.stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 18px; }
 .stat {
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; backdrop-filter: blur(6px);
@@ -492,6 +492,7 @@ label.check input { width: 16px; height: 16px; accent-color: var(--gold); margin
 .kv dt[title] { text-decoration: underline dotted rgba(143,149,168,.5); text-underline-offset: 3px; cursor: help; }
 .kv dd { padding-left: 12px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .kv dd.kv-lead { font-weight: 400; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kv-of { color: var(--muted); font-weight: 400; }
 .kv-lead > b { font: 700 15px/1 var(--display); color: var(--gold-hi); margin-right: 2px; }
 
 .class-list { list-style: none; margin: 0; padding: 0; }
@@ -698,9 +699,11 @@ li.row-ph { display: block; color: transparent; user-select: none; }
   .wrap { padding: 0 12px 24px; }
 
   /* stats: 3 + 2 small tiles */
-  .stats { grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px; }
+  .stats { grid-auto-flow: row; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px; }
   .stat { grid-column: span 2; padding: 7px 10px; gap: 0; border-radius: 10px; }
   .stat:nth-child(n+4) { grid-column: span 3; }
+  /* With the Onyxia tile: 3 + 2, then Leading on its own line. */
+  .stat:nth-child(6):last-child { grid-column: 1 / -1; }
   .stat:last-child { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
   .stat:last-child .stat-sub { flex: 1 1 100%; }
   .stat-val { font-size: 18px; }

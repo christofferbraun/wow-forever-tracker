@@ -83,6 +83,8 @@
     const capped = levels.filter((l) => l >= MAX_LEVEL).length;
     const top = known.slice().sort(sorters.level)[0];
     const dingsToday = state.players.reduce((s, p) => s + (p.levelsToday || 0), 0);
+    // Onyxia's Lair attunement (from completed quests); hidden until any character has been checked.
+    const ony = state.players.some((p) => p.attunements) ? state.players.filter((p) => p.attunements?.[0]?.attuned).length : null;
 
     const stat = (label, value, sub) => h('div.stat', h('span.stat-val', value), h('span.stat-label', label), sub ? h('span.stat-sub', sub) : null);
     $('stats').replaceChildren(
@@ -90,6 +92,7 @@
       stat('Average level', String(avg)),
       stat(`At level ${MAX_LEVEL}`, String(capped)),
       stat('Levels today', String(dingsToday)),
+      ony != null ? stat('Attuned for Onyxia', String(ony), `of ${capped} at ${MAX_LEVEL}`) : null,
       stat('Leading', top ? String(top.data.level) : '—', top ? displayName(top) + (top.nickname ? ` (${top.nickname})` : '') : null),
     );
 
@@ -107,7 +110,7 @@
     $('class-mix').replaceChildren(...chips);
     $('class-mix').hidden = chips.length < 2;
 
-    renderOverview({ known, levels, avg, capped, top, dingsToday });
+    renderOverview({ known, levels, avg, capped, top, dingsToday, ony });
     renderClassList(counts);
     renderRoles();
   }
@@ -150,7 +153,7 @@
   }
 
   /** Wide layout: guild-wide numbers as a label/value list. */
-  function renderOverview({ known, levels, avg, capped, top, dingsToday }) {
+  function renderOverview({ known, levels, avg, capped, top, dingsToday, ony }) {
     const t = now();
     const sorted = levels.slice().sort((a, b) => a - b);
     const median = sorted.length ? (sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2) : null;
@@ -175,6 +178,7 @@
       week ? ['Levels today / week', `${dingsToday} / ${week.levels}`, weekTip] : ['Levels today', String(dingsToday)],
       ['Played today / week', `${loggedIn(24 * 3600e3)} / ${loggedIn(7 * 24 * 3600e3)}`, 'Characters that logged out in the last 24 hours / 7 days'],
       avgIlvl ? ['Avg item level', avgIlvl] : null,
+      ony != null ? ['Attuned for Onyxia', h('span', String(ony), h('span.kv-of', ` of ${capped} at ${MAX_LEVEL}`)), 'Drakefire Amulet: the last quest of the attunement chain is done'] : null,
     ].filter(Boolean);
     $('overview-list').replaceChildren(
       ...rows.flatMap(([k, v, tip]) => [h('dt', { title: tip || null }, k), h('dd', v)]),
