@@ -107,7 +107,7 @@
       <label class="sort">
         <span>Sort</span>
         <select id="sort">
-          <option value="level">Level</option>          <option value="name">Name</option>
+          <option value="level" title="Level 60s are ordered by item level">Level › ilvl</option>          <option value="name">Name</option>
           <option value="class">Class</option>
           <option value="role">Role</option>
           <option value="ilvl">Item level</option>
@@ -120,7 +120,7 @@
     <section class="roster" aria-label="Players">
       <div class="row head" role="row">
         <span>#</span><span>Character</span><span>Level</span><span>Class</span><span title="Guessed from talents (level 30+)">Role</span><span>Race</span>
-        <span>Item Level</span><span>Last Login</span><span>Last Ding</span>
+        <span id="ilvl-head">Item Level</span><span>Last Login</span><span>Last Ding</span>
       </div>
       <div id="rows"></div>
       <p class="empty" id="empty" hidden>No players on the roster yet.</p>

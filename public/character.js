@@ -5,7 +5,7 @@
  * shared. Any <a href="#c/..."> on the page opens it (names in the roster, feed, etc.).
  */
 (() => {
-  const { h, ago, fullDate, api, classColor, avatar, displayName, roleBadge } = window.WF;
+  const { h, ago, itemLevelText, fullDate, api, classColor, avatar, displayName, roleBadge } = window.WF;
 
   const TABS = [
     ['gear', 'Gear'], ['stats', 'Stats'], ['talents', 'Talents'],
@@ -131,7 +131,7 @@
     else if (d.guild) meta.push(h('span.guild', `<${d.guild}>`));
 
     const facts = [];
-    if (d.itemLevel != null) facts.push(h('span', 'Item level ', h('b', String(d.itemLevel))));
+    if (itemLevelText(d)) facts.push(h('span', 'Item level ', h('b', itemLevelText(d))));
     for (const a of p?.attunements || []) {
       facts.push(h('span', { title: a.attuned ? `Attuned to ${a.raid}` : `${a.done} of ${a.of} attunement quests done. Next: ${a.next}` },
         `${a.raid.replace(/'s Lair$/, '')} `, h('b', a.attuned ? 'Attuned' : `${a.done}/${a.of}`)));
@@ -196,7 +196,7 @@
     const gear = d.gear || [];
     if (!gear.length) return empty(d.missing?.includes('equipment') ? 'Blizzard sent no gear for this character.' : 'Nothing equipped.');
     const bySlot = Object.fromEntries(gear.map((i) => [i.slot, i]));
-    const ilvl = d.player?.data?.itemLevel;
+    const ilvl = itemLevelText(d.player?.data);
     const sets = [];
     const seen = new Set();
     for (const it of gear) if (it.set?.display && !seen.has(it.set.name)) { seen.add(it.set.name); sets.push(it.set); }

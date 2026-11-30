@@ -1,7 +1,7 @@
 'use strict';
 
 (() => {
-  const { h, ago, countdown, fullDate, api, classColor, displayName, avatar, levelCell, feedItem, condenseFeed, nameTag, roleBadge, MAX_LEVEL } = window.WF;
+  const { h, ago, itemLevelText, countdown, fullDate, api, classColor, displayName, avatar, levelCell, feedItem, condenseFeed, nameTag, roleBadge, MAX_LEVEL } = window.WF;
 
   const $ = (id) => document.getElementById(id);
   const PAGE = 150;
@@ -18,6 +18,9 @@
 
   const now = () => Date.now() + state.serverOffset;
   const rankOf = (p) => (p.rank == null ? 999 : p.rank);
+  // The level sort orders level 60s by item level; their item level is tinted to show it.
+  const SUBSORT_TIP = 'Level 60s are ordered by item level';
+  const ilvlKey = (p) => state.sort === 'level' && p.data?.level === MAX_LEVEL;
   const ilvlOf = (p) => p.data?.itemLevelExact ?? p.data?.itemLevel ?? -1;
 
   const sorters = {
@@ -162,8 +165,8 @@
     const sorted = levels.slice().sort((a, b) => a - b);
     const median = sorted.length ? (sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2) : null;
     const loggedIn = (ms) => state.players.filter((p) => p.data?.lastLogin && t - p.data.lastLogin <= ms).length;
-    const ilvls = state.players.map((p) => p.data?.itemLevel).filter((v) => v != null);
-    const avgIlvl = ilvls.length ? (ilvls.reduce((a, b) => a + b, 0) / ilvls.length).toFixed(1) : null;
+    const ilvls = state.players.map((p) => p.data?.itemLevelExact ?? p.data?.itemLevel).filter((v) => v != null);
+    const avgIlvl = ilvls.length ? (ilvls.reduce((a, b) => a + b, 0) / ilvls.length).toFixed(2) : null;
     // People: characters grouped by the first word of their nickname ("Travis Mage Alt" -> Travis).
     const nicked = state.players.filter((p) => p.nickname);
     const people = new Set(state.players.map((p) => (p.nickname ? `n:${p.nickname.split(/\s+/)[0].replace(/[^\p{L}\p{N}]/gu, '').toLowerCase()}` : `c:${p.id}`)));
@@ -239,7 +242,7 @@
         title: (d.level ?? 0) < 30 ? 'Roles are guessed from talents from level 30' : 'Talents not checked yet',
       }, '—')),
       h('span.c-race', { 'data-label': 'Race' }, d.raceName || '—'),
-      h('span.c-ilvl', { 'data-label': 'Item Level' }, d.itemLevel != null ? String(d.itemLevel) : '—'),
+      h(`span.c-ilvl${ilvlKey(p) ? '.ilvl-key' : ''}`, { 'data-label': 'Item Level', title: ilvlKey(p) ? SUBSORT_TIP : null }, itemLevelText(d) ?? '—'),
       h('span.c-login', { 'data-label': 'Last Login', title: fullDate(d.lastLogin) }, ago(d.lastLogin, now())),
       h(p.lastDingAt ? 'span.c-ding' : 'span.c-ding.none', { 'data-label': 'Last Ding', title: p.lastDingAt ? `Last level-up: ${fullDate(p.lastDingAt)}` : null },
         p.lastDingAt ? ago(p.lastDingAt, now()) : '—'),
@@ -252,7 +255,7 @@
   function mobileMeta(p, d) {
     const parts = [];
     if (p.role) parts.push(roleBadge(p.role));
-    if (d.itemLevel != null) parts.push(h('span', 'Item Lvl ', h('b', String(d.itemLevel))));
+    if (itemLevelText(d)) parts.push(h('span', { title: ilvlKey(p) ? SUBSORT_TIP : null }, 'Item Lvl ', h(`b${ilvlKey(p) ? '.ilvl-key' : ''}`, itemLevelText(d))));
     if (d.lastLogin) parts.push(h('span', 'Login ', h('b', ago(d.lastLogin, now()))));
     if (p.lastDingAt) parts.push(h('span.m-ding', 'Ding ', h('b', ago(p.lastDingAt, now()))));
     return parts.flatMap((el, i) => (i ? [' · ', el] : [el]));
@@ -260,6 +263,9 @@
 
   function renderRows() {
     const q = state.search.trim().toLowerCase();
+    const head = $('ilvl-head');
+    head.classList.toggle('sorted', state.sort === 'level' || state.sort === 'ilvl');
+    head.title = state.sort === 'level' ? SUBSORT_TIP : state.sort === 'ilvl' ? 'Sorted by item level' : '';
     const list = state.players.filter((p) => matches(p, q)).sort(sorters[state.sort] || sorters.level);
     $('rows').replaceChildren(...list.slice(0, state.limit).map(row));
     $('empty').hidden = list.length > 0;

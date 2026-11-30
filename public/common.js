@@ -199,5 +199,14 @@ window.WF = (() => {
     );
   }
 
-  return { h, ago, countdown, fullDate, api, classColor, displayName, avatar, factionBadge, levelCell, nameTag, roleBadge, feedItem, condenseFeed, MAX_LEVEL };
+  /**
+   * Item level with 2 decimals ("57.44"). Equipped item level is a sum divided by 16, so any two
+   * different values differ by at least 0.0625 and stay distinct at 2 decimals.
+   */
+  function itemLevelText(data) {
+    const v = data?.itemLevelExact ?? data?.itemLevel;
+    return v == null ? null : Number(v).toFixed(2);
+  }
+
+  return { h, ago, itemLevelText, countdown, fullDate, api, classColor, displayName, avatar, factionBadge, levelCell, nameTag, roleBadge, feedItem, condenseFeed, MAX_LEVEL };
 })();

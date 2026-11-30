@@ -121,11 +121,12 @@ logout), so the site computes item level itself:
   of the items players wear, and Classic item data has different values, so neither is used.
 - **Formula** (matches Blizzard's own value on every character that still had one): the sum of the item
   levels of all equipped slots except shirt, tabard and the ranged/relic slot, with a two-hander counted twice
-  when there's no off hand, divided by 16 (empty slots count as 0). The site shows it rounded down and sorts
-  by the unrounded value. If any counted item's level is unknown it shows `—` rather than a partial value.
+  when there's no off hand, divided by 16 (empty slots count as 0). The site shows it with 2 decimals (the game
+  rounds down; different values always differ by at least 1/16, so 2 decimals never hide a difference). If any counted item's level is unknown it shows `—` rather than a partial value.
   If Blizzard still sends an item level for a character, that one is used.
 
-Level 60s are ordered by item level on the roster's default (level) sort.
+Level 60s are ordered by item level on the roster's default sort, labelled **Level › ilvl**; the item level of
+the 60s is highlighted and the Item Level column header shows a ▾ while that sort is on.
 
 ## Roles (Tank / Healer / DPS)
 

@@ -138,6 +138,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 .c-login, .c-ding, .c-race { font-size: 13.5px; }
 .c-ding { color: var(--good); }
 .c-ilvl { font-variant-numeric: tabular-nums; }
+/* Item level that the current sort orders by (level 60s on the level sort). */
+.c-ilvl.ilvl-key, .m-meta b.ilvl-key { color: var(--gold-hi); }
+#ilvl-head.sorted::after { content: ' \25BE'; color: var(--gold); letter-spacing: 0; }
 .muted { color: var(--muted); }
 .empty { text-align: center; color: var(--muted); padding: 40px 20px; margin: 0; }
 
