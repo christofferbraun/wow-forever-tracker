@@ -51,10 +51,11 @@ const wornBySlot = (gear) => Object.fromEntries((gear || []).map((i) => [i.s, i]
 /** How well worn gear fits a spec's lists: 3 per BiS piece, 1 per ranked alternative. */
 function fit(specKey, gear) {
   const slots = LISTS.specs[specKey]?.slots || {};
+  const worn = wornBySlot(gear);
   let score = 0;
   for (const [lists, bliz] of GROUPS) {
     for (const b of bliz) {
-      const id = wornBySlot(gear)[b]?.id;
+      const id = worn[b]?.id;
       if (!id) continue;
       const best = Math.min(...lists.map((l) => { const r = rankIn(slots[l], id); return r < 0 ? Infinity : r; }));
       if (best !== Infinity) score += best === 0 ? 3 : 1;
@@ -139,18 +140,30 @@ function slotResult(slot, list, item, seen, levelOf) {
   };
 }
 
+// The lists only change with a new bis-lists.json (a restart), so build each spec + faction pair once.
+const usableCache = new Map();
+function usableLists(specKey, factionType) {
+  const other = { HORDE: '(Alliance)', ALLIANCE: '(Horde)' }[factionType];
+  const cacheKey = `${specKey}|${other || ''}`;
+  let lists = usableCache.get(cacheKey);
+  if (!lists) {
+    lists = {};
+    for (const [s, list] of Object.entries(LISTS.specs[specKey].slots)) {
+      const usable = other ? list.filter((o) => !LISTS.items[o[0]]?.[2].includes(other)) : list;
+      if (usable.length) lists[s] = usable;
+    }
+    usableCache.set(cacheKey, lists);
+  }
+  return lists;
+}
+
 /** Per-character BiS check for the Gear tab, or null if there's nothing to check. */
 function analyze(p, levelOf = () => null) {
   if ((p.data?.level ?? 0) < MIN_LEVEL || !Array.isArray(p.gearInfo?.g)) return null;
   const spec = specFor(p);
   if (!spec) return null;
   // Quest rewards of the other faction ("Quest (Alliance) — Ironforge") are out of reach: skip them.
-  const other = { HORDE: '(Alliance)', ALLIANCE: '(Horde)' }[p.data.factionType];
-  const lists = {};
-  for (const [s, list] of Object.entries(LISTS.specs[spec.key].slots)) {
-    const usable = other ? list.filter((o) => !LISTS.items[o[0]]?.[2].includes(other)) : list;
-    if (usable.length) lists[s] = usable;
-  }
+  const lists = usableLists(spec.key, p.data.factionType);
   const worn = wornBySlot(p.gearInfo.g);
   const seen = new Set(p.gearSeen || []);
   const out = {};
