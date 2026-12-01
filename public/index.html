@@ -30,6 +30,7 @@
         <a href="#activity" data-view="activity">Activity</a>
         <a href="#stats" data-view="stats">Stats</a>
         <a href="#gear" data-view="gear">Gear</a>
+        <a href="#planning" data-view="planning">Planning</a>
         <!-- Only when the header cards beside the title aren't shown (phones, narrow or tall windows). -->
         <a href="#shame" data-view="shame" class="tab-narrow">Shame</a>
         <a href="#milestones" data-view="milestones" class="tab-narrow">Milestones</a>
@@ -226,7 +227,153 @@
         <ol class="farm" id="farm"></ol>
       </section>
     </div>
+
+    <div class="view" id="view-planning" hidden>
+      <section class="card pl-head-card">
+        <div class="pl-head-top">
+          <div class="pl-head-title">
+            <h2>BiS &amp; Group Loot Planner</h2>
+            <p class="card-sub" id="pl-subtitle">Pre-Raid (wowtbc.gg) · All 30 Specs · Enchants &amp; Group Loot Aggregator</p>
+          </div>
+          <div class="pl-head-actions">
+            <label class="sr-only" for="pl-preset">Load Group Preset</label>
+            <select id="pl-preset" class="pl-select" title="Load a preset party or raid roster">
+              <option value="">Load Group Preset…</option>
+            </select>
+            <button type="button" id="pl-share" class="btn small" title="Copy shareable link with your roster and swaps">Share Plan</button>
+            <button type="button" id="pl-reset" class="btn small ghost" title="Reset roster and filters to defaults">Reset</button>
+          </div>
+        </div>
+
+        <nav class="pl-subtabs" role="tablist" aria-label="Planner views">
+          <button type="button" class="pl-subtab" role="tab" aria-selected="false" data-pl-tab="characters" id="pl-tab-characters">
+            <span>Character BiS Tables</span>
+            <span class="pl-badge" id="pl-badge-chars">0</span>
+          </button>
+          <button type="button" class="pl-subtab" role="tab" aria-selected="false" data-pl-tab="master" id="pl-tab-master">
+            <span>Master Collection</span>
+            <span class="pl-badge" id="pl-badge-master">0</span>
+            <span class="pl-badge pl-badge-warn" id="pl-badge-contested" hidden>0 contested</span>
+          </button>
+          <button type="button" class="pl-subtab" role="tab" aria-selected="false" data-pl-tab="enchants" id="pl-tab-enchants">
+            <span>Enchants List</span>
+            <span class="pl-badge" id="pl-badge-enchants">0</span>
+          </button>
+          <button type="button" class="pl-subtab active" role="tab" aria-selected="true" data-pl-tab="guild" id="pl-tab-guild">
+            <span>Party Builder</span>
+            <span class="pl-badge" id="pl-badge-guild" hidden>0</span>
+          </button>
+        </nav>
+      </section>
+
+      <p class="empty" id="pl-loading" hidden>Loading BiS planner data…</p>
+
+      <div id="pl-body" hidden>
+        <section class="card pl-roster-panel" id="pl-roster-panel" aria-label="Your Character and Group Roster" hidden>
+          <div class="pl-roster-head">
+            <div>
+              <h3>Your Character &amp; Group Roster</h3>
+              <p class="card-sub">Select your class/spec and add party or raid members — or load your guild party from Party Builder.</p>
+            </div>
+            <div class="pl-roster-actions">
+              <button type="button" id="pl-pick-guild" class="btn small">Party Builder</button>
+              <button type="button" id="pl-add-member" class="btn small primary">+ Add Member</button>
+            </div>
+          </div>
+          <div class="pl-roster-grid" id="pl-roster-grid"></div>
+        </section>
+
+        <section id="pl-view-characters" class="pl-subview" hidden>
+          <div class="pl-bar">
+            <div class="pl-pills" id="pl-char-pills"></div>
+            <div class="pl-bar-right">
+              <label class="pl-toggle">
+                <input type="checkbox" id="pl-hide-collected-chars">
+                <span>Hide Collected</span>
+              </label>
+              <button type="button" id="pl-reset-swaps" class="btn small ghost" title="Reset all custom item &amp; enchant swaps back to BiS">Reset Swaps to BiS</button>
+            </div>
+          </div>
+          <div id="pl-char-tables" class="pl-stack"></div>
+        </section>
+
+        <section id="pl-view-master" class="pl-subview" hidden>
+          <div class="pl-kpis" id="pl-master-kpis"></div>
+          <section class="card pl-controls">
+            <div class="pl-ctrl-row">
+              <input type="search" id="pl-master-search" class="pl-search" placeholder="Search item, boss, dungeon, area, profession, or enchant…" autocomplete="off" aria-label="Search master collection">
+              <div class="pl-seg" role="group" aria-label="Master Table Grouping">
+                <button type="button" class="pl-seg-btn active" id="pl-mode-flat" data-group-mode="flat">Master Table</button>
+                <button type="button" class="pl-seg-btn" id="pl-mode-location" data-group-mode="location">Group by Location</button>
+              </div>
+              <select id="pl-master-location" class="pl-select" aria-label="Filter by location">
+                <option value="all">All Locations / Sources</option>
+              </select>
+              <select id="pl-master-char" class="pl-select" aria-label="Filter by character">
+                <option value="all">All Characters</option>
+              </select>
+            </div>
+            <div class="pl-ctrl-row pl-ctrl-secondary">
+              <div class="pl-pills" id="pl-source-pills"></div>
+              <div class="pl-toggles">
+                <label class="pl-toggle pl-toggle-gold" title="Show only items needed by You">
+                  <input type="checkbox" id="pl-master-my-only">
+                  <span>★ My Needed Gear</span>
+                </label>
+                <label class="pl-toggle pl-toggle-gold" title="Show only items contested between You and teammates">
+                  <input type="checkbox" id="pl-master-contested-me">
+                  <span>⚡ Contested With Me</span>
+                </label>
+                <label class="pl-toggle">
+                  <input type="checkbox" id="pl-master-contested-only">
+                  <span>Contested Only (2+)</span>
+                </label>
+                <label class="pl-toggle">
+                  <input type="checkbox" id="pl-master-hide-collected">
+                  <span>Hide Collected</span>
+                </label>
+              </div>
+            </div>
+          </section>
+          <div id="pl-master-table"></div>
+        </section>
+
+        <section id="pl-view-enchants" class="pl-subview" hidden>
+          <div class="pl-ench-head">
+            <div>
+              <h3>Group Enchants Shopping List</h3>
+              <p class="card-sub">Aggregated best-in-slot enchants across every character in your roster, including WoW Forever Neck &amp; Chest formulas.</p>
+            </div>
+            <div class="pl-toggles">
+              <label class="pl-toggle pl-toggle-gold" title="Show only enchants needed by You">
+                <input type="checkbox" id="pl-enchant-my-only">
+                <span>★ My Enchants Only</span>
+              </label>
+              <label class="pl-toggle">
+                <input type="checkbox" id="pl-enchant-hide-collected">
+                <span>Hide Slots Already Collected</span>
+              </label>
+            </div>
+          </div>
+          <section class="card pl-table-card" id="pl-enchants-table"></section>
+        </section>
+
+        <section id="pl-view-guild" class="pl-subview"></section>
+      </div>
+    </div>
   </main>
+  <div class="pl-drawer-backdrop" id="pl-drawer-backdrop" hidden aria-hidden="true"></div>
+  <aside class="pl-drawer" id="pl-drawer" role="dialog" aria-modal="true" aria-labelledby="pl-drawer-title" hidden>
+    <div class="pl-drawer-head">
+      <div>
+        <div class="pl-drawer-eyebrow" id="pl-drawer-eyebrow">Slot Alternatives</div>
+        <h3 id="pl-drawer-title">Select Gear</h3>
+      </div>
+      <button type="button" class="cp-close" id="pl-drawer-close" aria-label="Close alternatives panel">×</button>
+    </div>
+    <div class="pl-drawer-body" id="pl-drawer-body"></div>
+  </aside>
+  <div class="pl-toast" id="pl-toast" role="status" aria-live="polite" hidden></div>
   <div class="tip" id="tip" role="tooltip" hidden></div>
 
   <footer class="foot">
@@ -238,6 +385,7 @@
   <script src="/app.js"></script>
   <script src="/insights.js"></script>
   <script src="/gear.js"></script>
+  <script src="/planning.js"></script>
   <script src="/character.js"></script>
   <script src="/raids.js"></script>
 </body>

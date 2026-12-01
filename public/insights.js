@@ -1,10 +1,10 @@
 'use strict';
 
-/* Tabs (Roster / Activity / Stats / Gear) plus the Activity and Stats views; gear.js draws the Gear tab. */
+/* Tabs (Roster / Activity / Stats / Gear / Planning) plus the Activity and Stats views; gear.js & planning.js draw theirs. */
 (() => {
   const { h, ago, fullDate, api, feedItem, condenseFeed, nameTag, classColor, MAX_LEVEL } = window.WF;
   const $ = (id) => document.getElementById(id);
-  const VIEWS = ['roster', 'activity', 'stats', 'gear', 'shame', 'milestones'];
+  const VIEWS = ['roster', 'activity', 'stats', 'gear', 'planning', 'shame', 'milestones'];
   // Shame and Milestones are tabs only where their header cards are hidden (see styles.css).
   const WIDE = window.matchMedia('(min-width: 1500px) and (min-aspect-ratio: 4/3)');
   const NARROW_ONLY = ['shame', 'milestones'];
@@ -20,7 +20,8 @@
   // --- tabs -------------------------------------------------------------------
 
   function show(next) {
-    view = VIEWS.includes(next) && !(WIDE.matches && NARROW_ONLY.includes(next)) ? next : 'roster';
+    const clean = String(next || '').split('?')[0];
+    view = VIEWS.includes(clean) && !(WIDE.matches && NARROW_ONLY.includes(clean)) ? clean : 'roster';
     for (const v of VIEWS) $(`view-${v}`).hidden = v !== view;
     for (const a of document.querySelectorAll('.tabs a')) {
       if (a.dataset.view === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -56,7 +57,7 @@
   }
   function hideTip() { tip.hidden = true; }
 
-  for (const id of ['view-stats', 'view-gear']) {
+  for (const id of ['view-stats', 'view-gear', 'view-planning']) {
     $(id).addEventListener('pointermove', (e) => {
       const el = e.target.closest('[data-tip]');
       if (el) showTip(el.dataset.tip, e.clientX, e.clientY);
