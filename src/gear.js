@@ -75,7 +75,32 @@ function overrideFor(p) {
   return key && LISTS.specs[key] && key.startsWith(`${String(p.data?.className || '').toLowerCase()}:`) ? key : null;
 }
 
-/** { key, from: 'admin' | 'talents' | 'gear' } or null for a class without lists. An admin override wins. */
+/** Tank / healer / dps of a BiS list key ("druid:restoration"). Inlined so this file stays free of src/roles.js. */
+function roleOfList(key) {
+  const spec = key.split(':')[1] || '';
+  return (spec === 'protection' || spec === 'feral_tank') ? 'tank'
+    : (spec === 'holy' || spec === 'discipline' || spec === 'restoration') ? 'healer' : 'dps';
+}
+
+/** Primary of an admin role override, or null. */
+function roleOverrideOf(p) {
+  const primary = String(p.roleOverride || '').trim().toLowerCase().split('/')[0];
+  return primary === 'tank' || primary === 'healer' || primary === 'dps' ? primary : null;
+}
+
+/** Best of `names` (spec suffixes) by worn-gear fit. */
+function pickSpec(cls, names, gear) {
+  const candidates = names.filter((s, i, a) => a.indexOf(s) === i && LISTS.specs[`${cls}:${s}`]);
+  if (!candidates.length) return null;
+  let best = candidates[0];
+  if (candidates.length > 1) {
+    for (const s of candidates) if (fit(`${cls}:${s}`, gear) > fit(`${cls}:${best}`, gear)) best = s;
+  }
+  return best;
+}
+
+/** { key, from: 'admin' | 'role' | 'talents' | 'gear' } or null for a class without lists.
+ *  A spec override wins; a role override (with Spec: Auto) limits the pick to that role's lists. */
 function specFor(p, { override = true } = {}) {
   const cls = String(p.data?.className || '').toLowerCase();
   const trees = TREES[cls];
@@ -83,14 +108,19 @@ function specFor(p, { override = true } = {}) {
   if (override && overrideFor(p)) return { key: overrideFor(p), from: 'admin' };
   const top = (p.talentInfo?.trees || []).filter((t) => t.points > 0).sort((a, b) => b.points - a.points)[0];
   const byTree = top && trees.find(([word]) => String(top.name).toLowerCase().includes(word));
-  const candidates = (byTree ? byTree[1] : trees.flatMap((t) => t[1]))
-    .filter((s, i, a) => a.indexOf(s) === i && LISTS.specs[`${cls}:${s}`]);
-  if (!candidates.length) return null;
-  let best = candidates[0];
-  if (candidates.length > 1) {
-    const gear = p.gearInfo?.g;
-    for (const s of candidates) if (fit(`${cls}:${s}`, gear) > fit(`${cls}:${best}`, gear)) best = s;
+  const treeNames = byTree ? byTree[1] : trees.flatMap((t) => t[1]);
+  const want = override ? roleOverrideOf(p) : null;
+  if (want) {
+    const inRole = Object.keys(LISTS.specs).filter((k) => k.startsWith(`${cls}:`) && roleOfList(k) === want)
+      .map((k) => k.split(':')[1]);
+    if (inRole.length) {
+      const inTree = treeNames.filter((s) => inRole.includes(s));
+      const best = pickSpec(cls, inTree.length ? inTree : inRole, p.gearInfo?.g);
+      if (best) return { key: `${cls}:${best}`, from: 'role' };
+    }
   }
+  const best = pickSpec(cls, treeNames, p.gearInfo?.g);
+  if (!best) return null;
   return { key: `${cls}:${best}`, from: byTree ? 'talents' : 'gear' };
 }
 
@@ -144,7 +174,7 @@ function analyze(p, levelOf = () => null) {
     specName: LISTS.specs[spec.key].name,
     specFrom: spec.from,
     // With an admin override: the spec talents alone would have picked, for the breakdown note.
-    autoSpecName: spec.from === 'admin' ? LISTS.specs[specFor(p, { override: false })?.key]?.name || null : undefined,
+    autoSpecName: (spec.from === 'admin' || spec.from === 'role') ? LISTS.specs[specFor(p, { override: false })?.key]?.name || null : undefined,
     listUrl: LISTS.specs[spec.key].url,
     collected: slots.filter((x) => x.rank === 1 || x.has).length,
     of: slots.length,
@@ -175,6 +205,16 @@ function itemsFor(rows) {
 
 const META = { source: LISTS.source, scrapedAt: LISTS.scrapedAt, phase: LISTS.phase, slotNames: Object.fromEntries(SLOTS) };
 
+/** Roster Pre-BiS column: how many slots wear the list's BiS piece or a ranked alternative.
+ *  Same list as the Gear tab (spec and role overrides included). Null under 50 or with no list. */
+function coverage(p, levelOf = () => null) {
+  const result = analyze(p, levelOf);
+  if (!result) return null;
+  const have = result.slots.filter((s) => s.rank >= 1).length;
+  const bis = result.slots.filter((s) => s.rank === 1).length;
+  return { have, of: result.of, bis, pct: result.of ? Math.round((have / result.of) * 100) : 0 };
+}
+
 /** Best BiS-list match of worn gear in each role, for the role guess in src/roles.js. */
 function roleFit(p) {
   const cls = String(p.data?.className || '').toLowerCase();
@@ -191,4 +231,4 @@ function roleFit(p) {
   return scores;
 }
 
-module.exports = { analyze, specFor, specOptions, mergeSeen, itemsFor, roleFit, META, MIN_LEVEL };
+module.exports = { analyze, specFor, specOptions, mergeSeen, itemsFor, coverage, roleFit, META, MIN_LEVEL };

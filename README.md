@@ -5,9 +5,9 @@ track a **whole guild** (members sync automatically) and/or add individual playe
 keeps everything up to date from the Blizzard API: level, class, race, faction, guild rank, ruleset, item
 level, last login, and avatar.
 
-- **Public page (`/`):** sortable, searchable roster with the guild banner, level bars, class colours,
-  class-mix chips, level and rank filters, "+N levels today", and "last ding" times. It refreshes itself
-  every 30 seconds.
+- **Public page (`/`):** sortable, searchable roster with the guild banner, class colours, class-mix
+  chips, level and rank filters, "+N levels today", a Pre-BiS column, and "Last ding / Ony" (last
+  level-up under 60, Onyxia attunement at 60). It refreshes itself every 30 seconds.
 - **Character panel:** click any name (roster, activity feed, shame list…) to see that character's gear
   with item icons and in-game style tooltips, character sheet, talents, professions, reputations and fun
   stats (deaths, quests, flight paths…). Each panel has its own link, e.g. `/#c/anduin-wrynn`.
@@ -195,6 +195,10 @@ keeps, so the tab adds **no API calls**:
 - **Spec override:** if talents point to the wrong list (say a Restoration Druid leveling with Balance
   talents), pick the spec in the "Spec" menu on the character's row in `/admin`. It's stored with the player in
   `players.json`, wins over the talents, and the Gear tab marks that character "set". "Spec: Auto" goes back to talents.
+  A role override (with Spec still on Auto) limits the list to that role, for example Healer → Restoration.
+- **Roster Pre-BiS column:** the same match, shown as a percentage of slots wearing the list's BiS piece
+  or a ranked alternative (tooltip: `9/17 slots BiS or listed alternative, 4 BiS`). A dash for characters
+  under 50 or with no list. No extra API calls.
 
 ## Planning tab (BiS & Group Loot Planner)
 

@@ -120,10 +120,8 @@ window.WF = (() => {
   function levelCell(p) {
     const lvl = p.data?.level;
     if (lvl == null) return h('div.level.unknown', h('span.lvl-num', '—'));
-    const pct = Math.min(100, (lvl / MAX_LEVEL) * 100);
     return h(`div.level${lvl >= MAX_LEVEL ? '.max' : ''}`,
       h('span.lvl-num', String(lvl)),
-      h('span.bar', { 'aria-hidden': 'true' }, h('span.fill', { style: { width: `${pct}%` } })),
       p.levelsToday > 0 ? h('span.today', { title: 'Levels gained in the last 24 hours' }, `+${p.levelsToday}`) : null,
     );
   }

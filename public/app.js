@@ -20,6 +20,44 @@
   const rankOf = (p) => (p.rank == null ? 999 : p.rank);
   // The level sort orders level 60s by item level; their item level is tinted to show it.
   const SUBSORT_TIP = 'Level 60s are ordered by item level, then epic and rare count';
+  const PREBIS_TIP = "Slots wearing this spec's BiS piece or a ranked alternative on the Gear tab list";
+  const DING_ONY_TIP = 'Last level-up for characters under 60; Onyxia attunement for level 60s';
+
+  function byName(a, b) {
+    return displayName(a).localeCompare(displayName(b));
+  }
+
+  function onyxiaOf(p) {
+    return (p.attunements || []).find((a) => a.key === 'onyxia') || null;
+  }
+
+  /** Last ding for under-60s; Onyxia attunement yes/no at 60. */
+  function dingOrOny(p) {
+    if ((p.data?.level ?? 0) >= MAX_LEVEL) {
+      const a = onyxiaOf(p);
+      if (!a) {
+        const why = p.attunements == null
+          ? (p.data?.factionType === 'ALLIANCE' ? 'Onyxia attunement is only tracked for Horde' : 'Onyxia attunement not checked yet')
+          : 'Onyxia attunement not checked yet';
+        return { kind: 'ony', attuned: null, text: '—', title: why };
+      }
+      if (a.attuned) return { kind: 'ony', attuned: true, text: 'Yes', title: `Attuned for ${a.raid}` };
+      const progress = `${a.done} of ${a.of} quests done`;
+      return { kind: 'ony', attuned: false, text: 'No', title: a.next ? `Onyxia attunement: ${progress} · next: ${a.next}` : `Onyxia attunement: ${progress}` };
+    }
+    if (!p.lastDingAt) return { kind: 'ding', attuned: null, text: '—', title: null };
+    return { kind: 'ding', attuned: null, text: ago(p.lastDingAt, now()), title: `Last level-up: ${fullDate(p.lastDingAt)}` };
+  }
+
+  function prebisTip(v) {
+    if (!v) return 'Under 50 or no BiS list for this character';
+    return `${v.have}/${v.of} slots BiS or listed alternative, ${v.bis} BiS`;
+  }
+
+  function onyScore(p) {
+    const a = onyxiaOf(p);
+    return a?.attuned ? 2 : a ? 1 : 0;
+  }
   const ilvlKey = (p) => state.sort === 'level' && p.data?.level === MAX_LEVEL;
   const ilvlOf = (p) => p.data?.itemLevelExact ?? p.data?.itemLevel ?? -1;
   // Equal item levels: more epics, then more rares, first; unknown gear quality sorts last.
@@ -32,11 +70,24 @@
       || (a.data?.level === MAX_LEVEL ? ilvlOf(b) - ilvlOf(a) || byQuality(a, b) : 0)
       || (b.data?.experience ?? 0) - (a.data?.experience ?? 0) || displayName(a).localeCompare(displayName(b)),
     rank: (a, b) => rankOf(a) - rankOf(b) || sorters.level(a, b),
-    name: (a, b) => displayName(a).localeCompare(displayName(b)),
+    name: byName,
     class: (a, b) => (a.data?.className || '~').localeCompare(b.data?.className || '~') || sorters.level(a, b),
     ilvl: (a, b) => ilvlOf(b) - ilvlOf(a),
     login: (a, b) => (b.data?.lastLogin ?? 0) - (a.data?.lastLogin ?? 0),
-    ding: (a, b) => (b.lastDingAt ?? 0) - (a.lastDingAt ?? 0),
+    prebis: (a, b) => {
+      const av = a.prebis?.pct, bv = b.prebis?.pct;
+      if (av == null && bv == null) return byName(a, b);
+      if (av == null) return 1;
+      if (bv == null) return -1;
+      return bv - av || b.prebis.bis - a.prebis.bis || b.prebis.have - a.prebis.have || byName(a, b);
+    },
+    ding: (a, b) => {
+      const a60 = (a.data?.level ?? 0) >= MAX_LEVEL;
+      const b60 = (b.data?.level ?? 0) >= MAX_LEVEL;
+      if (a60 !== b60) return a60 ? -1 : 1;
+      if (a60) return onyScore(b) - onyScore(a) || byName(a, b);
+      return (b.lastDingAt ?? 0) - (a.lastDingAt ?? 0) || byName(a, b);
+    },
     role: (a, b) => (a.role?.label || '~').localeCompare(b.role?.label || '~') || sorters.level(a, b),
   };
 
@@ -240,6 +291,8 @@
       h('span.rank', String(i + 1)),
       charCell,
       h('span.c-level', { 'data-label': 'Level' }, levelCell(p)),
+      h(p.prebis ? 'span.c-prebis' : 'span.c-prebis.none', { 'data-label': 'Pre-BiS', title: prebisTip(p.prebis) },
+        p.prebis ? `${p.prebis.pct}%` : '—'),
       h('span.c-class', { 'data-label': 'Class', style: color ? { color } : null }, d.className || '—'),
       h('span.c-role', { 'data-label': 'Role' }, roleBadge(p.role) || h('span.muted', {
         title: (d.level ?? 0) < 30 ? 'Roles are guessed from talents from level 30' : 'Talents not checked yet',
@@ -247,8 +300,13 @@
       h('span.c-race', { 'data-label': 'Race' }, d.raceName || '—'),
       h(`span.c-ilvl${ilvlKey(p) ? '.ilvl-key' : ''}`, { 'data-label': 'Item Level', title: ilvlKey(p) ? SUBSORT_TIP : null }, itemLevelText(d) ?? '—'),
       h('span.c-login', { 'data-label': 'Last Login', title: fullDate(d.lastLogin) }, ago(d.lastLogin, now())),
-      h(p.lastDingAt ? 'span.c-ding' : 'span.c-ding.none', { 'data-label': 'Last Ding', title: p.lastDingAt ? `Last level-up: ${fullDate(p.lastDingAt)}` : null },
-        p.lastDingAt ? ago(p.lastDingAt, now()) : '—'),
+      (function () {
+        const cell = dingOrOny(p);
+        const cls = cell.kind === 'ony'
+          ? `span.c-ding.ony${cell.attuned === true ? '.yes' : cell.attuned === false ? '.no' : '.none'}`
+          : (p.lastDingAt ? 'span.c-ding' : 'span.c-ding.none');
+        return h(cls, { 'data-label': cell.kind === 'ony' ? 'Onyxia' : 'Last Ding', title: cell.title }, cell.text);
+      })(),
       // Phone layout only (hidden on desktop): race + class, and one compact info line.
       h('span.m-rc', d.raceName || '', d.raceName && d.className ? ' ' : '', d.className ? h('span', { style: color ? { color } : null }, d.className) : null),
       h('span.m-meta', ...mobileMeta(p, d)),
@@ -258,9 +316,17 @@
   function mobileMeta(p, d) {
     const parts = [];
     if (p.role) parts.push(roleBadge(p.role));
+    if (p.prebis) parts.push(h('span', { title: prebisTip(p.prebis) }, 'Pre-BiS ', h('b', `${p.prebis.pct}%`)));
     if (itemLevelText(d)) parts.push(h('span', { title: ilvlKey(p) ? SUBSORT_TIP : null }, 'Item Lvl ', h(`b${ilvlKey(p) ? '.ilvl-key' : ''}`, itemLevelText(d))));
     if (d.lastLogin) parts.push(h('span', 'Login ', h('b', ago(d.lastLogin, now()))));
-    if (p.lastDingAt) parts.push(h('span.m-ding', 'Ding ', h('b', ago(p.lastDingAt, now()))));
+    (function () {
+      if ((p.data?.level ?? 0) >= MAX_LEVEL) {
+        const cell = dingOrOny(p);
+        parts.push(h(cell.attuned === true ? 'span.m-ony.yes' : 'span.m-ony', { title: cell.title }, 'Onyxia ', h('b', cell.text)));
+      } else if (p.lastDingAt) {
+        parts.push(h('span.m-ding', { title: `Last level-up: ${fullDate(p.lastDingAt)}` }, 'Ding ', h('b', ago(p.lastDingAt, now()))));
+      }
+    })();
     return parts.flatMap((el, i) => (i ? [' · ', el] : [el]));
   }
 
@@ -269,6 +335,12 @@
     const head = $('ilvl-head');
     head.classList.toggle('sorted', state.sort === 'level' || state.sort === 'ilvl');
     head.title = state.sort === 'level' ? SUBSORT_TIP : state.sort === 'ilvl' ? 'Sorted by item level' : '';
+    const pre = $('prebis-head');
+    pre.classList.toggle('sorted', state.sort === 'prebis');
+    pre.title = state.sort === 'prebis' ? 'Sorted by Pre-BiS (BiS or listed alternative)' : PREBIS_TIP;
+    const dingHead = $('ding-head');
+    dingHead.classList.toggle('sorted', state.sort === 'ding');
+    dingHead.title = state.sort === 'ding' ? 'Level 60s by Onyxia attunement, others by last ding' : DING_ONY_TIP;
     const list = state.players.filter((p) => matches(p, q)).sort(sorters[state.sort] || sorters.level);
     $('rows').replaceChildren(...list.slice(0, state.limit).map(row));
     $('empty').hidden = list.length > 0;

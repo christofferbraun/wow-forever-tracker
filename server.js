@@ -204,6 +204,8 @@ function publicPlayer(p, g, now = Date.now()) {
     attunements: attunementsFor(p, data),
     lastDingAt: dings.length ? dings[dings.length - 1].at : null,
     levelsToday: levelsGained24h(p, data?.level ?? null, now),
+    // Pre-BiS % from the Gear tab's list match (spec and role overrides apply); null under 50 or with no list.
+    prebis: gear.coverage({ ...p, data }),
     inGuild,
     rank: inGuild ? p.roster.rank : null,
     rankName: inGuild ? rankName(g, p.roster.rank) : null,

@@ -44,6 +44,9 @@ code { background: rgba(255,255,255,.06); padding: .1em .35em; border-radius: 4p
 
 /* ---------- header ---------- */
 .hero { text-align: center; padding: 48px 20px 20px; }
+/* Below the wide desktop layout the dock is transparent, so tabs and the raid card keep today's stacked flow. */
+.hero-dock { display: contents; }
+
 .top-side { display: none; }
 .hero.small { padding: 36px 20px 12px; }
 .eyebrow {
@@ -88,14 +91,22 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 .roster {
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
   overflow: hidden; backdrop-filter: blur(6px);
+  container-type: inline-size;
 }
 .row {
   display: grid;
-  grid-template-columns: 36px minmax(200px, 2.4fr) 1.3fr .9fr minmax(78px, .9fr) .9fr .7fr 1fr .9fr;
-  align-items: center; gap: 12px; padding: 6px 16px; border-top: 1px solid var(--line);
+  /* Data columns are at least as wide as their header, then share leftover space. */
+  grid-template-columns: 32px minmax(0, 2.2fr) 44px 64px minmax(max-content, .8fr) minmax(max-content, .9fr) minmax(max-content, .7fr) minmax(max-content, .8fr) minmax(max-content, .8fr) minmax(max-content, 1fr);
+  align-items: center; gap: 10px; padding: 6px 14px; border-top: 1px solid var(--line);
+}
+/* Narrow title-column (around 1500px viewports): let headers wrap rather than overflow. */
+@container (max-width: 900px) {
+  .row {
+    grid-template-columns: 32px minmax(0, 2fr) 44px 58px .75fr .85fr .6fr .7fr .7fr .95fr;
+  }
 }
 .row.head {
-  border-top: 0; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .12em;
+  border-top: 0; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .1em;
   padding-top: 14px; padding-bottom: 10px; background: rgba(0,0,0,.18);
 }
 #rows .row:hover { background: rgba(230, 194, 122, .04); }
@@ -122,13 +133,12 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 .avatar.sm { width: 36px; height: 36px; font-size: 12px; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-.level { display: flex; align-items: center; gap: 10px; }
+.level { display: flex; align-items: baseline; gap: 6px; }
 .lvl-num { font: 700 19px/1 var(--display); min-width: 28px; color: var(--gold-hi); font-variant-numeric: tabular-nums; }
-.bar { flex: 1; height: 6px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; min-width: 50px; }
-.fill { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gold-lo), var(--gold-hi)); }
-.level.max .fill { background: linear-gradient(90deg, #f08a24, #ffd36b); box-shadow: 0 0 12px rgba(255, 200, 90, .6); }
 .level.max .lvl-num { color: #ffd36b; text-shadow: 0 0 14px rgba(255, 200, 90, .5); }
 .today { font-size: 12px; font-weight: 600; color: var(--good); }
+.c-prebis { font-variant-numeric: tabular-nums; }
+.c-prebis.none { color: var(--muted); }
 
 .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid; }
 .badge.alliance { color: #9cc2ff; border-color: rgba(63,127,224,.5); background: rgba(63,127,224,.14); }
@@ -137,10 +147,12 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 
 .c-login, .c-ding, .c-race { font-size: 13.5px; }
 .c-ding { color: var(--good); }
+.c-ding.ony.yes { color: var(--gold-hi); }
+.c-ding.ony.no, .c-ding.ony.none { color: var(--muted); }
 .c-ilvl { font-variant-numeric: tabular-nums; }
 /* Item level that the current sort orders by (level 60s on the level sort). */
 .c-ilvl.ilvl-key, .m-meta b.ilvl-key { color: var(--gold-hi); }
-#ilvl-head.sorted::after { content: ' \25BE'; color: var(--gold); letter-spacing: 0; }
+#ilvl-head.sorted::after, #prebis-head.sorted::after, #ding-head.sorted::after { content: ' \25BE'; color: var(--gold); letter-spacing: 0; }
 .muted { color: var(--muted); }
 .empty { text-align: center; color: var(--muted); padding: 40px 20px; margin: 0; }
 
@@ -581,11 +593,6 @@ li.row-ph { display: block; color: transparent; user-select: none; }
 .gh-text > b, .gh-text > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gh-text .gh-long, .gh-text .gh-short { font: inherit; color: inherit; }
 .gh-short { display: none; }
-/* Wide layout below ~1760px: the space beside the tabs is narrower, so use the short label. */
-@media (max-width: 1760px) {
-  .gh-text .gh-long { display: none; }
-  .gh-text .gh-short { display: inline; }
-}
 .gh-text b { font-weight: 600; }
 .gh-text > span { color: var(--muted); font-size: 12px; }
 .gh-arrow { margin-left: auto; color: var(--muted); font-size: 16px; }
@@ -733,7 +740,7 @@ li.row-ph { display: block; color: transparent; user-select: none; }
     grid-template-areas: "av name level" "av sub rc" ". meta meta";
     gap: 1px 10px; padding: 9px 12px;
   }
-  .rank, .c-class, .c-role, .c-race, .c-ilvl, .c-login, .c-ding { display: none; }
+  .rank, .c-class, .c-role, .c-race, .c-ilvl, .c-login, .c-ding, .c-prebis { display: none; }
   .char, .char-text { display: contents; }
   .row .avatar { grid-area: av; align-self: start; margin-top: 2px; }
   .avatar.md { width: 34px; height: 34px; border-radius: 8px; font-size: 12px; }
@@ -741,16 +748,16 @@ li.row-ph { display: block; color: transparent; user-select: none; }
   .char-sub { grid-area: sub; font-size: 12.5px; line-height: 1.35; gap: 0 6px; min-width: 0; flex-wrap: nowrap; overflow: hidden; }
   .char-sub > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .char-sub > .nick, .char-sub > .rank-name { flex: none; }
-  .c-level { grid-area: level; width: 120px; }
-  .level { gap: 6px; }
+  .c-level { grid-area: level; width: auto; }
+  .level { gap: 4px; }
   .lvl-num { font-size: 17px; min-width: 22px; }
-  .bar { min-width: 30px; height: 5px; }
   .today { font-size: 11px; }
   .m-rc { display: block; grid-area: rc; font-size: 12.5px; line-height: 1.35; text-align: right; white-space: nowrap; }
   .m-meta { display: block; grid-area: meta; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
   .m-meta:empty { display: none; }
   .m-meta b { color: var(--text); font-weight: 500; }
   .m-meta .m-ding b { color: var(--good); }
+  .m-meta .m-ony.yes b { color: var(--gold-hi); }
 
   .foot { flex-direction: column; gap: 6px; padding: 6px 12px 28px; }
 
@@ -806,7 +813,7 @@ li.row-ph { display: block; color: transparent; user-select: none; }
   h1 { font-size: 38px; }
   .guild-banner { margin-top: 8px; }
   .poll-status { margin-top: 10px; }
-  .tabs { margin-top: 12px; }
+  .tabs { margin-top: 0; }
   .tabs .tab-narrow { display: none; }
   .wrap { max-width: 1880px; }
 
@@ -823,19 +830,42 @@ li.row-ph { display: block; color: transparent; user-select: none; }
 
   #view-roster #stats, #view-roster #class-mix, #view-roster #role-mix { display: none; }
   #overview, #class-card, #role-card { display: block; }
-  /* GitHub link: left part of the title area, level with the status line and tabs. */
-  .hero { position: relative; }
-  #gh-card {
-    display: flex; position: absolute; left: 0; bottom: 4px; margin: 0;
-    width: min(320px, calc(50% - 170px)); text-align: left;
+  /* Title-area dock: GitHub | tabs | raids. A grid so the three never overlap,
+     wrapping the cards under the tabs when the title column is too narrow. */
+  .hero { position: relative; container-type: inline-size; }
+  .hero-dock {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: end;
+    column-gap: 12px;
+    row-gap: 10px;
+    width: 100%;
+    min-width: 0;
+    margin-top: 12px;
   }
-  #raid-card {
-    position: absolute; right: 0; bottom: 4px; margin: 0;
-    width: min(320px, calc(50% - 170px));
+  .tabs { grid-column: 2; grid-row: 1; justify-self: center; min-width: 0; }
+  .hero-dock .tabs a { padding-left: 16px; padding-right: 16px; }
+  #gh-card, #raid-card {
+    position: static; width: auto; max-width: 100%; min-width: 0; margin: 0;
+    height: 76px; padding: 10px 16px; gap: 12px; align-items: center;
   }
-  /* The two title-area cards mirror each other: same box size, padding and icon. */
-  #gh-card, #raid-card { height: 76px; padding: 10px 16px; gap: 12px; align-items: center; }
+  #gh-card { display: flex; grid-column: 1; grid-row: 1; justify-self: start; text-align: left; }
+  #raid-card { grid-column: 3; grid-row: 1; justify-self: end; }
   #raid-card .raid-count { font-size: 18px; line-height: 1.2; }
+  /* Short GitHub label by default in this layout; the long one only when it truly fits. */
+  .gh-text .gh-long { display: none; }
+  .gh-text .gh-short { display: inline; }
+  @container (min-width: 1240px) {
+    .gh-text .gh-long { display: inline; }
+    .gh-text .gh-short { display: none; }
+  }
+  /* When both cards cannot sit beside the tabs, put the tabs on their own row. */
+  @container (max-width: 1000px) {
+    .hero-dock { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .tabs { grid-column: 1 / -1; grid-row: 1; }
+    #gh-card { grid-column: 1; grid-row: 2; }
+    #raid-card { grid-column: 2; grid-row: 2; }
+  }
   .side .card { margin-bottom: 12px; padding: 12px 16px 8px; }
   .side .card-head { margin-bottom: 4px; }
   .side h2 { font-size: 16px; }

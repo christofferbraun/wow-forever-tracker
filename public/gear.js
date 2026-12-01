@@ -6,7 +6,7 @@
   const { h, api, nameTag, classColor } = window.WF;
   const $ = (id) => document.getElementById(id);
   const WANTED_SHOWN = 12;
-  const SPEC_FROM = { admin: 'Spec set by an admin', talents: 'Spec from talents', gear: 'Spec guessed from gear (no talent data yet)' };
+  const SPEC_FROM = { admin: 'Spec set by an admin', role: 'Spec from the role set by an admin', talents: 'Spec from talents', gear: 'Spec guessed from gear (no talent data yet)' };
   const FARM_SHOWN = 8;
 
   let data = null;
@@ -86,14 +86,14 @@
       h('div.g-row', { role: 'button', tabindex: '0', 'aria-expanded': String(isOpen), onclick: (e) => { if (!e.target.closest('a')) toggle(); },
         onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } } },
       h('span.g-who', nameTag(c), h('span.g-spec', { title: SPEC_FROM[c.specFrom] },
-        `${c.level} · ${c.specName} ${c.className}${c.specFrom === 'gear' ? '?' : ''}`, c.specFrom === 'admin' ? h('span.g-set', ' · set') : null)),
+        `${c.level} · ${c.specName} ${c.className}${c.specFrom === 'gear' ? '?' : ''}`, (c.specFrom === 'admin' || c.specFrom === 'role') ? h('span.g-set', ' · set') : null)),
       h('span.g-bar', { 'aria-hidden': 'true' }, c.slots.map((s) => h(`span.g-seg.s-${state(s)}`, { 'data-tip': tipFor(s) }))),
       h('span.g-count', h('b', String(c.collected)), `/${c.of}`),
       h('span.g-chev', { 'aria-hidden': 'true' })),
       isOpen ? h('div.g-detail',
         h('ul.g-slots', c.slots.map(slotRow)),
         h('p.g-foot', h('a', { href: c.listUrl, target: '_blank', rel: 'noopener' }, `${c.specName} ${c.className} BiS list on wowtbc.gg ↗`),
-          c.specFrom === 'admin' ? h('span.g-set', ` · Spec set by an admin${c.autoSpecName && c.autoSpecName !== c.specName ? ` (talents say ${c.autoSpecName})` : ''}`) : null)) : null);
+          (c.specFrom === 'admin' || c.specFrom === 'role') ? h('span.g-set', ` · ${c.specFrom === 'role' ? 'Role' : 'Spec'} set by an admin${c.autoSpecName && c.autoSpecName !== c.specName ? ` (talents say ${c.autoSpecName})` : ''}`) : null)) : null);
   }
 
   function filtered() {
