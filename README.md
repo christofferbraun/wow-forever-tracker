@@ -188,6 +188,33 @@ keeps, so the tab adds **no API calls**:
   talents), pick the spec in the "Spec" menu on the character's row in `/admin`. It's stored with the player in
   `players.json`, wins over the talents, and the Gear tab marks that character "set". "Spec: Auto" goes back to talents.
 
+## Planning tab (BiS & Group Loot Planner)
+
+The Planning tab brings the full interactive planner from the [gear collection tracker](https://github.com/goramu-deadhand/gear-collection-tracker)
+directly into this site, wired to the live guild roster and gear data:
+
+- **Party Builder (default view):** pick guild members to form a 5-man or raid farming party, adjust dual-spec
+  characters inline, see the **Best Dungeons & Farming Spots** ranked by uncollected upgrades, inspect the party's
+  loot table, and click **Load Party into BiS Planner →** to open their full slot-by-slot tables.
+- **Character BiS Tables:** slot-by-slot BiS lists with stat priorities, equipped/seen badges (`⚔ Wearing`,
+  `✓ Seen Equipped`, `⚔ Wearing Alt #N`), contention warnings, and a **Slide-Over Alternatives & Enchant Drawer**
+  to compare BiS, Sidegrade, Pre-BiS, and Easy options or swap enchants.
+- **Master Collection & Enchants List:** deduplicated group loot table (flat or **Group by Location**, with KPI
+  tiles, **★ My Needed Gear**, **⚡ Contested With Me**, and source/location filters) plus an aggregated enchant
+  shopping list (including WoW Forever Neck and Chest formulas). Plans can be shared via `#planning?plan=...` links.
+- **Battle.net guild login & saved check-offs:** anyone can toggle checkboxes locally, and any guild member who
+  signs in with Battle.net (or an active `/admin` session) can click **Save Changes** to persist check-offs for
+  the whole guild. Login uses `openid wow.profile` against `/profile/user/wow?namespace=profile-forever-{region}`
+  and verifies that at least one character on the account belongs to the tracked guild (also auto-pinning that
+  character as `★ YOU` when loading a party).
+- **Server persistence (`data/planning.json`):** whenever the background gear refresher records a logout or
+  `/api/planning` runs, every worn and previously seen item id (`seenIds`) and matched BiS slot (`autoSlots`) is
+  permanently saved on disk so collected gear stays tracked even if a character later logs out in PvP or off-spec
+  gear. Manual check-offs are stored alongside them under `manual` with `updatedBy` / `updatedAt`.
+- **Catalog snapshot:** the full item stats, ranked alternatives, and enchant formulas ship in
+  `public/planner-data.json` (lazy-loaded only when the Planning tab is opened). To regenerate it from a fresh
+  `bis_data.json`, run `node scripts/import-planner-data.js path/to/bis_data.json`.
+
 ## Raid countdown
 
 The "Raids open in" card in the header counts down to the raid openings listed in `src/raids.js`
@@ -220,7 +247,8 @@ How it works, and what it doesn't do:
 ## 1. Get Blizzard API credentials
 
 1. Go to <https://develop.battle.net/access/clients>. Your Battle.net account needs an authenticator attached.
-2. **Create Client**. Give it any name. A redirect URL isn't needed, so use `https://localhost` if the form insists. Turn off "Service URL".
+2. **Create Client**. Give it any name. To enable **Battle.net guild login** on the Planning tab, add
+   `https://<your-domain>/api/auth/bnet/callback` under **Redirect URIs** (otherwise `https://localhost` is fine). Turn off "Service URL".
 3. Copy the **Client ID** and **Client Secret**.
 
 ---
@@ -361,7 +389,8 @@ Cloudflare will then ask for a one-time email code before anyone even sees the a
 
 | Variable | Default | Notes |
 |---|---|---|
-| `BLIZZARD_CLIENT_ID` / `BLIZZARD_CLIENT_SECRET` | — | Required for polling |
+| `BLIZZARD_CLIENT_ID` / `BLIZZARD_CLIENT_SECRET` | — | Required for polling and Battle.net guild login |
+| `BNET_REDIRECT_URI` | auto | Optional OAuth callback URL (e.g. `https://roster.yourdomain.com/api/auth/bnet/callback`); derived from the request host if blank |
 | `ADMIN_PASSWORD` | — | Required, at least 12 characters |
 | `DEFAULT_REGION` | `us` | `us`, `eu`, `kr`, `tw`. Can also be set per player. |
 | `POLL_INTERVAL_SECONDS` | `300` | Roster sync and players added by hand. Minimum 60. |
@@ -369,7 +398,7 @@ Cloudflare will then ask for a one-time email code before anyone even sees the a
 | `SITE_TITLE` / `SITE_SUBTITLE` | | Shown in the page header |
 | `TUNNEL_TOKEN` | — | Docker setup only |
 | `HOST` / `PORT` | `127.0.0.1` / `3000` | Bare-metal only. Compose sets `0.0.0.0:3000` inside the container. |
-| `DATA_DIR` | `./data` | Where `players.json` and the session secret live |
+| `DATA_DIR` | `./data` | Where `players.json`, `planning.json`, caches, and the session secret live |
 | `LOCALE` | region default | Language for class/race names, e.g. `de_DE` |
 | `TRUST_PROXY` | `loopback, uniquelocal` | Who may set `X-Forwarded-*` (cloudflared on localhost or the Docker network) |
 | `SESSION_SECRET` | auto | Generated into `data/.session-secret` if unset |
@@ -383,6 +412,8 @@ src/store.js         JSON-file storage (atomic writes)
 src/blizzard.js      OAuth + Forever profile/guild/static API client, response mapping
 src/poller.js        Polling loop: guild roster sync, profile refresh, level history, avatars
 src/auth.js          Admin password login, signed session cookie, rate limiting
+src/bnet-auth.js     Battle.net OAuth 2.0 guild-member login (Planning tab check-offs)
+src/planning.js      Server-side Planning store (data/planning.json): permanent seen gear, auto-collected slots, manual check-offs
 src/stats.js         Activity feed and guild analytics
 src/visits.js        Cookieless visitor log for the admin Visitors panel
 src/probe.js         Admin API probe: raw Blizzard responses for one character
@@ -396,14 +427,16 @@ src/leaderboards.js  Guild leaderboards from in-game statistics
 src/library.js       The 40 library books' quest IDs (Bookworms board)
 src/attunement.js    Raid attunement quest chains (Onyxia's Lair) and progress
 src/gear.js          Gear tab: worn gear vs the spec's BiS list (src/bis-lists.json, scripts/import-bis.js)
-public/              index.html (roster), admin.html, styles.css, *.js
+public/              index.html, admin.html, styles.css, *.js, planner-data.json (scripts/import-planner-data.js)
 Dockerfile, docker-compose.yml, deploy/  Hosting (deploy/auto-update.sh: redeploy on push)
 ```
 
 ## API endpoints
 
 Public: `GET /api/players`, `GET /api/site`, `GET /api/characters/:slug` (character panel), `GET /api/stats`, `GET /api/activity`,
-`GET /api/gear` (Gear tab), `GET /healthz`
+`GET /api/gear` (Gear tab), `GET /api/planning` (Planning tab), `GET /api/auth/bnet/{login,callback,me}`, `POST /api/auth/bnet/logout`, `GET /healthz`
+
+Guild member (Battle.net login or Admin cookie + `X-Requested-With: fetch`): `POST /api/planning/collected` (batch save gear check-offs)
 
 Admin (session cookie + `X-Requested-With: fetch` header on writes): `POST /api/admin/login`, `POST /api/admin/logout`,
 `GET /api/admin/status`, `GET|POST /api/admin/players`, `POST /api/admin/players/bulk`,
@@ -416,7 +449,7 @@ Upgrading from the first version needs no migration: the existing `players.json`
 
 ## Credits
 
-The Gear tab's BiS lists and gear matching come from the
+The Gear and Planning tabs' BiS lists, enchant data, and gear matching come from the
 [gear collection tracker](https://github.com/goramu-deadhand/gear-collection-tracker), used under its MIT license:
 
 > Copyright (c) 2026 goramu-deadhand
