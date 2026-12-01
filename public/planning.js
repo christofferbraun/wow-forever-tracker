@@ -146,47 +146,6 @@
     },
   };
 
-  const PRESET_GROUPS = [
-    {
-      id: 'five_man_dungeon',
-      name: '5-Man Dungeon Farm',
-      members: [
-        { name: 'Aldric', classId: 'warrior', specId: 'protection', isYou: true },
-        { name: 'Lyra', classId: 'priest', specId: 'holy' },
-        { name: 'Kaelen', classId: 'mage', specId: 'frost' },
-        { name: 'Vex', classId: 'rogue', specId: 'combat' },
-        { name: 'Thorn', classId: 'hunter', specId: 'marksmanship' },
-      ],
-    },
-    {
-      id: 'barrow_deeps_10',
-      name: '10-Man Barrow Deeps Comp',
-      members: [
-        { name: 'You', classId: 'warrior', specId: 'fury', isYou: true },
-        { name: 'Bram', classId: 'druid', specId: 'feral_tank' },
-        { name: 'Sera', classId: 'paladin', specId: 'protection' },
-        { name: 'Elara', classId: 'priest', specId: 'holy' },
-        { name: 'Oakhart', classId: 'druid', specId: 'restoration' },
-        { name: 'Nyx', classId: 'rogue', specId: 'assassination' },
-        { name: 'Sylva', classId: 'hunter', specId: 'marksmanship' },
-        { name: 'Ignis', classId: 'mage', specId: 'fire' },
-        { name: 'Malakor', classId: 'warlock', specId: 'destruction' },
-        { name: 'Vesper', classId: 'priest', specId: 'shadow' },
-      ],
-    },
-    {
-      id: 'horde_cleave',
-      name: 'Horde Melee Cleave (5-Man)',
-      members: [
-        { name: 'You', classId: 'shaman', specId: 'enhancement', isYou: true },
-        { name: 'Grommash', classId: 'warrior', specId: 'protection' },
-        { name: 'Zuljin', classId: 'shaman', specId: 'restoration' },
-        { name: 'Korg', classId: 'warrior', specId: 'arms' },
-        { name: 'Claw', classId: 'druid', specId: 'feral_dps' },
-      ],
-    },
-  ];
-
   function getClassSpec(classId, specId) {
     const cls = CLASSES[classId] || CLASSES.warrior;
     const spec = cls.specs[specId] || Object.values(cls.specs)[0];
@@ -438,10 +397,6 @@
     });
   }
 
-  function getDefaultRoster() {
-    return PRESET_GROUPS[0].members.map((m) => createCharacter(m));
-  }
-
   // =========================================================================
   // TOAST
   // =========================================================================
@@ -528,18 +483,22 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.roster) && parsed.roster.length > 0) {
-          state.roster = normalizeYou(parsed.roster);
+        if (Array.isArray(parsed.roster)) {
+          state.roster = parsed.roster.length ? normalizeYou(parsed.roster) : [];
           if (parsed.masterGroupMode) state.masterGroupMode = parsed.masterGroupMode;
           return;
         }
       }
     } catch { /* ignore */ }
 
-    state.roster = getDefaultRoster();
+    state.roster = [];
   }
 
   function copyShareLink() {
+    if (!state.roster.length) {
+      showToast('Load a party or add at least one character before sharing.');
+      return;
+    }
     const compactRoster = state.roster.map((c) => ({
       name: c.name,
       slug: c.slug || undefined,
@@ -950,14 +909,6 @@
     return p.split('-').map((w) => (w ? w[0].toUpperCase() + w.slice(1) : '')).join(' ');
   }
 
-  function renderPresetsSelect() {
-    const sel = $('pl-preset');
-    sel.replaceChildren(
-      h('option', { value: '' }, 'Load Group Preset…'),
-      ...PRESET_GROUPS.map((p) => h('option', { value: p.id }, p.name)),
-    );
-  }
-
   function renderHeaderAndBadges(masterMap) {
     if (BIS_META) {
       const when = BIS_META.scrapedAt ? ` · Updated ${new Date(BIS_META.scrapedAt).toLocaleDateString()}` : '';
@@ -1007,6 +958,10 @@
 
   function renderRoster() {
     const grid = $('pl-roster-grid');
+    if (!state.roster.length) {
+      grid.replaceChildren(h('p.card-sub.pl-grid-span', 'No characters in your plan yet — pick your guildies in Party Builder or click + Add Member.'));
+      return;
+    }
     grid.replaceChildren(...state.roster.map((char) => {
       const { cls, spec } = getClassSpec(char.classId, char.specId);
       const role = ROLES[spec.role];
@@ -1056,16 +1011,17 @@
             onclick: () => setYouCharacter(char.id),
           }, char.isYou ? '★ YOU' : 'Set You'),
           nameInput,
-          !char.isYou ? h('button.pl-rm-btn', {
+          h('button.pl-rm-btn', {
             type: 'button',
             title: `Remove ${char.name} from group`,
             'aria-label': `Remove ${char.name}`,
             onclick: () => {
               state.roster = state.roster.filter((c) => c.id !== char.id);
+              if (state.roster.length && !state.roster.some((c) => c.isYou)) state.roster[0].isYou = true;
               showToast(`Removed ${char.name} from group`);
               renderAll();
             },
-          }, '×') : null,
+          }, '×'),
         ),
         h('div.pl-roster-selects', classSel, specSel),
         h('div.pl-roster-foot',
@@ -1111,6 +1067,14 @@
     const visible = state.selectedCharFilter === 'all'
       ? ordered
       : ordered.filter((c) => c.id === state.selectedCharFilter);
+
+    if (!visible.length) {
+      $('pl-char-tables').replaceChildren(h('section.card.pl-empty-box',
+        h('h3', 'No characters in your BiS plan yet'),
+        h('p.card-sub', 'Select guildies in Party Builder and click "Load Party into BiS Planner →", or add a character manually above.'),
+      ));
+      return;
+    }
 
     $('pl-char-tables').replaceChildren(...visible.map((c) => renderSingleCharacterCard(c, masterMap)));
   }
@@ -2375,21 +2339,10 @@
       });
     }
 
-    $('pl-preset').addEventListener('change', (e) => {
-      const preset = PRESET_GROUPS.find((p) => p.id === e.target.value);
-      if (!preset) return;
-      state.roster = preset.members.map((m) => createCharacter(m));
-      state.selectedCharFilter = 'all';
-      if (state.subtab === 'guild') state.subtab = 'characters';
-      e.target.value = '';
-      showToast(`Loaded "${preset.name}" (${state.roster.length} characters)`);
-      renderAll();
-    });
-
     $('pl-share').addEventListener('click', copyShareLink);
 
     $('pl-reset').addEventListener('click', () => {
-      state.roster = getDefaultRoster();
+      state.roster = [];
       state.selectedCharFilter = 'all';
       state.masterSearch = '';
       state.masterSourceType = 'all';
@@ -2404,7 +2357,7 @@
       $('pl-master-search').value = '';
       history.replaceState(null, '', '#planning');
       lastAppliedPlanHash = null;
-      showToast('Reset to default 5-man roster');
+      showToast('Cleared planner roster and filters');
       renderAll();
     });
 
@@ -2419,10 +2372,10 @@
       const nextClass = classKeys.find((k) => !used.has(k)) || classKeys[state.roster.length % classKeys.length];
       const nextSpec = Object.keys(CLASSES[nextClass].specs)[0];
       state.roster.push(createCharacter({
-        name: `Member ${state.roster.length + 1}`,
+        name: state.roster.length === 0 ? 'You' : `Member ${state.roster.length + 1}`,
         classId: nextClass,
         specId: nextSpec,
-        isYou: false,
+        isYou: state.roster.length === 0,
       }));
       showToast(`Added ${CLASSES[nextClass].name} to your group`);
       renderAll();
@@ -2490,7 +2443,6 @@
       $('pl-body').hidden = true;
       try {
         await loadCatalog();
-        renderPresetsSelect();
         loadGuildPrefs();
         loadInitialState();
         bindStaticEvents();
