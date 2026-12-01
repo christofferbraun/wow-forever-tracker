@@ -31,7 +31,7 @@ const USER_AGENT = 'wow-forever-tracker (guild roster site; +https://github.com/
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Slim gear list kept per player: [{ s: slot, id, h: 1 if two-hander, q: quality ("epic", "rare"…) }]. */
+/** Slim gear list kept per player: [{ s: slot, id, h: 1 if two-hander, q: quality ("epic", "rare"…), n: name }]. */
 function slimGear(items) {
   return (Array.isArray(items) ? items : [])
     .map((e) => ({
@@ -39,6 +39,7 @@ function slimGear(items) {
       id: Number(e.item?.id ?? e.id) || null,
       h: (e.inventory_type?.type ?? e.inv) === 'TWOHWEAPON' ? 1 : 0,
       q: String(e.quality?.type ?? e.quality ?? '').toLowerCase() || null,
+      n: typeof e.name === 'string' && e.name ? e.name : null,
     }))
     .filter((i) => i.s && i.id);
 }

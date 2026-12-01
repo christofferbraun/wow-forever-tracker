@@ -15,6 +15,7 @@ const { pickStats } = require('./leaderboards');
 const { libraryQuests } = require('./library');
 const { attunementQuests } = require('./attunement');
 const { slimGear } = require('./itemlevel');
+const { mergeSeen } = require('./gear');
 
 const slimTrees = (talents) => (talents?.trees || []).map((t) => ({ name: t.name, points: t.points || 0 }));
 
@@ -25,7 +26,7 @@ const KINDS = {
   fun: { field: 'funStats', minLevel: 10, path: '/achievements/statistics', fromRaw: (raw) => ({ s: pickStats(mapFun(raw)) }) },
   // p.libraryInfo = { checkedAt, lastLogin, q: [library quest ids], a: [attunement quest ids] }
   // `a` was added later: records fetched before that are fetched again once.
-  // p.gearInfo = { checkedAt, lastLogin, g: [{ s: slot, id, h }] }
+  // p.gearInfo = { checkedAt, lastLogin, g: [{ s: slot, id, h, q, n }] }; p.gearSeen = [item ids ever seen worn] (Gear tab)
   // Gear stored before item quality was kept (no `q`) is fetched again once.
   gear: { field: 'gearInfo', minLevel: 10, path: '/equipment', fromRaw: (raw) => ({ g: slimGear(raw?.equipped_items) }), outdated: (t) => Array.isArray(t.g) && t.g.some((i) => !('q' in i)) },
   library: { field: 'libraryInfo', minLevel: 10, path: '/quests/completed', fromRaw: (raw) => ({ q: libraryQuests(raw), a: attunementQuests(raw) }), outdated: (t) => Array.isArray(t.q) && !Array.isArray(t.a) },
@@ -70,7 +71,9 @@ class Refresher {
     const info = { checkedAt: Date.now(), lastLogin: p.data?.lastLogin ?? null, ...payload };
     const strip = (o) => JSON.stringify({ ...o, checkedAt: 0 });
     const changed = !prev || strip(prev) !== strip(info);
-    this.store.update(p.id, { [field]: info }, { persist: persist && changed });
+    const patch = { [field]: info };
+    if (kind === 'gear') { const seen = mergeSeen(p.gearSeen, info.g); if (seen) patch.gearSeen = seen; }
+    this.store.update(p.id, patch, { persist: persist && changed });
     return changed;
   }
 

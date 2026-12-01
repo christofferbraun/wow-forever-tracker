@@ -164,6 +164,27 @@ steps done of 15 and the next quest, and how many level 60s are attuned. The cha
 "Onyxia 7/15" or "Onyxia Attuned". Progress shows up after the character logs out, like everything else.
 Only the Horde chain is listed; characters of the other faction are left out.
 
+## Gear tab (BiS lists)
+
+The Gear tab checks every level 50+ character's worn gear against the pre-raid BiS list for their spec:
+a 17-slot bar per character (BiS worn, BiS owned, a ranked alternative, or not on the list), a slot-by-slot
+breakdown with the "% vs BiS" of each ranked alternative and where to get the BiS piece, **Most wanted**
+(missing BiS pieces by how many characters need them) and **Where to get them** (missing pieces by source;
+pick one to filter Most wanted).
+
+It's a port of the [gear collection tracker](https://github.com/goramu-deadhand/gear-collection-tracker)
+into this app. Its BiS lists (all 30 specs, scraped from [wowtbc.gg](https://wowtbc.gg/warcraftforever/bis-list/))
+ship as a static snapshot in `src/bis-lists.json`; to update them, take a fresh `data/bis_data.json` from that
+project and run `node scripts/import-bis.js path/to/bis_data.json`. Everything else is data this app already
+keeps, so the tab adds **no API calls**:
+
+- **Worn gear:** the item ids from the background `/equipment` fetch (one call per play session, the same one
+  item level uses). Every item id ever seen worn is remembered, so a BiS piece in the bags still counts as owned.
+- **Spec:** the talent tree with the most points. Where one tree fits two lists (Feral: cat or bear; Holy and
+  Retribution can also be Shockadin; Survival: ranged or melee) the list that matches more worn gear wins.
+- Rings, trinkets and one-handers match in either slot of their pair, and quest rewards of the other faction
+  (for example the Alliance Soulforge set for a Horde Paladin) are skipped.
+
 ## Raid countdown
 
 The "Raids open in" card in the header counts down to the raid openings listed in `src/raids.js`
@@ -371,13 +392,15 @@ src/itemlevel.js     Item level: cached per-item levels (Wowhead Forever tooltip
 src/leaderboards.js  Guild leaderboards from in-game statistics
 src/library.js       The 40 library books' quest IDs (Bookworms board)
 src/attunement.js    Raid attunement quest chains (Onyxia's Lair) and progress
+src/gear.js          Gear tab: worn gear vs the spec's BiS list (src/bis-lists.json, scripts/import-bis.js)
 public/              index.html (roster), admin.html, styles.css, *.js
 Dockerfile, docker-compose.yml, deploy/  Hosting (deploy/auto-update.sh: redeploy on push)
 ```
 
 ## API endpoints
 
-Public: `GET /api/players`, `GET /api/site`, `GET /api/characters/:slug` (character panel), `GET /healthz`
+Public: `GET /api/players`, `GET /api/site`, `GET /api/characters/:slug` (character panel), `GET /api/stats`, `GET /api/activity`,
+`GET /api/gear` (Gear tab), `GET /healthz`
 
 Admin (session cookie + `X-Requested-With: fetch` header on writes): `POST /api/admin/login`, `POST /api/admin/logout`,
 `GET /api/admin/status`, `GET|POST /api/admin/players`, `POST /api/admin/players/bulk`,

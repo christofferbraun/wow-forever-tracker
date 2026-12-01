@@ -1,0 +1,163 @@
+'use strict';
+
+/**
+ * Gear tab: each character's worn gear checked against the pre-raid BiS list of their spec.
+ *
+ * Ported from the gear collection tracker (https://github.com/goramu-deadhand/gear-collection-tracker).
+ * Its BiS lists (scraped from wowtbc.gg) ship as a static snapshot in bis-lists.json
+ * (regenerate with scripts/import-bis.js). Everything else comes from data the tracker already
+ * keeps: worn item ids from the refresher's /equipment fetch (p.gearInfo), every item id seen
+ * worn before (p.gearSeen), talent splits (p.talentInfo) and the item level cache.
+ * No extra API calls.
+ */
+
+const LISTS = require('./bis-lists.json');
+
+const SLOTS = [
+  ['head', 'Head'], ['neck', 'Neck'], ['shoulders', 'Shoulders'], ['back', 'Back'], ['chest', 'Chest'],
+  ['wrists', 'Wrists'], ['hands', 'Hands'], ['waist', 'Waist'], ['legs', 'Legs'], ['feet', 'Feet'],
+  ['ring1', 'Ring'], ['ring2', 'Ring'], ['trinket1', 'Trinket'], ['trinket2', 'Trinket'],
+  ['mainHand', 'Main hand'], ['offHand', 'Off hand'], ['ranged', 'Ranged'],
+];
+// BiS list slot(s) -> Blizzard equipment slot(s). Rings, trinkets and one-handers can be worn
+// in either slot of their pair, so pairs are matched together.
+const GROUPS = [
+  ...['head:HEAD', 'neck:NECK', 'shoulders:SHOULDER', 'back:BACK', 'chest:CHEST', 'wrists:WRIST', 'hands:HANDS',
+    'waist:WAIST', 'legs:LEGS', 'feet:FEET', 'ranged:RANGED'].map((s) => { const [a, b] = s.split(':'); return [[a], [b]]; }),
+  [['ring1', 'ring2'], ['FINGER_1', 'FINGER_2']],
+  [['trinket1', 'trinket2'], ['TRINKET_1', 'TRINKET_2']],
+  [['mainHand', 'offHand'], ['MAIN_HAND', 'OFF_HAND']],
+];
+// Talent tree -> spec(s). Where one tree fits two lists, the gear worn decides.
+const TREES = {
+  warrior: [['arms', ['arms']], ['fury', ['fury']], ['protection', ['protection']]],
+  paladin: [['holy', ['holy', 'shockadin']], ['protection', ['protection']], ['retribution', ['retribution', 'shockadin']]],
+  hunter: [['beast', ['beast_mastery']], ['marks', ['marksmanship']], ['surv', ['survival', 'survival_melee']]],
+  rogue: [['assass', ['assassination']], ['combat', ['combat']], ['subtle', ['subtlety']]],
+  priest: [['disc', ['discipline']], ['holy', ['holy']], ['shadow', ['shadow']]],
+  shaman: [['elemental', ['elemental']], ['enhance', ['enhancement']], ['resto', ['restoration']]],
+  mage: [['arcane', ['arcane']], ['fire', ['fire']], ['frost', ['frost']]],
+  warlock: [['affli', ['affliction']], ['demon', ['demonology']], ['destru', ['destruction']]],
+  druid: [['balance', ['balance']], ['feral', ['feral_dps', 'feral_tank']], ['resto', ['restoration']]],
+};
+const MIN_LEVEL = 50;
+const SEEN_MAX = 200;
+
+const rankIn = (list, id) => (list ? list.findIndex((o) => o[0] === id) : -1);
+
+/** Worn items by Blizzard slot. */
+const wornBySlot = (gear) => Object.fromEntries((gear || []).map((i) => [i.s, i]));
+
+/** How well worn gear fits a spec's lists: 3 per BiS piece, 1 per ranked alternative. */
+function fit(specKey, gear) {
+  const slots = LISTS.specs[specKey]?.slots || {};
+  let score = 0;
+  for (const [lists, bliz] of GROUPS) {
+    for (const b of bliz) {
+      const id = wornBySlot(gear)[b]?.id;
+      if (!id) continue;
+      const best = Math.min(...lists.map((l) => { const r = rankIn(slots[l], id); return r < 0 ? Infinity : r; }));
+      if (best !== Infinity) score += best === 0 ? 3 : 1;
+    }
+  }
+  return score;
+}
+
+/** { key, from: 'talents' | 'gear' } or null for a class without lists. */
+function specFor(p) {
+  const cls = String(p.data?.className || '').toLowerCase();
+  const trees = TREES[cls];
+  if (!trees) return null;
+  const top = (p.talentInfo?.trees || []).filter((t) => t.points > 0).sort((a, b) => b.points - a.points)[0];
+  const byTree = top && trees.find(([word]) => String(top.name).toLowerCase().includes(word));
+  const candidates = (byTree ? byTree[1] : trees.flatMap((t) => t[1]))
+    .filter((s, i, a) => a.indexOf(s) === i && LISTS.specs[`${cls}:${s}`]);
+  if (!candidates.length) return null;
+  let best = candidates[0];
+  if (candidates.length > 1) {
+    const gear = p.gearInfo?.g;
+    for (const s of candidates) if (fit(`${cls}:${s}`, gear) > fit(`${cls}:${best}`, gear)) best = s;
+  }
+  return { key: `${cls}:${best}`, from: byTree ? 'talents' : 'gear' };
+}
+
+/** One slot's result: { s, bis, eq, rank (1 = BiS, 0 = not on the list, null = empty), d, has }. */
+function slotResult(slot, list, item, seen, levelOf) {
+  const r = item ? rankIn(list, item.id) : -1;
+  const bis = list[0][0];
+  return {
+    s: slot,
+    bis,
+    eq: item ? { id: item.id, n: item.n || null, q: item.q || null, il: levelOf(item.id) } : null,
+    rank: !item ? null : r + 1,
+    d: r > 0 ? list[r][1] : null,
+    // BiS piece seen worn before (bags or bank): still counts as collected.
+    has: r !== 0 && seen.has(bis),
+  };
+}
+
+/** Per-character BiS check for the Gear tab, or null if there's nothing to check. */
+function analyze(p, levelOf = () => null) {
+  if ((p.data?.level ?? 0) < MIN_LEVEL || !Array.isArray(p.gearInfo?.g)) return null;
+  const spec = specFor(p);
+  if (!spec) return null;
+  // Quest rewards of the other faction ("Quest (Alliance) — Ironforge") are out of reach: skip them.
+  const other = { HORDE: '(Alliance)', ALLIANCE: '(Horde)' }[p.data.factionType];
+  const lists = {};
+  for (const [s, list] of Object.entries(LISTS.specs[spec.key].slots)) {
+    const usable = other ? list.filter((o) => !LISTS.items[o[0]]?.[2].includes(other)) : list;
+    if (usable.length) lists[s] = usable;
+  }
+  const worn = wornBySlot(p.gearInfo.g);
+  const seen = new Set(p.gearSeen || []);
+  const out = {};
+  for (const [slots, bliz] of GROUPS) {
+    const items = bliz.map((b) => worn[b] || null);
+    let order = items;
+    if (slots.length === 2) {
+      // Pick the pairing of worn items to lists with the best ranks (off-list counts as rank 99).
+      const cost = (its) => slots.reduce((sum, s, i) => {
+        const r = its[i] && lists[s] ? rankIn(lists[s], its[i].id) : -1;
+        return sum + (lists[s] ? (r < 0 ? 99 : r) : 0);
+      }, 0);
+      const swapped = [items[1], items[0]];
+      if (cost(swapped) < cost(items)) order = swapped;
+    }
+    slots.forEach((s, i) => { if (lists[s]) out[s] = slotResult(s, lists[s], order[i], seen, levelOf); });
+  }
+  const slots = SLOTS.filter(([s]) => out[s]).map(([s]) => out[s]);
+  return {
+    spec: spec.key,
+    specName: LISTS.specs[spec.key].name,
+    specFrom: spec.from,
+    listUrl: LISTS.specs[spec.key].url,
+    collected: slots.filter((x) => x.rank === 1 || x.has).length,
+    of: slots.length,
+    slots,
+  };
+}
+
+/** Adds the item ids in a slim gear list to the ids seen worn before (newest last, capped). */
+function mergeSeen(seen, gear) {
+  const ids = (gear || []).filter((i) => i.s !== 'SHIRT' && i.s !== 'TABARD').map((i) => i.id);
+  const prev = Array.isArray(seen) ? seen : [];
+  const fresh = ids.filter((id) => !prev.includes(id));
+  if (!fresh.length) return null;
+  return prev.concat(fresh).slice(-SEEN_MAX);
+}
+
+/** List slot ids, labels, and data about every BiS list item referenced by `rows`. */
+function itemsFor(rows) {
+  const ids = new Set();
+  for (const r of rows) for (const s of r.slots) { ids.add(s.bis); if (s.eq) ids.add(s.eq.id); }
+  const items = {};
+  for (const id of ids) {
+    const it = LISTS.items[id];
+    if (it) items[id] = { n: it[0], q: it[1], loc: it[2], by: it[3] };
+  }
+  return items;
+}
+
+const META = { source: LISTS.source, scrapedAt: LISTS.scrapedAt, phase: LISTS.phase, slotNames: Object.fromEntries(SLOTS) };
+
+module.exports = { analyze, specFor, mergeSeen, itemsFor, META, MIN_LEVEL };

@@ -29,6 +29,7 @@
         <a href="#roster" data-view="roster">Roster</a>
         <a href="#activity" data-view="activity">Activity</a>
         <a href="#stats" data-view="stats">Stats</a>
+        <a href="#gear" data-view="gear">Gear</a>
         <!-- Only when the header cards beside the title aren't shown (phones, narrow or tall windows). -->
         <a href="#shame" data-view="shame" class="tab-narrow">Shame</a>
         <a href="#milestones" data-view="milestones" class="tab-narrow">Milestones</a>
@@ -188,6 +189,43 @@
         <div class="heat" id="heat"></div>
       </section>
     </div>
+
+    <div class="view" id="view-gear" hidden>
+      <section class="card gear-card" id="gear-card">
+        <div class="card-head"><h2>BiS gear</h2><span class="card-sub" id="gear-sub"></span></div>
+        <div class="toolbar gear-tools">
+          <input type="search" id="gear-search" placeholder="Search name, class or spec…" autocomplete="off" aria-label="Search">
+          <label class="sort">
+            <span>Sort</span>
+            <select id="gear-sort">
+              <option value="bis">BiS collected</option>
+              <option value="level">Level</option>
+              <option value="name">Name</option>
+            </select>
+          </label>
+        </div>
+        <p class="g-legend" aria-hidden="true">
+          <span><i class="g-seg s-bis"></i>BiS worn</span><span><i class="g-seg s-has"></i>BiS owned</span>
+          <span><i class="g-seg s-alt"></i>On the list</span><span><i class="g-seg s-off"></i>Not on the list</span>
+        </p>
+        <div id="gear-rows"></div>
+        <p class="empty" id="gear-empty" hidden></p>
+        <p class="pace-note gear-note">Pre-raid BiS lists from <a href="https://wowtbc.gg/warcraftforever/bis-list/" target="_blank" rel="noopener">wowtbc.gg</a><span id="gear-date"></span>,
+          brought over from the <a href="https://github.com/goramu-deadhand/gear-collection-tracker" target="_blank" rel="noopener">gear collection tracker</a>.
+          Spec comes from talents. Worn gear updates when a character logs out; a BiS piece seen worn before counts as owned.</p>
+      </section>
+      <section class="card wanted-card" id="wanted-card">
+        <div class="card-head"><h2>Most wanted</h2><span class="card-sub" id="wanted-sub"></span></div>
+        <ol class="wanted" id="wanted"></ol>
+        <p class="empty" id="wanted-empty" hidden>Nothing missing.</p>
+        <p class="more" id="wanted-more-wrap" hidden><button class="btn" id="wanted-more" type="button">Show all</button></p>
+      </section>
+      <section class="card farm-card" id="farm-card">
+        <div class="card-head"><h2>Where to get them</h2><button class="btn small ghost" id="farm-clear" type="button" hidden>Clear</button></div>
+        <p class="card-sub farm-sub">Missing BiS pieces by source. Pick one to filter Most wanted.</p>
+        <ol class="farm" id="farm"></ol>
+      </section>
+    </div>
   </main>
   <div class="tip" id="tip" role="tooltip" hidden></div>
 
@@ -199,6 +237,7 @@
   <script src="/common.js"></script>
   <script src="/app.js"></script>
   <script src="/insights.js"></script>
+  <script src="/gear.js"></script>
   <script src="/character.js"></script>
   <script src="/raids.js"></script>
 </body>

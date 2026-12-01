@@ -22,6 +22,7 @@ const leaderboards = require('./src/leaderboards');
 const { bookCount } = require('./src/library');
 const attunement = require('./src/attunement');
 const { ItemLevels, gearQuality } = require('./src/itemlevel');
+const gear = require('./src/gear');
 
 const store = new Store(config.dataDir);
 const client = new BlizzardClient(config);
@@ -371,6 +372,26 @@ app.get('/api/stats', (req, res) => {
     attunements: attunement.build(extras.map(({ who, level, p, data }) => ({ who, level, faction: data?.factionType ?? null, ids: p.libraryInfo?.a ?? null }))),
     serverTime: now,
   });
+});
+
+// Gear tab: worn gear vs the pre-raid BiS list of each level 50+ character's spec (src/gear.js).
+// Built from data already kept (worn gear, talents, item levels); no Blizzard calls here.
+app.get('/api/gear', (req, res) => {
+  track(() => visits.ping(req, auth.isAdmin(req), 'gear'));
+  const g = store.meta.guild;
+  const rows = [];
+  for (const p of store.list()) {
+    if (p.hidden) continue;
+    const data = mergedData(p, g);
+    const result = gear.analyze({ ...p, data }, (id) => itemLevels.get(id));
+    if (!result) continue;
+    rows.push({
+      slug: p.slug, name: `${data.name || p.firstName} ${data.surname || p.surname}`, nickname: p.nickname || '',
+      classId: data.classId, className: data.className, level: data.level, ...result,
+    });
+  }
+  res.set('Cache-Control', 'no-store');
+  res.json({ ...gear.META, minLevel: gear.MIN_LEVEL, characters: rows, items: gear.itemsFor(rows), serverTime: Date.now() });
 });
 
 // --- admin API ----------------------------------------------------------------

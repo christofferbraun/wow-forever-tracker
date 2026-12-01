@@ -1,10 +1,10 @@
 'use strict';
 
-/* Tabs (Roster / Activity / Stats) plus the Activity and Stats views. */
+/* Tabs (Roster / Activity / Stats / Gear) plus the Activity and Stats views; gear.js draws the Gear tab. */
 (() => {
   const { h, ago, fullDate, api, feedItem, condenseFeed, nameTag, classColor, MAX_LEVEL } = window.WF;
   const $ = (id) => document.getElementById(id);
-  const VIEWS = ['roster', 'activity', 'stats', 'shame', 'milestones'];
+  const VIEWS = ['roster', 'activity', 'stats', 'gear', 'shame', 'milestones'];
   // Shame and Milestones are tabs only where their header cards are hidden (see styles.css).
   const WIDE = window.matchMedia('(min-width: 1500px) and (min-aspect-ratio: 4/3)');
   const NARROW_ONLY = ['shame', 'milestones'];
@@ -29,6 +29,7 @@
     clearInterval(refreshTimer);
     if (view === 'activity') { loadFeed(true); refreshTimer = setInterval(() => loadFeed(true), 60_000); }
     if (view === 'stats') { loadStats(); refreshTimer = setInterval(loadStats, 60_000); }
+    document.dispatchEvent(new CustomEvent('wf:view', { detail: view }));
   }
   window.addEventListener('hashchange', () => {
     const next = location.hash.slice(1);
@@ -55,20 +56,22 @@
   }
   function hideTip() { tip.hidden = true; }
 
-  $('view-stats').addEventListener('pointermove', (e) => {
-    const el = e.target.closest('[data-tip]');
-    if (el) showTip(el.dataset.tip, e.clientX, e.clientY);
-    else if (!e.target.closest('.chart')) hideTip();
-  });
-  $('view-stats').addEventListener('pointerleave', hideTip);
-  $('view-stats').addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'touch') return;
-    const el = e.target.closest('[data-tip]');
-    if (!el) return;
-    showTip(el.dataset.tip, e.clientX, e.clientY);
-    clearTimeout(tipTimer);
-    tipTimer = setTimeout(hideTip, 2500);
-  });
+  for (const id of ['view-stats', 'view-gear']) {
+    $(id).addEventListener('pointermove', (e) => {
+      const el = e.target.closest('[data-tip]');
+      if (el) showTip(el.dataset.tip, e.clientX, e.clientY);
+      else if (!e.target.closest('.chart')) hideTip();
+    });
+    $(id).addEventListener('pointerleave', hideTip);
+    $(id).addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch') return;
+      const el = e.target.closest('[data-tip]');
+      if (!el) return;
+      showTip(el.dataset.tip, e.clientX, e.clientY);
+      clearTimeout(tipTimer);
+      tipTimer = setTimeout(hideTip, 2500);
+    });
+  }
 
   // --- activity ---------------------------------------------------------------
 
