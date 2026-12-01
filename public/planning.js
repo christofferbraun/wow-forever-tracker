@@ -1005,8 +1005,7 @@
     gState.members = demo.members;
     gState.partyIds = [];
     gState.farmLocation = 'all';
-    autoPickFiveMan(false);
-    showToast(`Loaded Demo Guild (${demo.members.length} members) + sample 5-man party!`);
+    showToast(`Loaded Demo Guild (${demo.members.length} members)`);
     renderAll();
   }
 
@@ -1014,39 +1013,6 @@
     gState.sourceMode = 'live';
     gState.farmLocation = 'all';
     refreshTrackerData({ toast: true });
-  }
-
-  function autoPickFiveMan(notify = true) {
-    if (!gState.members.length) return;
-    const picked = [];
-    const pickByRole = (roleList, count) => {
-      for (const m of gState.members) {
-        if (picked.length >= 5) break;
-        if (picked.includes(m.id)) continue;
-        const { spec } = getClassSpec(m.classId, m.specId);
-        if (roleList.includes(spec.role)) {
-          picked.push(m.id);
-          const have = picked.filter((id) => {
-            const mm = gState.members.find((x) => x.id === id);
-            return mm && roleList.includes(getClassSpec(mm.classId, mm.specId).spec.role);
-          }).length;
-          if (have >= count) break;
-        }
-      }
-    };
-    pickByRole(['tank'], 1);
-    pickByRole(['healer'], 1);
-    pickByRole(['melee', 'ranged', 'caster'], 3);
-    for (const m of gState.members) {
-      if (picked.length >= 5) break;
-      if (!picked.includes(m.id)) picked.push(m.id);
-    }
-    gState.partyIds = picked;
-    saveGuildState();
-    if (notify) {
-      showToast(`Selected balanced ${picked.length}-player farm party!`);
-      renderAll();
-    }
   }
 
   function exportGuildJson() {
@@ -1793,7 +1759,7 @@
     if (!partyMembers.length) {
       return h('section.card.pl-empty-box',
         h('h3', 'Select guild members above to build your farming party'),
-        h('p.card-sub', 'Click 2–10 guildies (or press Auto-Pick 5-Man) to see the best dungeons to run and a unified loot table of what they still need.'),
+        h('p.card-sub', 'Click your party members above to see the best dungeons to run and a unified loot table of what everyone still needs.'),
       );
     }
 
@@ -2234,7 +2200,6 @@
           h('p.card-sub', 'Click any guildie to add or remove them from your party. Adjust dual-spec characters inline anytime.'),
         ),
         h('div.pl-guild-tools',
-          h('button.btn.small', { type: 'button', onclick: () => autoPickFiveMan(true) }, 'Auto-Pick 5-Man (1T/1H/3D)'),
           h('button.btn.small.ghost', {
             type: 'button',
             disabled: !partyMembers.length,
