@@ -297,7 +297,7 @@
       h('span.c-role', { 'data-label': 'Role' }, roleBadge(p.role) || h('span.muted', {
         title: (d.level ?? 0) < 30 ? 'Roles are guessed from talents from level 30' : 'Talents not checked yet',
       }, '—')),
-      h('span.c-race', { 'data-label': 'Race' }, d.raceName || '—'),
+      h('span.c-race', { 'data-label': 'Race', title: d.raceName || null }, d.raceName || '—'),
       h(`span.c-ilvl${ilvlKey(p) ? '.ilvl-key' : ''}`, { 'data-label': 'Item Level', title: ilvlKey(p) ? SUBSORT_TIP : null }, itemLevelText(d) ?? '—'),
       h('span.c-login', { 'data-label': 'Last Login', title: fullDate(d.lastLogin) }, ago(d.lastLogin, now())),
       (function () {
@@ -305,10 +305,10 @@
         const cls = cell.kind === 'ony'
           ? `span.c-ding.ony${cell.attuned === true ? '.yes' : cell.attuned === false ? '.no' : '.none'}`
           : (p.lastDingAt ? 'span.c-ding' : 'span.c-ding.none');
-        return h(cls, { 'data-label': cell.kind === 'ony' ? 'Onyxia' : 'Last Ding', title: cell.title }, cell.text);
+        return h(cls, { 'data-label': cell.kind === 'ony' ? 'Onyxia Att' : 'Ding', title: cell.title }, cell.text);
       })(),
       // Phone layout only (hidden on desktop): race + class, and one compact info line.
-      h('span.m-rc', d.raceName || '', d.raceName && d.className ? ' ' : '', d.className ? h('span', { style: color ? { color } : null }, d.className) : null),
+      h('span.m-rc', { title: [d.raceName, d.className].filter(Boolean).join(' ') || null }, d.raceName || '', d.raceName && d.className ? ' ' : '', d.className ? h('span', { style: color ? { color } : null }, d.className) : null),
       h('span.m-meta', ...mobileMeta(p, d)),
     );
   }
@@ -322,7 +322,7 @@
     (function () {
       if ((p.data?.level ?? 0) >= MAX_LEVEL) {
         const cell = dingOrOny(p);
-        parts.push(h(cell.attuned === true ? 'span.m-ony.yes' : 'span.m-ony', { title: cell.title }, 'Onyxia ', h('b', cell.text)));
+        parts.push(h(cell.attuned === true ? 'span.m-ony.yes' : 'span.m-ony', { title: cell.title }, 'Onyxia Att ', h('b', cell.text)));
       } else if (p.lastDingAt) {
         parts.push(h('span.m-ding', { title: `Last level-up: ${fullDate(p.lastDingAt)}` }, 'Ding ', h('b', ago(p.lastDingAt, now()))));
       }

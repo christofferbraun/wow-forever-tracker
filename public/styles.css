@@ -95,16 +95,20 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 }
 .row {
   display: grid;
-  /* Data columns are at least as wide as their header, then share leftover space. */
-  grid-template-columns: 32px minmax(0, 2.2fr) 44px 64px minmax(max-content, .8fr) minmax(max-content, .9fr) minmax(max-content, .7fr) minmax(max-content, .8fr) minmax(max-content, .8fr) minmax(max-content, 1fr);
+  /* Shared tracks for every row: fr mins are 0, so a long race (or name) cannot widen one row. */
+  grid-template-columns: 32px minmax(0, 2.2fr) 44px 64px minmax(0, .8fr) minmax(0, .9fr) minmax(0, .7fr) minmax(0, .8fr) minmax(0, .8fr) minmax(0, 1.05fr);
   align-items: center; gap: 10px; padding: 6px 14px; border-top: 1px solid var(--line);
 }
 /* Narrow title-column (around 1500px viewports): let headers wrap rather than overflow. */
 @container (max-width: 900px) {
   .row {
-    grid-template-columns: 32px minmax(0, 2fr) 44px 58px .75fr .85fr .6fr .7fr .7fr .95fr;
+    grid-template-columns: 32px minmax(0, 2fr) 44px 58px minmax(0, .75fr) minmax(0, .85fr) minmax(0, .6fr) minmax(0, .7fr) minmax(0, .7fr) minmax(0, .95fr);
   }
 }
+.c-level, .c-prebis, .c-class, .c-role, .c-race, .c-ilvl, .c-login, .c-ding { min-width: 0; }
+.c-race { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Keep "Onyxia Att" on one line so a wrap is "Ding /" then "Onyxia Att". */
+#ding-head .ony-att { white-space: nowrap; }
 .row.head {
   border-top: 0; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .1em;
   padding-top: 14px; padding-bottom: 10px; background: rgba(0,0,0,.18);
@@ -737,7 +741,9 @@ li.row-ph { display: block; color: transparent; user-select: none; }
   .row.head { display: none; }
   .row {
     grid-template-columns: 34px minmax(0, 1fr) auto;
-    grid-template-areas: "av name level" "av sub rc" ". meta meta";
+    /* Race/class sits with the nickname line, not in the auto level column, so a long
+       race cannot shrink the name or shift the level number. */
+    grid-template-areas: "av name level" "av sub sub" ". meta meta";
     gap: 1px 10px; padding: 9px 12px;
   }
   .rank, .c-class, .c-role, .c-race, .c-ilvl, .c-login, .c-ding, .c-prebis { display: none; }
@@ -745,14 +751,14 @@ li.row-ph { display: block; color: transparent; user-select: none; }
   .row .avatar { grid-area: av; align-self: start; margin-top: 2px; }
   .avatar.md { width: 34px; height: 34px; border-radius: 8px; font-size: 12px; }
   .char-name { grid-area: name; font-size: 15px; line-height: 1.3; }
-  .char-sub { grid-area: sub; font-size: 12.5px; line-height: 1.35; gap: 0 6px; min-width: 0; flex-wrap: nowrap; overflow: hidden; }
+  .char-sub { grid-area: sub; font-size: 12.5px; line-height: 1.35; gap: 0 6px; min-width: 0; max-width: 46%; justify-self: start; flex-wrap: nowrap; overflow: hidden; padding-right: 8px; }
   .char-sub > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .char-sub > .nick, .char-sub > .rank-name { flex: none; }
   .c-level { grid-area: level; width: auto; }
   .level { gap: 4px; }
   .lvl-num { font-size: 17px; min-width: 22px; }
   .today { font-size: 11px; }
-  .m-rc { display: block; grid-area: rc; font-size: 12.5px; line-height: 1.35; text-align: right; white-space: nowrap; }
+  .m-rc { display: block; grid-area: sub; justify-self: end; max-width: 50%; font-size: 12.5px; line-height: 1.35; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .m-meta { display: block; grid-area: meta; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
   .m-meta:empty { display: none; }
   .m-meta b { color: var(--text); font-weight: 500; }

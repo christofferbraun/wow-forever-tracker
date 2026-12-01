@@ -6,7 +6,7 @@ keeps everything up to date from the Blizzard API: level, class, race, faction, 
 level, last login, and avatar.
 
 - **Public page (`/`):** sortable, searchable roster with the guild banner, class colours, class-mix
-  chips, level and rank filters, "+N levels today", a Pre-BiS column, and "Last ding / Ony" (last
+  chips, level and rank filters, "+N levels today", a Pre-BiS column, and "Ding / Onyxia Att" (last
   level-up under 60, Onyxia attunement at 60). It refreshes itself every 30 seconds.
 - **Character panel:** click any name (roster, activity feed, shame list…) to see that character's gear
   with item icons and in-game style tooltips, character sheet, talents, professions, reputations and fun
