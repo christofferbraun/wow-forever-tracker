@@ -12,6 +12,7 @@
 
   const STORAGE_KEY = 'wf_planning_state_v1';
   const GUILD_STORAGE_KEY = 'wf_planning_guild_v1';
+  const PENDING_STORAGE_KEY = 'wf_planning_pending_v1';
 
   // =========================================================================
   // STATIC PLANNER METADATA (9 classes, 30 specs, slots, roles, presets)
@@ -306,6 +307,18 @@
   let timer = null;
   let uidCounter = 1;
   let lastAppliedPlanHash = null;
+  let saving = false;
+
+  let authState = {
+    configured: false,
+    authenticated: false,
+    canEdit: false,
+    via: null,
+    battletag: null,
+    characters: [],
+  };
+  let serverPlanning = {}; // { [slug]: { worn, seen, autoSlots, manual, collected, updatedAt, updatedBy } }
+  let pendingChanges = {}; // { [slug]: { [slotId]: boolean } }
 
   const state = {
     subtab: 'guild', // 'characters' | 'master' | 'enchants' | 'guild'
@@ -740,17 +753,169 @@
     return map;
   }
 
-  function buildMembersFromTracker(playersRes, gearRes) {
+  function loadPendingChanges() {
+    try {
+      const raw = sessionStorage.getItem(PENDING_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) pendingChanges = parsed;
+    } catch { /* ignore */ }
+  }
+
+  function persistPendingChanges() {
+    try {
+      if (pendingCount() > 0) sessionStorage.setItem(PENDING_STORAGE_KEY, JSON.stringify(pendingChanges));
+      else sessionStorage.removeItem(PENDING_STORAGE_KEY);
+    } catch { /* ignore */ }
+  }
+
+  function pendingCount() {
+    let n = 0;
+    for (const slots of Object.values(pendingChanges)) {
+      if (slots && typeof slots === 'object') n += Object.keys(slots).length;
+    }
+    return n;
+  }
+
+  function isSlotDirty(slug, slotId) {
+    return Boolean(slug && pendingChanges[slug] && slotId in pendingChanges[slug]);
+  }
+
+  function serverBaselineFor(slug, slotId, autoCollected) {
+    const sp = slug ? serverPlanning[slug] : null;
+    if (sp?.manual && typeof sp.manual[slotId] === 'boolean') return sp.manual[slotId];
+    return Boolean(autoCollected && autoCollected[slotId]);
+  }
+
+  function setTrackedSlotCollected(slug, slotId, nextVal, autoCollected) {
+    if (!slug) return;
+    const baseline = serverBaselineFor(slug, slotId, autoCollected);
+    if (nextVal === baseline) {
+      if (pendingChanges[slug]) {
+        delete pendingChanges[slug][slotId];
+        if (!Object.keys(pendingChanges[slug]).length) delete pendingChanges[slug];
+      }
+    } else {
+      if (!pendingChanges[slug]) pendingChanges[slug] = {};
+      pendingChanges[slug][slotId] = nextVal;
+    }
+    persistPendingChanges();
+
+    // Sync live UI state across both Party Builder and BiS Planner views
+    for (const m of gState.allLiveMembers) {
+      if (m.slug === slug) m.collected[slotId] = nextVal;
+    }
+    for (const c of state.roster) {
+      if (c.slug === slug) c.collected[slotId] = nextVal;
+    }
+  }
+
+  function applyServerStateToMember(member) {
+    const sp = serverPlanning[member.slug];
+    const next = {};
+    if (sp?.manual) {
+      for (const [k, v] of Object.entries(sp.manual)) next[k] = Boolean(v);
+    }
+    const pend = pendingChanges[member.slug];
+    if (pend) {
+      for (const [k, v] of Object.entries(pend)) next[k] = Boolean(v);
+    }
+    member.collected = next;
+  }
+
+  function discardPendingChanges() {
+    pendingChanges = {};
+    persistPendingChanges();
+    for (const m of gState.allLiveMembers) applyServerStateToMember(m);
+    syncLiveEquipmentIntoPlannerRoster();
+    showToast('Discarded unsaved gear check-offs');
+    renderAll();
+  }
+
+  async function savePendingChangesToServer() {
+    const count = pendingCount();
+    if (!count || saving) return;
+    if (!authState.canEdit) {
+      persistPendingChanges();
+      location.href = '/api/auth/bnet/login';
+      return;
+    }
+    saving = true;
+    renderHeaderAndBadges(buildMasterCollectionMap());
+    try {
+      const res = await api('/api/planning/collected', {
+        method: 'POST',
+        body: { changes: pendingChanges },
+      });
+      if (res.characters && typeof res.characters === 'object') {
+        serverPlanning = res.characters;
+      }
+      pendingChanges = {};
+      persistPendingChanges();
+      for (const m of gState.allLiveMembers) applyServerStateToMember(m);
+      syncLiveEquipmentIntoPlannerRoster();
+      showToast(`Saved ${res.saved || count} gear check-off${(res.saved || count) === 1 ? '' : 's'} for the guild!`);
+    } catch (err) {
+      showToast(err.message || 'Could not save gear check-offs');
+      if (err.status === 401) {
+        authState.authenticated = false;
+        authState.canEdit = false;
+      }
+    } finally {
+      saving = false;
+      renderAll();
+    }
+  }
+
+  async function loadAuthState() {
+    try {
+      const res = await api('/api/auth/bnet/me');
+      authState = {
+        configured: Boolean(res.configured),
+        authenticated: Boolean(res.authenticated),
+        canEdit: Boolean(res.canEdit),
+        via: res.via || null,
+        battletag: res.battletag || null,
+        characters: Array.isArray(res.characters) ? res.characters : [],
+      };
+    } catch { /* keep defaults */ }
+  }
+
+  function handleAuthReturnParam() {
+    const hash = location.hash || '';
+    const m = /[?&]auth=([a-z_]+)/.exec(hash);
+    if (!m) return;
+    const status = m[1];
+    history.replaceState(null, '', '#planning');
+    if (status === 'ok') {
+      const n = pendingCount();
+      showToast(n > 0
+        ? `Signed in with Battle.net! Click Save Changes (${n}) to confirm your check-offs.`
+        : 'Signed in with Battle.net — you can now save gear check-offs for the guild!');
+    } else if (status === 'not_in_guild') {
+      showToast('Signed in with Battle.net, but no character on your account was found in this guild.');
+    } else if (status === 'denied') {
+      showToast('Battle.net sign-in was cancelled.');
+    } else if (status === 'unconfigured') {
+      showToast('Battle.net OAuth is not configured on this server yet.');
+    } else {
+      showToast('Battle.net sign-in failed. Please try again.');
+    }
+  }
+
+  function buildMembersFromTracker(playersRes, gearRes, planningRes) {
     const gearBySlug = new Map();
     const gearItems = (gearRes && gearRes.items) || {};
     for (const gc of (gearRes && gearRes.characters) || []) {
       gearBySlug.set(gc.slug, gc);
     }
+    const planChars = (planningRes && planningRes.characters) || {};
 
     const out = [];
     for (const p of (playersRes && playersRes.players) || []) {
       const d = p.data || {};
       const gc = gearBySlug.get(p.slug) || null;
+      const sp = planChars[p.slug] || null;
       const rawClass = String(d.className || gc?.className || '').toLowerCase();
       if (!CLASSES[rawClass]) continue;
 
@@ -789,17 +954,23 @@
           }
         }
       }
-      // Forward-compatible: if /api/gear is later extended with raw worn gear or full gearSeen ids
-      if (gc && Array.isArray(gc.worn)) {
-        for (const w of gc.worn) {
+      // Full worn gear & permanent seen item IDs from /api/planning
+      if (sp && Array.isArray(sp.worn)) {
+        for (const w of sp.worn) {
           const slotId = BLIZZ_TO_SLOT[w.s];
           if (slotId && !equipped[slotId]) {
-            equipped[slotId] = { itemId: w.id, name: w.n || `Item ${w.id}`, quality: w.q || 'rare', slot: slotId };
+            const info = gearItems[w.id];
+            equipped[slotId] = {
+              itemId: w.id,
+              name: w.n || info?.n || `Item ${w.id}`,
+              quality: w.q || info?.q || 'rare',
+              slot: slotId,
+            };
           }
         }
       }
-      if (gc && Array.isArray(gc.seen)) {
-        for (const seenId of gc.seen) {
+      if (sp && Array.isArray(sp.seen)) {
+        for (const seenId of sp.seen) {
           if (Number.isInteger(Number(seenId))) incomingSeen.push({ itemId: Number(seenId) });
         }
       }
@@ -822,10 +993,12 @@
         specFrom: gc?.specFrom || null,
         equipped,
         seenEquipment,
-        equipmentSynced: Boolean(gc),
-        collected: { ...(gState.collectedOverrides[memberId] || {}) },
+        equipmentSynced: Boolean(gc || (sp && (sp.worn?.length || sp.seen?.length))),
+        collected: {},
       };
-      out.push(refreshMemberEquipmentAnalysis(member));
+      refreshMemberEquipmentAnalysis(member);
+      applyServerStateToMember(member);
+      out.push(member);
     }
 
     out.sort((a, b) => b.level - a.level || (a.rank ?? 99) - (b.rank ?? 99) || a.name.localeCompare(b.name));
@@ -840,7 +1013,7 @@
     gState.partyIds = gState.partyIds.filter((id) => allIds.has(id));
   }
 
-  /** Syncs live tracker equipment into any planner roster characters linked by slug or exact name. */
+  /** Syncs live tracker equipment and server-saved check-offs into linked planner roster characters. */
   function syncLiveEquipmentIntoPlannerRoster() {
     if (!gState.allLiveMembers.length) return;
     const bySlug = new Map(gState.allLiveMembers.map((m) => [m.slug, m]));
@@ -854,6 +1027,24 @@
         c.equipped = { ...live.equipped };
         c.seenEquipment = mergeSeenEquipment(c.seenEquipment, live.equipped, live.seenEquipment);
       }
+      // Merge auto-detected BiS (from worn + permanent seenIds) + server-saved manual check-offs + pending
+      const analysis = analyzeCharacterEquipment(c.classId, c.specId, c.equipped, c.seenEquipment);
+      const sp = serverPlanning[c.slug];
+      const merged = { ...analysis.autoCollected };
+      if (sp?.manual) {
+        for (const [slotId, val] of Object.entries(sp.manual)) {
+          if (val) merged[slotId] = true;
+          else delete merged[slotId];
+        }
+      }
+      const pend = pendingChanges[c.slug];
+      if (pend) {
+        for (const [slotId, val] of Object.entries(pend)) {
+          if (val) merged[slotId] = true;
+          else delete merged[slotId];
+        }
+      }
+      c.collected = merged;
     }
   }
 
@@ -862,9 +1053,14 @@
     gState.error = '';
     if (initialized && active && state.subtab === 'guild') renderGuildView();
     try {
-      const [playersRes, gearRes] = await Promise.all([api('/api/players'), api('/api/gear')]);
+      const [playersRes, gearRes, planningRes] = await Promise.all([
+        api('/api/players'),
+        api('/api/gear'),
+        api('/api/planning').catch(() => ({ characters: {} })),
+      ]);
+      serverPlanning = (planningRes && planningRes.characters) || {};
       const g = playersRes.guild;
-      const allMembers = buildMembersFromTracker(playersRes, gearRes);
+      const allMembers = buildMembersFromTracker(playersRes, gearRes, planningRes);
       const syncedCount = allMembers.filter((m) => m.equipmentSynced).length;
 
       gState.allLiveMembers = allMembers;
@@ -954,6 +1150,54 @@
     $('pl-view-master').hidden = state.subtab !== 'master';
     $('pl-view-enchants').hidden = state.subtab !== 'enchants';
     $('pl-view-guild').hidden = !isGuild;
+
+    // Auth bar & Save Changes / Discard buttons
+    const authBar = $('pl-auth-bar');
+    if (authBar) {
+      if (authState.authenticated) {
+        const tip = authState.characters.length
+          ? `Signed in via Battle.net (${authState.characters.join(', ')})`
+          : 'Signed in as Admin';
+        authBar.replaceChildren(
+          h('span.pl-user-pill', { title: tip }, h('span.pl-user-dot', { 'aria-hidden': 'true' }), authState.battletag || 'Guild Member'),
+          authState.via === 'bnet' ? h('button.btn.small.ghost', {
+            type: 'button',
+            onclick: async () => {
+              try {
+                await api('/api/auth/bnet/logout', { method: 'POST' });
+                authState = { ...authState, authenticated: false, canEdit: false, via: null, battletag: null, characters: [] };
+                showToast('Signed out of Battle.net');
+                renderAll();
+              } catch (err) {
+                showToast(err.message || 'Sign-out failed');
+              }
+            },
+          }, 'Sign out') : null,
+        );
+      } else if (authState.configured) {
+        authBar.replaceChildren(
+          h('a.btn.small', {
+            href: '/api/auth/bnet/login',
+            title: 'Sign in with Battle.net (guild members can save gear check-offs)',
+            onclick: () => persistPendingChanges(),
+          }, 'Sign in with Battle.net'),
+        );
+      } else {
+        authBar.replaceChildren();
+      }
+    }
+
+    const pCount = pendingCount();
+    const saveBtn = $('pl-save');
+    const discardBtn = $('pl-discard');
+    if (saveBtn && discardBtn) {
+      saveBtn.hidden = pCount === 0;
+      discardBtn.hidden = pCount === 0 || saving;
+      saveBtn.disabled = saving;
+      if (saving) saveBtn.textContent = 'Saving…';
+      else if (authState.canEdit) saveBtn.textContent = `Save Changes (${pCount})`;
+      else saveBtn.textContent = `Sign in to Save (${pCount})`;
+    }
   }
 
   function renderRoster() {
@@ -1145,13 +1389,16 @@
         : [];
       const altCount = Math.max(0, slotDef.options.length - 1);
 
-      const cb = h('input.pl-check', {
+      const dirty = isSlotDirty(char.slug, s.id);
+      const cb = h(`input.pl-check${dirty ? '.pl-dirty' : ''}`, {
         type: 'checkbox',
         checked: collected,
         'aria-label': `Mark ${item.name} collected for ${char.name}`,
         onclick: (e) => {
           e.stopPropagation();
-          char.collected[s.id] = e.target.checked;
+          const nextVal = e.target.checked;
+          char.collected[s.id] = nextVal;
+          if (char.slug) setTrackedSlotCollected(char.slug, s.id, nextVal, equipAnalysis.autoCollected);
           renderAll();
         },
       });
@@ -1440,12 +1687,18 @@
       ),
       h('td', h('div.pl-need-wrap', entries.map((e) => {
         const { cls, spec } = getClassSpec(e.char.classId, e.char.specId);
-        return h(`button.pl-need-chip${e.collected ? '.done' : ''}${e.char.isYou ? '.you' : ''}`, {
+        const dirty = isSlotDirty(e.char.slug, e.slotId);
+        return h(`button.pl-need-chip${e.collected ? '.done' : ''}${e.char.isYou ? '.you' : ''}${dirty ? '.pl-dirty' : ''}`, {
           type: 'button',
           style: { '--class': cls.color },
-          title: `Toggle collected for ${e.char.name} (${spec.name} ${cls.name} — ${e.slotLabel})`,
+          title: `Toggle collected for ${e.char.name} (${spec.name} ${cls.name} — ${e.slotLabel})${dirty ? ' · Unsaved' : ''}`,
           onclick: () => {
-            e.char.collected[e.slotId] = !e.char.collected[e.slotId];
+            const nextVal = !e.char.collected[e.slotId];
+            e.char.collected[e.slotId] = nextVal;
+            if (e.char.slug) {
+              const eq = analyzeCharacterEquipment(e.char.classId, e.char.specId, e.char.equipped, e.char.seenEquipment);
+              setTrackedSlotCollected(e.char.slug, e.slotId, nextVal, eq.autoCollected);
+            }
             renderAll();
           },
         },
@@ -1702,17 +1955,17 @@
             tip = `Currently wearing: ${mi.currentSlotEntry.name} — click to mark collected`;
           }
 
-          return h(`button.pl-need-chip${e.collected ? '.done' : ''}`, {
+          const dirty = isSlotDirty(e.member.slug, e.slotId);
+          return h(`button.pl-need-chip${e.collected ? '.done' : ''}${dirty ? '.pl-dirty' : ''}`, {
             type: 'button',
             style: { '--class': cls.color },
-            title: tip,
+            title: `${tip}${dirty ? ' · Unsaved' : ''}`,
             onclick: () => {
               const cur = isSlotCollectedForMember(e.member, e.slotId);
-              e.member.collected[e.slotId] = !cur;
-              if (!gState.collectedOverrides[e.member.id]) gState.collectedOverrides[e.member.id] = {};
-              gState.collectedOverrides[e.member.id][e.slotId] = !cur;
-              saveGuildState();
-              renderGuildView();
+              const nextVal = !cur;
+              e.member.collected[e.slotId] = nextVal;
+              setTrackedSlotCollected(e.member.slug, e.slotId, nextVal, e.member.autoCollected);
+              renderAll();
             },
           },
             h('span.pl-chk-ind', e.collected ? '✓' : '○'),
@@ -1996,13 +2249,15 @@
 
     const loadIntoPlanner = () => {
       if (!partyMembers.length) return;
+      const mySlugs = new Set(authState.characters || []);
+      const hasMine = partyMembers.some((m) => m.slug && mySlugs.has(m.slug));
       const payload = partyMembers.map((m, idx) => ({
         name: m.name,
         slug: m.slug || null,
         nickname: m.nickname || '',
         classId: m.classId,
         specId: m.specId,
-        isYou: idx === 0,
+        isYou: hasMine ? Boolean(m.slug && mySlugs.has(m.slug)) : idx === 0,
         collected: { ...(m.autoCollected || {}), ...(m.collected || {}) },
         equipped: m.equipped || {},
         seenEquipment: m.seenEquipment || [],
@@ -2339,6 +2594,8 @@
       });
     }
 
+    $('pl-save').addEventListener('click', savePendingChangesToServer);
+    $('pl-discard').addEventListener('click', discardPendingChanges);
     $('pl-share').addEventListener('click', copyShareLink);
 
     $('pl-reset').addEventListener('click', () => {
@@ -2444,21 +2701,24 @@
       try {
         await loadCatalog();
         loadGuildPrefs();
+        loadPendingChanges();
         loadInitialState();
         bindStaticEvents();
         initialized = true;
         $('pl-loading').hidden = true;
         $('pl-body').hidden = false;
+        handleAuthReturnParam();
         renderAll();
-        // Pull live guild roster & gear from existing endpoints without blocking initial render
-        refreshTrackerData();
+        // Pull live auth + guild roster + gear + server-saved check-offs
+        Promise.all([loadAuthState(), refreshTrackerData()]).then(() => { if (active) renderAll(); });
       } catch (err) {
         $('pl-loading').textContent = `Couldn't load planner data (${err.message}).`;
       }
     } else {
+      handleAuthReturnParam();
       if (applySharedPlanFromHash() && state.subtab === 'guild') state.subtab = 'characters';
       renderAll();
-      refreshTrackerData();
+      Promise.all([loadAuthState(), refreshTrackerData()]).then(() => { if (active) renderAll(); });
     }
   }
 

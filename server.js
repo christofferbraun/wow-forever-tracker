@@ -23,6 +23,8 @@ const { bookCount } = require('./src/library');
 const attunement = require('./src/attunement');
 const { ItemLevels, gearQuality } = require('./src/itemlevel');
 const gear = require('./src/gear');
+const createBnetAuth = require('./src/bnet-auth');
+const { PlanningStore } = require('./src/planning');
 
 const store = new Store(config.dataDir);
 const client = new BlizzardClient(config);
@@ -32,7 +34,14 @@ const visits = new Visits(config.dataDir);
 const itemLevels = new ItemLevels({ dataDir: config.dataDir });
 const characters = new CharacterDetails({ client, dataDir: config.dataDir });
 const talentTrees = new TalentTrees({ client, dataDir: config.dataDir });
-const refresher = new Refresher({ store, client, itemLevels });
+const planning = new PlanningStore(config.dataDir);
+const refresher = new Refresher({
+  store,
+  client,
+  itemLevels,
+  onGear: (p) => planning.syncFromPlayer(p, mergedData(p, store.meta.guild)),
+});
+const bnetAuth = createBnetAuth({ config, store, isAdmin: auth.isAdmin, inGuildFn: inConfiguredGuild });
 // Visitor tracking must never break a page or API response.
 const track = (fn) => { try { fn(); } catch (err) { console.error(`[visits] ${err.message}`); } };
 const { mergedLevel } = Poller;
@@ -395,6 +404,34 @@ app.get('/api/gear', (req, res) => {
   }
   res.set('Cache-Control', 'no-store');
   res.json({ ...gear.META, minLevel: gear.MIN_LEVEL, characters: rows, items: gear.itemsFor(rows), serverTime: Date.now() });
+});
+
+// --- Battle.net guild login & Planning saved check-offs -----------------------
+
+app.get('/api/auth/bnet/login', bnetAuth.login);
+app.get('/api/auth/bnet/callback', bnetAuth.callback);
+app.post('/api/auth/bnet/logout', bnetAuth.logout);
+app.get('/api/auth/bnet/me', bnetAuth.me);
+
+// Planning state: full worn gear, permanent seen item IDs, auto-collected BiS slots,
+// and guild-saved manual check-offs. Zero extra Blizzard API calls.
+app.get('/api/planning', (req, res) => {
+  track(() => visits.ping(req, auth.isAdmin(req), 'planning'));
+  const g = store.meta.guild;
+  const visible = store.list().filter((p) => !p.hidden).map((p) => ({ p, data: mergedData(p, g) }));
+  res.set('Cache-Control', 'no-store');
+  res.json({ characters: planning.snapshot(visible), serverTime: Date.now() });
+});
+
+// Save manual gear check-offs (requires Battle.net guild login or Admin session).
+app.post('/api/planning/collected', bnetAuth.requireEditor, (req, res) => {
+  const g = store.meta.guild;
+  const visible = store.list().filter((p) => !p.hidden).map((p) => ({ p, data: mergedData(p, g) }));
+  const validSlugs = new Set(visible.map(({ p }) => p.slug));
+  const result = planning.applyChanges(req.body?.changes, validSlugs, req.plannerAuth.actor);
+  if (result.error) return res.status(result.status || 400).json({ error: result.error });
+  res.set('Cache-Control', 'no-store');
+  res.json({ ok: true, saved: result.count, characters: planning.snapshot(visible), serverTime: Date.now() });
 });
 
 // --- admin API ----------------------------------------------------------------

@@ -33,10 +33,11 @@ const KINDS = {
 };
 
 class Refresher {
-  constructor({ store, client, itemLevels = null, intervalMs = 2 * 60e3, batch = 40 }) {
+  constructor({ store, client, itemLevels = null, onGear = null, intervalMs = 2 * 60e3, batch = 40 }) {
     this.store = store;
     this.client = client;
     this.itemLevels = itemLevels;
+    this.onGear = onGear;
     this.intervalMs = intervalMs;
     this.batch = batch;
     this.timer = null;
@@ -73,7 +74,10 @@ class Refresher {
     const changed = !prev || strip(prev) !== strip(info);
     const patch = { [field]: info };
     if (kind === 'gear') { const seen = mergeSeen(p.gearSeen, info.g); if (seen) patch.gearSeen = seen; }
-    this.store.update(p.id, patch, { persist: persist && changed });
+    const updated = this.store.update(p.id, patch, { persist: persist && changed });
+    if (kind === 'gear' && this.onGear && updated) {
+      try { this.onGear(updated); } catch (err) { console.error(`[refresh] onGear ${p.slug}: ${err.message}`); }
+    }
     return changed;
   }
 

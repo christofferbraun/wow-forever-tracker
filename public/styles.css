@@ -1186,6 +1186,21 @@ button.slot:hover, button.slot:focus-visible { background: rgba(255,255,255,.05)
 .pl-head-title h2 { margin: 0 0 4px; }
 .pl-head-title .card-sub { margin: 0; }
 .pl-head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pl-auth-bar { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pl-user-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 600; color: var(--gold-hi);
+  background: rgba(230, 194, 122, .12); border: 1px solid rgba(230, 194, 122, .35);
+}
+.pl-user-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 6px var(--good); }
+.pl-dirty { box-shadow: 0 0 0 1.5px var(--gold) !important; }
+.pl-save-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  margin: 0 -20px 12px; padding: 9px 20px; font-size: 13px;
+  background: rgba(230, 194, 122, .10); border-top: 1px solid var(--line-strong);
+  color: var(--gold-hi);
+}
+.pl-save-banner[hidden] { display: none; }
 
 .pl-select {
   font: inherit; font-size: 13px; color: var(--text);

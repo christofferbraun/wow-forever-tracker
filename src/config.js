@@ -72,6 +72,11 @@ const config = {
   // Overridable for testing only.
   apiHostTemplate: env('BLIZZARD_API_HOST_TEMPLATE', 'https://{region}.api.blizzard.com'),
   oauthUrl: env('BLIZZARD_OAUTH_URL', 'https://oauth.battle.net/token'),
+  oauthAuthorizeUrl: env('BLIZZARD_OAUTH_AUTHORIZE_URL', 'https://oauth.battle.net/authorize'),
+  oauthUserinfoUrl: env('BLIZZARD_OAUTH_USERINFO_URL', 'https://oauth.battle.net/userinfo'),
+  // Optional explicit OAuth callback URL (e.g. https://your-site.com/api/auth/bnet/callback).
+  // If blank, derived from the incoming request's protocol + host.
+  bnetRedirectUri: env('BNET_REDIRECT_URI'),
   // Pause between API calls inside one poll cycle (keeps us far below 100 req/s).
   requestGapMs: 100,
   // Character renders lag behind profiles; retry missing ones every 30 min, refresh found ones every 6 h.
