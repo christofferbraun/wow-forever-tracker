@@ -1,0 +1,256 @@
+'use strict';
+
+/**
+ * Checks that run inside the page (page.evaluate). Each function is serialised on its own, so it
+ * must not use anything from this file's scope: helpers are repeated inside each function.
+ * Every check returns [{ check, msg }] and tags the offending elements with data-layout-fail so
+ * the failure screenshot can outline them.
+ */
+
+/** Two header/tab/card boxes that overlap, or one that sits outside the viewport. */
+function overlaps({ groups }) {
+  const out = [];
+  const desc = (el) => {
+    const cls = [...el.classList].slice(0, 2).map((c) => `.${c}`).join('');
+    const txt = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 28);
+    return `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${cls}${txt ? ` "${txt}"` : ''}`;
+  };
+  const visible = (el) => {
+    if (el.closest('[hidden]')) return false;
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 1 && r.height > 1;
+  };
+  const items = [];
+  for (const [label, sel] of groups) {
+    for (const el of document.querySelectorAll(sel)) {
+      if (visible(el)) items.push({ label, el, r: el.getBoundingClientRect() });
+    }
+  }
+  const W = document.documentElement.clientWidth;
+  for (const it of items) {
+    if (it.r.right > W + 1 || it.r.left < -1) {
+      it.el.setAttribute('data-layout-fail', '1');
+      out.push({ check: 'viewport', msg: `${it.label} (${desc(it.el)}) sticks out of the viewport: left ${Math.round(it.r.left)}, right ${Math.round(it.r.right)}, viewport ${W}` });
+    }
+  }
+  for (let i = 0; i < items.length; i++) {
+    for (let j = i + 1; j < items.length; j++) {
+      const a = items[i];
+      const b = items[j];
+      if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+      const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+      if (w > 1 && h > 1) {
+        a.el.setAttribute('data-layout-fail', '1');
+        b.el.setAttribute('data-layout-fail', '1');
+        out.push({ check: 'overlap', msg: `${a.label} (${desc(a.el)}) overlaps ${b.label} (${desc(b.el)}) by ${Math.round(w)}x${Math.round(h)}px` });
+      }
+    }
+  }
+  return out;
+}
+
+/** The page scrolls sideways. Names the elements that stick out so the cause is visible. */
+function horizontalOverflow() {
+  const out = [];
+  const root = document.documentElement;
+  const W = root.clientWidth;
+  const sw = Math.max(root.scrollWidth, document.body.scrollWidth);
+  if (sw <= W + 1) return out;
+  const desc = (el) => {
+    const cls = [...el.classList].slice(0, 2).map((c) => `.${c}`).join('');
+    return `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${cls}`;
+  };
+  const culprits = [];
+  for (const el of document.body.querySelectorAll('*')) {
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.right <= W + 1) continue;
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed') continue;
+    // Anything inside a box that scrolls or clips by itself does not widen the page.
+    let clipped = false;
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const o = getComputedStyle(p).overflowX;
+      if (o !== 'visible') { clipped = true; break; }
+    }
+    if (!clipped) culprits.push({ el, over: r.right - W });
+  }
+  culprits.sort((a, b) => b.over - a.over);
+  for (const c of culprits.slice(0, 3)) c.el.setAttribute('data-layout-fail', '1');
+  out.push({
+    check: 'page-overflow',
+    msg: `page scrolls horizontally: content is ${sw}px wide in a ${W}px viewport`
+      + (culprits.length ? `; widest: ${culprits.slice(0, 3).map((c) => `${desc(c.el)} (+${Math.round(c.over)}px)`).join(', ')}` : ''),
+  });
+  return out;
+}
+
+/**
+ * Roster cells of one column must start at the same x in every row. Each row is its own grid, so a
+ * wide cell in one row can push its columns (and everything after) out of line with the other rows.
+ * Compared against the usual (median) position, so one odd row is named rather than all the others.
+ */
+function rosterAlignment({ tol }) {
+  const out = [];
+  // Columns in header order. [label, selector, edge]. The phone layout hides the header and most
+  // columns, and right-aligns the level and race/class block, so there the right edge is compared.
+  const WIDE = [
+    ['#', '.rank', 'left'], ['Character', '.char', 'left'], ['Level', '.c-level', 'left'], ['Pre-BiS', '.c-prebis', 'left'],
+    ['Class', '.c-class', 'left'], ['Role', '.c-role', 'left'], ['Race', '.c-race', 'left'], ['Item Level', '.c-ilvl', 'left'],
+    ['Last Login', '.c-login', 'left'], ['Ding / Onyxia', '.c-ding', 'left'],
+  ];
+  const PHONE = [['Name', '.char-name', 'left'], ['Level', '.c-level', 'right'], ['Race + class', '.m-rc', 'right'], ['Info line', '.m-meta', 'left']];
+  const rows = [...document.querySelectorAll('#rows .row')];
+  const head = document.querySelector('.roster .row.head');
+  const box = (el) => {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 ? r : null;
+  };
+  const headVisible = Boolean(box(head));
+  const columns = headVisible ? WIDE : PHONE;
+  const nameOf = (row) => (row.querySelector('.char-name')?.textContent || row.dataset.slug || '?').trim();
+  columns.forEach(([label, sel, edge], c) => {
+    const samples = [];
+    for (const row of rows) {
+      const el = [...row.children].find((k) => k.matches(sel)) || row.querySelector(sel);
+      const r = box(el);
+      if (r) samples.push({ el, x: edge === 'left' ? r.left : r.right, name: nameOf(row) });
+    }
+    if (headVisible) {
+      const hc = head.children[c];
+      const r = box(hc);
+      if (r) samples.push({ el: hc, x: r.left, name: 'the header row' });
+    }
+    if (samples.length < 3) return;
+    const sorted = samples.map((s) => s.x).sort((a, b) => a - b);
+    const median = sorted[Math.floor(sorted.length / 2)];
+    const bad = samples.filter((s) => Math.abs(s.x - median) > tol).sort((a, b) => Math.abs(b.x - median) - Math.abs(a.x - median));
+    if (!bad.length) return;
+    for (const s of bad.slice(0, 5)) s.el.setAttribute('data-layout-fail', '1');
+    const worst = bad.slice(0, 3).map((s) => `${s.name}${s.el.textContent.trim() ? ` ("${s.el.textContent.trim().slice(0, 30)}")` : ''} ${s.x > median ? '+' : ''}${(s.x - median).toFixed(1)}px`);
+    out.push({
+      check: 'column-misaligned',
+      msg: `"${label}" column: ${bad.length} of ${samples.length} cells have their ${edge} edge more than ${tol}px away from the usual x=${median.toFixed(1)}px; worst: ${worst.join('; ')}`,
+    });
+  });
+  return out;
+}
+
+/** Text wider (or taller) than the box it sits in, with no ellipsis, clip-by-design or scroll. */
+function textOverflow() {
+  const out = [];
+  const seen = new Set();
+  const W = document.documentElement.clientWidth;
+  const SKIP = new Set(['SCRIPT', 'STYLE', 'OPTION', 'SELECT', 'TEXTAREA', 'INPUT', 'NOSCRIPT', 'TITLE', 'HEAD']);
+  const desc = (el) => {
+    const cls = [...el.classList].slice(0, 2).map((c) => `.${c}`).join('');
+    return `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${cls}`;
+  };
+  // Overflow that is deliberate: the heat map's hour labels sit every 6th cell and spill into the empty cells beside them.
+  const ALLOW = '.heat-hour';
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const byParent = new Map();
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (!n.nodeValue.trim()) continue;
+    const parent = n.parentElement;
+    if (!parent || SKIP.has(parent.tagName) || parent.closest(`svg, [hidden], ${ALLOW}`)) continue;
+    if (!byParent.has(parent)) byParent.set(parent, []);
+    byParent.get(parent).push(n);
+  }
+  for (const [parent, nodes] of byParent) {
+    const cs0 = getComputedStyle(parent);
+    if (cs0.display === 'none' || cs0.visibility === 'hidden' || Number(cs0.opacity) === 0) continue;
+    // Text box: union of the text's line boxes.
+    let left = Infinity; let right = -Infinity; let top = Infinity; let bottom = -Infinity;
+    for (const n of nodes) {
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      for (const r of range.getClientRects()) {
+        if (r.width < 0.5) continue;
+        left = Math.min(left, r.left); right = Math.max(right, r.right);
+        top = Math.min(top, r.top); bottom = Math.max(bottom, r.bottom);
+      }
+    }
+    if (!Number.isFinite(left)) continue;
+    // Container: nearest ancestor that is a real box (inline elements flow in their parent).
+    let box = parent;
+    while (box.parentElement && getComputedStyle(box).display === 'inline') box = box.parentElement;
+    const br = box.getBoundingClientRect();
+    if (br.width <= 2 || br.height <= 2) continue; // visually hidden (sr-only) or empty
+    if (br.right < 0 || br.left > W) continue;       // off-canvas; the overflow checks cover it
+    const csb = getComputedStyle(box);
+    const report = (kind, msg) => {
+      const key = `${kind}|${desc(box)}|${msg}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      box.setAttribute('data-layout-fail', '1');
+      const txt = nodes.map((n) => n.nodeValue.trim()).join(' ').slice(0, 50);
+      out.push({ check: kind, msg: `"${txt}" in ${desc(box)}: ${msg}` });
+    };
+    const bl = parseFloat(csb.borderLeftWidth) || 0;
+    const brw = parseFloat(csb.borderRightWidth) || 0;
+    const innerL = br.left + bl;
+    const innerR = br.right - brw;
+    const overR = right - innerR;
+    const overL = innerL - left;
+    const overB = bottom - (br.bottom - (parseFloat(csb.borderBottomWidth) || 0));
+    const ox = csb.overflowX;
+    const oy = csb.overflowY;
+    const clampLines = Boolean(csb.webkitLineClamp) && csb.webkitLineClamp !== 'none';
+    if (overR > 1 || overL > 1) {
+      if (ox === 'auto' || ox === 'scroll') continue;
+      if (ox === 'hidden' || ox === 'clip') {
+        if (csb.textOverflow !== 'ellipsis') report('text-clipped', `cut off by ${Math.round(Math.max(overR, overL))}px with no ellipsis (box is ${Math.round(br.width)}px, text ${Math.round(right - left)}px)`);
+      } else {
+        report('text-overflow', `spills ${Math.round(Math.max(overR, overL))}px outside its ${Math.round(br.width)}px box (text ${Math.round(right - left)}px wide)`);
+      }
+    } else if ((oy === 'hidden' || oy === 'clip') && overB > 1.5 && !clampLines) {
+      report('text-clipped', `cut off vertically by ${Math.round(overB)}px (box is ${Math.round(br.height)}px high)`);
+    }
+    // A clipping ancestor further up (card, table, roster) that cuts the text off.
+    for (let a = box.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+      const csa = getComputedStyle(a);
+      if (csa.overflowX === 'auto' || csa.overflowX === 'scroll') break;
+      if (csb.overflowX === 'hidden' && csb.textOverflow === 'ellipsis' && overR > 1) break;
+      if (csa.overflowX === 'hidden' || csa.overflowX === 'clip') {
+        const ar = a.getBoundingClientRect();
+        const cutR = right - (ar.right - (parseFloat(csa.borderRightWidth) || 0));
+        const cutL = (ar.left + (parseFloat(csa.borderLeftWidth) || 0)) - left;
+        if (cutR > 1 || cutL > 1) report('text-clipped', `cut off by ${desc(a)} (${Math.round(Math.max(cutR, cutL))}px of the text is hidden)`);
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+/** The wide layout's side panels and header cards must show everything without their own scrollbar. */
+function sidePanelScroll() {
+  const out = [];
+  const desc = (el) => {
+    const cls = [...el.classList].slice(0, 2).map((c) => `.${c}`).join('');
+    return `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${cls}`;
+  };
+  const panels = [['left side panel', '.side-left'], ['right side panel', '.side-right'], ['header left card', '.top-left > .card'], ['header right card', '.top-right > .card']];
+  for (const [label, sel] of panels) {
+    for (const el of document.querySelectorAll(sel)) {
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2 || getComputedStyle(el).display === 'contents') continue;
+      const extra = el.scrollHeight - el.clientHeight;
+      const oy = getComputedStyle(el).overflowY;
+      if (extra > 1 && (oy === 'auto' || oy === 'scroll')) {
+        el.setAttribute('data-layout-fail', '1');
+        out.push({ check: 'side-panel-scroll', msg: `${label} (${desc(el)}) scrolls: content is ${el.scrollHeight}px in a ${el.clientHeight}px box (${extra}px hidden)` });
+      } else if (extra > 1) {
+        el.setAttribute('data-layout-fail', '1');
+        out.push({ check: 'side-panel-scroll', msg: `${label} (${desc(el)}) content is ${extra}px taller than its box` });
+      }
+    }
+  }
+  return out;
+}
+
+module.exports = { overlaps, horizontalOverflow, rosterAlignment, textOverflow, sidePanelScroll };

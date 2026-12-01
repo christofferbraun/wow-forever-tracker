@@ -1,0 +1,307 @@
+#!/usr/bin/env node
+'use strict';
+
+/**
+ * Layout tests: starts the real server on a free port with synthetic stress data, opens every
+ * tab in a headless browser at a range of window sizes and fails on layout mistakes (overlaps,
+ * sideways page scroll, misaligned roster columns, clipped text, scrolling side panels,
+ * console errors). See "Layout tests" in the README.
+ *
+ *   npm run test:layout
+ *   npm run test:layout -- --widths 390,1500 --tabs roster,gear
+ *   npm run test:layout -- --url http://127.0.0.1:3000     (an already running server; skips /admin)
+ *   npm run test:layout -- --keep                          (keep the temp data dir)
+ *
+ * Environment: LAYOUT_BROWSER=/path/to/chrome, LAYOUT_FONTS=0 (don't load web fonts).
+ */
+
+const fs = require('node:fs');
+const os = require('node:os');
+const net = require('node:net');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+const checks = require('./page-checks');
+const { writeFixtures } = require('./fixtures');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const FAIL_DIR = path.join(__dirname, 'failures');
+const ADMIN_PASSWORD = 'layout-test-password-123';
+
+const VIEWPORTS = [
+  [390, 844], [768, 1024], [900, 900], [1024, 768], [1100, 800], [1200, 800], [1300, 800], [1500, 900], [1915, 937], [1920, 1080],
+];
+const TABS = ['roster', 'activity', 'stats', 'gear', 'planning', 'shame', 'milestones'];
+// Windows where the wide layout's side panels must fit without scrolling.
+const NO_SCROLL = new Set(['1920x1080', '1915x937']);
+const ROW_TOLERANCE = 2;
+
+const PUBLIC_GROUPS = [
+  ['page title', '#site-title'], ['guild banner', '#guild-banner'], ['poll status', '#poll-status'],
+  ['tab bar', 'nav.tabs'], ['tab', 'nav.tabs a'], ['GitHub card', '#gh-card'], ['raid card', '#raid-card'],
+  ['hall of shame card', '.top-left > .card'], ['milestones card', '.top-right > .card'],
+  ['summary tiles', '#view-roster #stats'], ['class chips', '#class-mix'], ['role chips', '#role-mix'],
+  ['filter bar', '#view-roster .toolbar'], ['roster table', '#view-roster .roster'],
+  ['left panel', '.side-left'], ['left panel card', '.side-left > .card'], ['right panel', '.side-right'],
+  ['right panel card', '.side-right > .card'], ['roster column', '.main-col'],
+  ['card', '.view:not([hidden]) > .card'], ['card', '.view:not([hidden]) > .card-grid > .card'],
+];
+const ADMIN_GROUPS = [['panel', '#admin-panel > .panel'], ['login panel', '#login-panel'], ['admin header', '#admin-panel > header']];
+
+const PNG_1X1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+
+function parseArgs(argv) {
+  const opts = { widths: null, tabs: null, url: null, keep: false, admin: true };
+  for (let i = 0; i < argv.length; i++) {
+    const [k, inline] = argv[i].split('=');
+    const val = () => inline ?? argv[++i];
+    if (k === '--widths') opts.widths = val().split(',').map((s) => s.trim()).filter(Boolean);
+    else if (k === '--tabs') opts.tabs = val().split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+    else if (k === '--url') opts.url = val().replace(/\/$/, '');
+    else if (k === '--keep') opts.keep = true;
+    else if (k === '--no-admin') opts.admin = false;
+    else if (k === '--help' || k === '-h') { console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0].replace(/^#!.*\n/, '')); process.exit(0); }
+    else { console.error(`Unknown option ${argv[i]}`); process.exit(2); }
+  }
+  return opts;
+}
+
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.on('error', reject);
+    srv.listen(0, '127.0.0.1', () => { const { port } = srv.address(); srv.close(() => resolve(port)); });
+  });
+}
+
+async function startServer() {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wf-layout-'));
+  const info = writeFixtures(dataDir);
+  const port = await freePort();
+  const env = {
+    PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: 'test',
+    HOST: '127.0.0.1', PORT: String(port), DATA_DIR: dataDir, ADMIN_PASSWORD, SESSION_SECRET: 'layout-test-session-secret',
+    BLIZZARD_CLIENT_ID: 'layout-test', BLIZZARD_CLIENT_SECRET: 'layout-test',
+    // Nothing may reach Blizzard: polling is switched off (no-poll.js) and these point at a closed port anyway.
+    BLIZZARD_API_HOST_TEMPLATE: 'http://127.0.0.1:9', BLIZZARD_OAUTH_URL: 'http://127.0.0.1:9/token',
+    POLL_INTERVAL_SECONDS: '3600',
+  };
+  const child = spawn(process.execPath, ['-r', path.join(__dirname, 'no-poll.js'), 'server.js'], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
+  let log = '';
+  child.stdout.on('data', (d) => { log += d; });
+  child.stderr.on('data', (d) => { log += d; });
+  let exited = false;
+  child.on('exit', () => { exited = true; });
+  const base = `http://127.0.0.1:${port}`;
+  const deadline = Date.now() + 20_000;
+  for (;;) {
+    if (exited) throw new Error(`Server exited during start-up:\n${log}`);
+    try { if ((await fetch(`${base}/healthz`)).ok) break; } catch { /* not up yet */ }
+    if (Date.now() > deadline) { child.kill(); throw new Error(`Server did not start within 20s:\n${log}`); }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  return {
+    base, dataDir, members: info.players, log: () => log,
+    stop: async (keep) => {
+      child.kill('SIGTERM');
+      await new Promise((r) => { if (exited) r(); else { child.on('exit', r); setTimeout(r, 4000); } });
+      if (!keep) fs.rmSync(dataDir, { recursive: true, force: true });
+    },
+  };
+}
+
+async function launchBrowser() {
+  const { chromium } = require('playwright-core');
+  const attempts = [];
+  if (process.env.LAYOUT_BROWSER) attempts.push({ executablePath: process.env.LAYOUT_BROWSER });
+  attempts.push({ channel: 'chrome' }, {});
+  const errors = [];
+  for (const a of attempts) {
+    try { return await chromium.launch({ headless: true, ...a }); } catch (err) { errors.push(err.message.split('\n')[0]); }
+  }
+  throw new Error(`No browser found. Install Chrome, set LAYOUT_BROWSER=/path/to/chrome, or run "npx playwright-core install chromium".\n  ${errors.join('\n  ')}`);
+}
+
+const tag = (w, h) => `${w}x${h}`;
+const slugify = (s) => s.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
+
+async function settle(page, view) {
+  await page.waitForFunction(() => {
+    const el = document.getElementById('poll-status');
+    return !el || el.textContent.trim() !== 'Loading…';
+  }, null, { timeout: 15_000 }).catch(() => {});
+  if (view === 'roster') await page.waitForSelector('#rows .row', { timeout: 10_000 }).catch(() => {});
+  await page.evaluate(() => document.fonts && document.fonts.ready).catch(() => {});
+  await page.waitForTimeout(250);
+}
+
+async function screenshot(page, name) {
+  try {
+    fs.mkdirSync(FAIL_DIR, { recursive: true });
+    // The site's CSP forbids injected <style>, so outline through the CSSOM.
+    await page.evaluate(() => document.querySelectorAll('[data-layout-fail]').forEach((e) => { e.style.outline = '2px solid #ff2d55'; e.style.outlineOffset = '-2px'; }));
+    const file = path.join(FAIL_DIR, `${name}.png`);
+    // Whole page when it is of a sane size; otherwise the window around the first offending element.
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    if (height <= 6000) {
+      await page.screenshot({ path: file, fullPage: true });
+    } else {
+      await page.evaluate(() => document.querySelector('[data-layout-fail]')?.scrollIntoView({ block: 'center' }));
+      await page.screenshot({ path: file });
+    }
+    return path.relative(ROOT, file);
+  } catch (err) {
+    return `(screenshot failed: ${err.message})`;
+  }
+}
+
+async function main() {
+  const opts = parseArgs(process.argv.slice(2));
+  const started = Date.now();
+  const viewports = VIEWPORTS.filter(([w, h]) => !opts.widths || opts.widths.includes(String(w)) || opts.widths.includes(tag(w, h)));
+  const tabs = TABS.filter((t) => !opts.tabs || opts.tabs.includes(t));
+  if (!viewports.length || !tabs.length) { console.error('No viewport or tab selected.'); process.exit(2); }
+
+  fs.rmSync(FAIL_DIR, { recursive: true, force: true });
+  const server = opts.url ? { base: opts.url, members: '?', stop: async () => {}, log: () => '' } : await startServer();
+  const base = server.base;
+  const browser = await launchBrowser().catch(async (err) => { await server.stop(false); console.error(err.message); process.exit(2); });
+  const useFonts = process.env.LAYOUT_FONTS !== '0';
+  console.log(`Layout tests against ${base}${opts.url ? '' : ` (${server.members} fixture characters)`} in ${browser.version()}`);
+  console.log(`${viewports.length} window sizes x ${tabs.length} tabs${opts.url || !opts.admin ? '' : ' + /admin'}\n`);
+
+  const results = []; // { page, vp, issues }
+  let fontsLoaded = null;
+
+  async function runPage(context, pageName, vp, fn) {
+    const issues = [];
+    const t0 = Date.now();
+    let skipped = false;
+    const page = context.__page;
+    const [w, h] = vp;
+    try {
+      await fn(page, issues, () => { skipped = true; });
+    } catch (err) {
+      issues.push({ check: 'harness', msg: `could not test this page: ${err.message.split('\n')[0]}` });
+    }
+    const tFn = Date.now() - t0;
+    let shot = null;
+    if (issues.length && !skipped) shot = await screenshot(page, `${slugify(pageName)}-${tag(w, h)}`);
+    await page.evaluate(() => document.querySelectorAll('[data-layout-fail]').forEach((e) => e.removeAttribute('data-layout-fail'))).catch(() => {});
+    if (process.env.LAYOUT_DEBUG) console.log(`  [${pageName} @ ${tag(w, h)}] checks ${tFn}ms, total ${Date.now() - t0}ms`);
+    results.push({ page: pageName, vp: tag(w, h), issues, shot, skipped });
+  }
+
+  for (const vp of viewports) {
+    const [w, h] = vp;
+    const context = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+    const page = await context.newPage();
+    context.__page = page;
+    let errors = [];
+    const origin = new URL(base).origin;
+    const external = (u) => { try { return new URL(u).origin !== origin; } catch { return false; } };
+    page.on('pageerror', (err) => errors.push({ check: 'console-error', msg: `uncaught exception: ${err.message.split('\n')[0]}` }));
+    page.on('console', (m) => {
+      if (m.type() !== 'error') return;
+      if (external(m.location().url || '')) return; // web fonts / third-party: not ours
+      errors.push({ check: 'console-error', msg: `console.error: ${m.text().slice(0, 200)}${m.location().url ? ` (${m.location().url.replace(origin, '')})` : ''}` });
+    });
+    page.on('response', (r) => {
+      if (!external(r.url()) && r.status() >= 400) errors.push({ check: 'console-error', msg: `HTTP ${r.status()} for ${r.url().replace(origin, '')}` });
+    });
+    await page.route('**/*', async (route) => {
+      const req = route.request();
+      const url = req.url();
+      if (!external(url)) return route.continue();
+      if (req.resourceType() === 'image') return route.fulfill({ status: 200, contentType: 'image/png', body: PNG_1X1 });
+      if (useFonts && /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(url)) return route.continue().catch(() => {});
+      return route.abort();
+    });
+
+    // Public pages: one load per window size, then switch tabs by hash like a visitor would.
+    let first = true;
+    for (const tab of tabs) {
+      await runPage(context, `${tab}`, vp, async (pg, issues, skip) => {
+        errors = first ? errors : [];
+        if (first) {
+          await pg.goto(`${base}/#${tab}`, { waitUntil: 'domcontentloaded' });
+          first = false;
+        } else {
+          await pg.evaluate((t) => { location.hash = `#${t}`; }, tab);
+        }
+        await settle(pg, tab);
+        if (fontsLoaded === null) fontsLoaded = await pg.evaluate(() => document.fonts.check('16px Inter') && document.fonts.check('600 16px Cinzel')).catch(() => false);
+        const reachable = await pg.evaluate((t) => { const a = document.querySelector(`nav.tabs a[data-view="${t}"]`); return Boolean(a) && a.getBoundingClientRect().width > 0; }, tab);
+        if (!reachable) { skip(); return; }
+        const shown = await pg.evaluate((t) => { const el = document.getElementById(`view-${t}`); return Boolean(el) && !el.hidden; }, tab);
+        if (!shown) { issues.push({ check: 'tab', msg: `#${tab} did not open its view` }); return; }
+        issues.push(...await pg.evaluate(checks.overlaps, { groups: PUBLIC_GROUPS }));
+        issues.push(...await pg.evaluate(checks.horizontalOverflow));
+        if (tab === 'roster') issues.push(...await pg.evaluate(checks.rosterAlignment, { tol: ROW_TOLERANCE }));
+        issues.push(...await pg.evaluate(checks.textOverflow));
+        if (tab === 'roster' && NO_SCROLL.has(tag(w, h))) issues.push(...await pg.evaluate(checks.sidePanelScroll));
+        issues.push(...errors);
+        errors = [];
+      });
+    }
+
+    if (!opts.url && opts.admin) {
+      await runPage(context, 'admin', vp, async (pg, issues) => {
+        errors = [];
+        const login = await context.request.post(`${base}/api/admin/login`, { data: { password: ADMIN_PASSWORD } });
+        if (!login.ok()) { issues.push({ check: 'harness', msg: `admin login failed (HTTP ${login.status()})` }); return; }
+        await pg.goto(`${base}/admin`, { waitUntil: 'domcontentloaded' });
+        await pg.waitForSelector('#admin-panel:not([hidden]) #admin-list > *', { timeout: 10_000 });
+        await settle(pg, 'admin');
+        issues.push(...await pg.evaluate(checks.overlaps, { groups: ADMIN_GROUPS }));
+        issues.push(...await pg.evaluate(checks.horizontalOverflow));
+        issues.push(...await pg.evaluate(checks.textOverflow));
+        issues.push(...errors);
+        errors = [];
+      });
+    }
+    await context.close();
+  }
+  await browser.close();
+  await server.stop(opts.keep);
+
+  report(results, viewports, [...tabs, ...(!opts.url && opts.admin ? ['admin'] : [])], fontsLoaded, Date.now() - started, opts, server);
+}
+
+function report(results, viewports, pages, fontsLoaded, ms, opts, server) {
+  const failed = results.filter((r) => r.issues.length && !r.skipped);
+  const ran = results.filter((r) => !r.skipped);
+  for (const r of failed) {
+    console.log(`FAIL ${r.page} @ ${r.vp}  (${r.issues.length} problem${r.issues.length > 1 ? 's' : ''})`);
+    const perCheck = {};
+    for (const i of r.issues) {
+      perCheck[i.check] = (perCheck[i.check] || 0) + 1;
+      if (perCheck[i.check] <= 6) console.log(`  x [${i.check}] ${i.msg}`);
+      else if (perCheck[i.check] === 7) console.log(`  x [${i.check}] ...and more of the same`);
+    }
+    if (r.shot) console.log(`  screenshot: ${r.shot}`);
+    console.log('');
+  }
+  // Matrix: pages down, window sizes across.
+  const cols = viewports.map(([w, h]) => tag(w, h));
+  const pad = (s, n) => String(s).padEnd(n);
+  console.log(`${pad('', 11)}${cols.map((c) => pad(c, 10)).join('')}`);
+  for (const p of pages) {
+    const cells = cols.map((c) => {
+      const r = results.find((x) => x.page === p && x.vp === c);
+      return pad(!r || r.skipped ? '-' : r.issues.length ? `FAIL (${r.issues.length})` : 'ok', 10);
+    });
+    console.log(`${pad(p, 11)}${cells.join('')}`);
+  }
+  const byCheck = {};
+  for (const r of failed) for (const i of r.issues) byCheck[i.check] = (byCheck[i.check] || 0) + 1;
+  console.log('');
+  console.log(`${ran.length - failed.length}/${ran.length} page checks passed in ${(ms / 1000).toFixed(1)}s${fontsLoaded === false ? ' (web fonts did not load; used fallback fonts, widths may differ)' : ''}`);
+  if (failed.length) {
+    console.log(`Problems by kind: ${Object.entries(byCheck).map(([k, v]) => `${k} ${v}`).join(', ')}`);
+    console.log(`Screenshots with the offending elements outlined in red: ${path.relative(ROOT, FAIL_DIR)}/`);
+  }
+  if (opts.keep && server.dataDir) console.log(`Data dir kept at ${server.dataDir}`);
+  process.exit(failed.length ? 1 : 0);
+}
+
+main().catch((err) => { console.error(err.stack || err.message); process.exit(2); });

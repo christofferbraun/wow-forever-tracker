@@ -415,6 +415,52 @@ Cloudflare will then ask for a one-time email code before anyone even sees the a
 | `TRUST_PROXY` | `loopback, uniquelocal` | Who may set `X-Forwarded-*` (cloudflared on localhost or the Docker network) |
 | `SESSION_SECRET` | auto | Generated into `data/.session-secret` if unset |
 
+## Layout tests
+
+`npm run test:layout` opens every tab in a headless browser at ten window sizes and fails on layout
+mistakes, so things like tabs drawn under the header cards, or a long race name pushing roster columns out
+of line, are caught before a push. It needs Chrome (or Chromium) and `npm install` (the only dev
+dependency is `playwright-core`). No browser installed? Set `LAYOUT_BROWSER=/path/to/chrome`, or run
+`npx playwright-core install chromium`.
+
+It starts the real server on a free port with synthetic data in a temporary folder (`tests/layout/fixtures.js`):
+50+ characters, every class, both factions, names, nicknames, race names and guild ranks at the longest
+lengths the site accepts, level 60s with and without Onyxia attunement, and a spread of Pre-BiS values.
+Polling is switched off (`tests/layout/no-poll.js`), so nothing reaches Blizzard and no secrets are needed.
+Your own `data/` folder is never touched.
+
+Window sizes: 390x844, 768x1024, 900x900, 1024x768, 1100x800, 1200x800, 1300x800, 1500x900, 1915x937 and
+1920x1080. Pages: Roster, Activity, Stats, Gear, Planning, Shame and Milestones (only where the tab is shown,
+since the wide layout turns those two into header cards), plus `/admin` through a test login. Checks:
+
+| Check | Fails when |
+|---|---|
+| `overlap`, `viewport` | the title, banner, tab bar, tabs, header cards, side panels or content cards overlap each other, or stick out of the window |
+| `page-overflow` | the page scrolls sideways (the message names the widest elements) |
+| `column-misaligned` | a roster column's left edge (right edge on phones) differs from the usual position by more than 2px in some rows, or in the header row |
+| `text-overflow`, `text-clipped` | text spills out of its box, or is cut off without an ellipsis (a scrollable box and the heat map's hour labels are fine) |
+| `side-panel-scroll` | the left or right side panel (or a header card) scrolls at 1920x1080 or 1915x937 |
+| `console-error` | the browser logs an error, a script throws, or a same-site request returns 4xx/5xx |
+
+Failures are listed per page and window size, with a pass/fail table at the end. A screenshot with the
+offending elements outlined in red is saved to `tests/layout/failures/` (git-ignored). The exit code is 1 when
+anything fails. Useful options (after `--`):
+
+```bash
+npm run test:layout -- --widths 1500,390 --tabs roster,gear   # a subset
+npm run test:layout -- --no-admin                             # skip /admin
+npm run test:layout -- --url http://127.0.0.1:3000            # an already running server (skips fixtures and /admin)
+npm run test:layout -- --keep                                 # keep the temporary data folder
+```
+
+Web fonts (Inter, Cinzel) are loaded from Google Fonts when reachable, because they change text widths; the
+summary says when they could not load and the fallback fonts were used (`LAYOUT_FONTS=0` forces that).
+Character images are replaced with a 1px picture, so runs work offline. A full run takes about 40 seconds.
+`.github/workflows/layout-tests.yml` runs it on every push and pull request (delete the file to turn that off).
+
+When you add a tab or a header element, add its selector to `PUBLIC_GROUPS` in `tests/layout/run.js` so the
+overlap check covers it.
+
 ## Project layout
 
 ```
@@ -440,6 +486,8 @@ src/library.js       The 40 library books' quest IDs (Bookworms board)
 src/attunement.js    Raid attunement quest chains (Onyxia's Lair) and progress
 src/gear.js          Gear tab: worn gear vs the spec's BiS list (src/bis-lists.json, scripts/import-bis.js)
 public/              index.html, admin.html, styles.css, *.js, planner-data.json (scripts/import-planner-data.js)
+tests/layout/        Layout tests (npm run test:layout): fixtures, in-page checks, runner
+.github/workflows/   Optional CI: layout tests on push and pull requests
 Dockerfile, docker-compose.yml, deploy/  Hosting (deploy/auto-update.sh: redeploy on push)
 ```
 

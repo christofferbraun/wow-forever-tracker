@@ -1,0 +1,33 @@
+# Optional: runs the layout tests (npm run test:layout) on every push and pull request.
+# Delete this file to switch it off. It needs no secrets: the tests start the server on
+# synthetic data and never talk to Blizzard.
+name: Layout tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The runner ships Google Chrome, which the tests use. No browser download needed.
+      - run: npm run test:layout
+      - name: Upload failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layout-failures
+          path: tests/layout/failures/
+          if-no-files-found: ignore

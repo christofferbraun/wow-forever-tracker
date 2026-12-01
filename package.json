@@ -6,12 +6,16 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test:layout": "node tests/layout/run.js"
   },
   "engines": {
     "node": ">=20.12.0"
   },
   "dependencies": {
     "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
   }
 }
