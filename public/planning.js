@@ -369,14 +369,13 @@
   };
 
   const gState = {
-    sourceMode: 'live', // 'live' | 'demo' | 'imported'
     loading: false,
     error: '',
     lastRefreshedAt: null,
     minLevel: '50',
     guildInfo: null,
     allLiveMembers: [],
-    members: [], // active member list (filtered live or demo/imported)
+    members: [], // filtered live members
     partyIds: [],
     specOverrides: {}, // { [memberId]: specId }
     collectedOverrides: {}, // { [memberId]: { [slotId]: bool } }
@@ -875,7 +874,6 @@
   }
 
   function applyLiveMinLevelFilter() {
-    if (gState.sourceMode !== 'live') return;
     const minLvl = Number(gState.minLevel) || 0;
     gState.members = gState.allLiveMembers.filter((m) => m.level >= minLvl);
     // Keep party selections that are still visible (or preserve in case user raises/lowers minLevel)
@@ -912,28 +910,26 @@
 
       gState.allLiveMembers = allMembers;
       gState.lastRefreshedAt = Date.now();
-      if (gState.sourceMode === 'live') {
-        gState.guildInfo = g ? {
-          name: g.name,
-          region: g.region || 'us',
-          faction: g.faction || '',
-          ruleset: g.ruleset || 'WoW Forever',
-          totalCount: allMembers.length,
-          syncedCount,
-        } : {
-          name: 'Tracked Roster',
-          region: 'us',
-          faction: '',
-          ruleset: 'WoW Forever',
-          totalCount: allMembers.length,
-          syncedCount,
-        };
-        // If default 50+ hides everyone (e.g. leveling guild), automatically show all levels
-        if (allMembers.length > 0 && allMembers.every((m) => m.level < (Number(gState.minLevel) || 0))) {
-          gState.minLevel = '10';
-        }
-        applyLiveMinLevelFilter();
+      gState.guildInfo = g ? {
+        name: g.name,
+        region: g.region || 'us',
+        faction: g.faction || '',
+        ruleset: g.ruleset || 'WoW Forever',
+        totalCount: allMembers.length,
+        syncedCount,
+      } : {
+        name: 'Tracked Roster',
+        region: 'us',
+        faction: '',
+        ruleset: 'WoW Forever',
+        totalCount: allMembers.length,
+        syncedCount,
+      };
+      // If default 50+ hides everyone (e.g. leveling guild), automatically show all levels
+      if (allMembers.length > 0 && allMembers.every((m) => m.level < (Number(gState.minLevel) || 0))) {
+        gState.minLevel = '10';
       }
+      applyLiveMinLevelFilter();
       syncLiveEquipmentIntoPlannerRoster();
       if (toast) showToast(`Refreshed ${allMembers.length} tracked characters (${syncedCount} with synced gear)`);
     } catch (err) {
@@ -942,129 +938,6 @@
       gState.loading = false;
       if (initialized && active) renderAll();
     }
-  }
-
-  // =========================================================================
-  // DEMO GUILD & IMPORT / EXPORT JSON
-  // =========================================================================
-  function createDemoGuild() {
-    const raw = [
-      { name: 'Aldric Ironbrow', level: 60, rank: 0, classId: 'warrior', specId: 'protection', eq: ['Faceguard of Heroism', "Horn of Ve'han", 'Bloodfur Bulwark', 'Greenhammer', 'Mark of the Chosen', 'Stalwart Cloak'] },
-      { name: 'Bram Oakenshield', level: 60, rank: 1, classId: 'druid', specId: 'feral_tank', eq: ['Feralheart Cowl', 'Blackfury', "Shifter's Belt", 'Ring of Protection'] },
-      { name: 'Sera Lightbringer', level: 60, rank: 1, classId: 'paladin', specId: 'protection', eq: ['Sageblade', 'Soulforge Helm', 'Soulforge Breastplate', 'Libram of Law'] },
-      { name: 'Lyra Dawnwhisper', level: 60, rank: 1, classId: 'priest', specId: 'holy', eq: ['Truefaith Vestments', 'Hammer of Revitalization', 'Drape of Recovery', "Fordring's Seal", "Penitent's Cinch"] },
-      { name: 'Mirella Sunweaver', level: 60, rank: 2, classId: 'priest', specId: 'discipline', eq: ['Virtuous Crown', 'Animated Chain Necklace', 'Mindtap Talisman'] },
-      { name: 'Oakhart Wildbloom', level: 60, rank: 2, classId: 'druid', specId: 'restoration', eq: ['Living Crown', 'Embrace of the Wind Serpent', 'Masterwork Crimson Hammer', 'Devout Skirt'] },
-      { name: 'Talia Silverhand', level: 60, rank: 2, classId: 'paladin', specId: 'holy', eq: ['Soulforge Helm', 'Harmonious Gauntlets', 'Blessed Band of Light'] },
-      { name: 'Goramu Deadhand', level: 60, rank: 2, classId: 'warlock', specId: 'destruction', eq: ['Sageblade', 'Arcanoweave Cloak', 'Belt of the Archmage', "Channeler's Ring"] },
-      { name: 'Malakor Ashveil', level: 60, rank: 3, classId: 'warlock', specId: 'affliction', eq: ['Deathmist Mask', 'Robe of the Void'] },
-      { name: 'Kaelen Frostspire', level: 60, rank: 2, classId: 'mage', specId: 'frost', eq: ["Sorcerer's Crown", 'Robe of the Archmage', "Magician's Cord", 'Freezing Band'] },
-      { name: 'Ignis Pyreborn', level: 60, rank: 3, classId: 'mage', specId: 'fire', eq: ["Sorcerer's Mantle", 'Weakness Analyzer', 'Eye of the Beast'] },
-      { name: 'Vesper Voidwalker', level: 60, rank: 3, classId: 'priest', specId: 'shadow', eq: ['Blade of the New Moon', 'Felcloth Hood', 'Felcloth Gloves'] },
-      { name: 'Solari Moonfeather', level: 60, rank: 3, classId: 'druid', specId: 'balance', eq: ['Feralheart Cowl', 'Ironfeather Leggings', "Mastersmith's Hammer"] },
-      { name: 'Korg Bloodfury', level: 60, rank: 2, classId: 'warrior', specId: 'fury', eq: ['Lionheart Helm', 'Devilsaur Gauntlets', 'Devilsaur Leggings', 'Persuader', "Blackhand's Breadth"] },
-      { name: 'Vex Shadowstep', level: 60, rank: 2, classId: 'rogue', specId: 'combat', eq: ['Darkmantle Cap', 'Dawn Armor', 'Greenhammer'] },
-      { name: 'Thorn Swiftarrow', level: 60, rank: 2, classId: 'hunter', specId: 'marksmanship', eq: ['Black Dragonscale Helm', "Beastslayer's Trident", 'Deep Jungle Rifle'] },
-    ];
-    const itemsArr = Object.values(ITEMS);
-    return {
-      guild: { name: 'Order of the Eternal Flame (Demo)', region: 'us', faction: 'Alliance', ruleset: 'Demo Roster', totalCount: raw.length, syncedCount: raw.length },
-      members: raw.map((m, idx) => {
-        const equipped = {};
-        for (const itemName of m.eq) {
-          const matched = itemsArr.find((it) => it.name.toLowerCase() === itemName.toLowerCase());
-          if (!matched) continue;
-          const slotKey = matched.slot === 'ring' ? (equipped.ring1 ? 'ring2' : 'ring1')
-            : matched.slot === 'trinket' ? (equipped.trinket1 ? 'trinket2' : 'trinket1')
-              : matched.slot;
-          equipped[slotKey] = { itemId: matched.wowId || null, name: matched.name, quality: matched.quality, slot: slotKey };
-        }
-        return refreshMemberEquipmentAnalysis({
-          id: `demo_${idx + 1}`,
-          slug: null,
-          name: m.name,
-          nickname: '',
-          level: m.level,
-          rank: m.rank,
-          rankName: m.rank === 0 ? 'Guild Master' : `Rank ${m.rank}`,
-          classId: m.classId,
-          specId: m.specId,
-          equipped,
-          seenEquipment: mergeSeenEquipment([], equipped),
-          equipmentSynced: true,
-          collected: {},
-        });
-      }),
-    };
-  }
-
-  function loadDemoGuild() {
-    const demo = createDemoGuild();
-    gState.sourceMode = 'demo';
-    gState.guildInfo = demo.guild;
-    gState.members = demo.members;
-    gState.partyIds = [];
-    gState.farmLocation = 'all';
-    showToast(`Loaded Demo Guild (${demo.members.length} members)`);
-    renderAll();
-  }
-
-  function switchBackToLiveGuild() {
-    gState.sourceMode = 'live';
-    gState.farmLocation = 'all';
-    refreshTrackerData({ toast: true });
-  }
-
-  function exportGuildJson() {
-    if (!gState.members.length) { showToast('No guild members loaded to export.'); return; }
-    const payload = {
-      guild: gState.guildInfo,
-      members: gState.members.map(({ autoCollected, slotMatchInfo, equippedBisItemIds, seenBisItemIds, ...rest }) => rest),
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = h('a', { href: url, download: `wow-forever-${(gState.guildInfo?.name || 'guild').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json` });
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast('Exported guild JSON snapshot!');
-  }
-
-  function importGuildJsonFile(file) {
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const parsed = JSON.parse(String(reader.result || '{}'));
-        if (!Array.isArray(parsed.members) || !parsed.members.length) {
-          throw new Error('JSON file does not contain a valid "members" array.');
-        }
-        gState.sourceMode = 'imported';
-        gState.guildInfo = parsed.guild || { name: file.name.replace(/\.json$/i, ''), region: 'us', ruleset: 'Imported Snapshot', totalCount: parsed.members.length, syncedCount: parsed.members.length };
-        gState.members = parsed.members.map((m, idx) => {
-          const cls = CLASSES[m.classId] ? m.classId : 'warrior';
-          const specId = CLASSES[cls].specs[m.specId] ? m.specId : Object.keys(CLASSES[cls].specs)[0];
-          const equipped = m.equipped || {};
-          return refreshMemberEquipmentAnalysis({
-            ...m,
-            id: m.id || `imp_${idx + 1}`,
-            classId: cls,
-            specId,
-            level: m.level || 60,
-            equipped,
-            seenEquipment: mergeSeenEquipment(m.seenEquipment || [], equipped),
-            collected: m.collected || {},
-          });
-        });
-        gState.partyIds = [];
-        gState.farmLocation = 'all';
-        gState.error = '';
-        showToast(`Imported ${gState.members.length} guild members!`);
-        renderAll();
-      } catch (err) {
-        gState.error = `Import failed: ${err.message}`;
-        renderGuildView();
-      }
-    };
-    reader.readAsText(file);
   }
 
   // =========================================================================
@@ -2093,15 +1966,6 @@
     ]);
     minLvlSel.value = gState.minLevel;
 
-    const importInput = h('input.sr-only', {
-      type: 'file',
-      accept: 'application/json,.json',
-      onchange: (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (file) importGuildJsonFile(file);
-      },
-    });
-
     const gInfo = gState.guildInfo;
     const metaBits = gInfo ? [
       gInfo.region ? gInfo.region.toUpperCase() : null,
@@ -2109,25 +1973,18 @@
       gInfo.ruleset || null,
       `${gState.members.length} shown`,
       gInfo.syncedCount != null ? `${gInfo.syncedCount} with synced gear` : null,
-      gState.sourceMode === 'live' && gState.lastRefreshedAt ? `Updated ${ago(gState.lastRefreshedAt)}` : null,
+      gState.lastRefreshedAt ? `Updated ${ago(gState.lastRefreshedAt)}` : null,
     ].filter(Boolean) : [];
 
     const topCard = h('section.card.pl-guild-bar',
       h('div.pl-guild-top',
         h('div',
           h('h3', 'Party Builder'),
-          h('p.card-sub', gState.sourceMode === 'live'
-            ? 'Powered directly by this site’s live guild roster & worn gear data. Pick guildies to plan dungeon runs or load them into the BiS Planner.'
-            : `Viewing ${gState.sourceMode === 'demo' ? 'Demo Guild' : 'Imported JSON snapshot'}. Switch back to live tracker data anytime.`),
+          h('p.card-sub', 'Powered directly by this site’s live guild roster & worn gear data. Pick guildies to plan dungeon runs or load them into the BiS Planner.'),
         ),
         h('div.pl-guild-tools',
-          gState.sourceMode === 'live' ? minLvlSel : null,
-          gState.sourceMode === 'live'
-            ? h('button.btn.small', { type: 'button', disabled: gState.loading, onclick: () => refreshTrackerData({ toast: true }) }, gState.loading ? 'Refreshing…' : '↻ Refresh')
-            : h('button.btn.small.primary', { type: 'button', onclick: switchBackToLiveGuild }, 'Back to Live Guild'),
-          h('button.btn.small.ghost', { type: 'button', onclick: loadDemoGuild }, 'Demo Guild'),
-          h('button.btn.small.ghost', { type: 'button', disabled: !gState.members.length, onclick: exportGuildJson }, 'Export JSON'),
-          h('label.btn.small.ghost.pl-file-btn', 'Import JSON', importInput),
+          minLvlSel,
+          h('button.btn.small', { type: 'button', disabled: gState.loading, onclick: () => refreshTrackerData({ toast: true }) }, gState.loading ? 'Refreshing…' : '↻ Refresh'),
         ),
       ),
       gState.error ? h('p.msg', { 'data-kind': 'error' }, gState.error) : null,
@@ -2145,7 +2002,7 @@
         h('h3', gState.loading ? 'Loading guild roster…' : 'No guild members at this level filter'),
         h('p.card-sub', gState.allLiveMembers.length
           ? `There are ${gState.allLiveMembers.length} tracked characters total — lower the Min Level filter above to see them.`
-          : 'No characters are tracked on this server yet. Configure a guild in Admin, import a JSON snapshot, or click Demo Guild to try the Party Builder.'),
+          : 'No characters are tracked on this server yet. Configure a guild in Admin to populate the Party Builder.'),
       ));
       return;
     }

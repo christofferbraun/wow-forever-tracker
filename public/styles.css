@@ -1504,7 +1504,6 @@ a.pl-char-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 .pl-guild-top h3 { margin: 0 0 3px; font-size: 16.5px; }
 .pl-guild-top .card-sub { margin: 0; }
 .pl-guild-tools { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-.pl-file-btn { display: inline-flex; align-items: center; cursor: pointer; }
 .pl-guild-meta {
   display: flex; align-items: center; justify-content: space-between;
   gap: 10px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px;
