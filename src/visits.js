@@ -25,6 +25,9 @@ const ONLINE_MS = 2.5 * MIN; // the page polls every 30 s while visible
 const ACTIVE_GAP_MS = 90 * 1000; // a gap longer than this means the tab was hidden or closed
 const ATTACH_MS = 12 * HOUR; // polls this long after a page load still count toward it
 const SAVE_EVERY_MS = MIN;
+// Time-on-page updates from the page's 30 s polls only change durations, so they're written
+// less often (the admin page reads from memory; shutdown still writes everything).
+const PING_SAVE_MS = 5 * MIN;
 const RANGES = { '24h': DAY, '7d': 7 * DAY, '30d': 30 * DAY, '90d': 90 * DAY };
 
 // Link previews (someone pasted the URL in a chat app) are worth seeing on their own.
@@ -95,8 +98,10 @@ class Visits {
     this.online = new Map(); // ip|u -> { at, ip, u, admin }
     this.mine = new Set(); // ip|u keys seen with an admin session
     this.dirty = false;
+    this.pingDirty = false;
+    this.savedAt = Date.now();
     this.load();
-    this.timer = setInterval(() => this.save(), SAVE_EVERY_MS);
+    this.timer = setInterval(() => this.save({ timer: true }), SAVE_EVERY_MS);
     this.timer.unref();
   }
 
@@ -118,8 +123,9 @@ class Visits {
     this.mine = new Set(this.state.mine);
   }
 
-  save() {
-    if (!this.dirty) return;
+  save({ timer = false } = {}) {
+    const pingDue = this.pingDirty && (!timer || Date.now() - this.savedAt >= PING_SAVE_MS);
+    if (!this.dirty && !pingDue) return;
     const cutoff = Date.now() - KEEP_MS;
     let hits = this.state.hits.filter((h) => h.t >= cutoff);
     if (hits.length > MAX_HITS) hits = hits.slice(hits.length - MAX_HITS);
@@ -149,6 +155,8 @@ class Visits {
       fs.writeFileSync(tmp, JSON.stringify(this.state));
       fs.renameSync(tmp, this.file);
       this.dirty = false;
+      this.pingDirty = false;
+      this.savedAt = Date.now();
     } catch (err) {
       console.error(`[visits] Could not save: ${err.message}`);
     }
@@ -195,7 +203,7 @@ class Visits {
     hit.last = now;
     if (tab && !(hit.tabs || []).includes(tab)) hit.tabs = [...(hit.tabs || []), tab];
     this.online.set(key, { at: now, ip, u, since: this.online.get(key)?.at > now - ONLINE_MS ? this.online.get(key).since : now });
-    this.dirty = true;
+    this.pingDirty = true;
   }
 
   setLabel(ip, label) {
