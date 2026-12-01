@@ -175,4 +175,20 @@ function itemsFor(rows) {
 
 const META = { source: LISTS.source, scrapedAt: LISTS.scrapedAt, phase: LISTS.phase, slotNames: Object.fromEntries(SLOTS) };
 
-module.exports = { analyze, specFor, specOptions, mergeSeen, itemsFor, META, MIN_LEVEL };
+/** Best BiS-list match of worn gear in each role, for the role guess in src/roles.js. */
+function roleFit(p) {
+  const cls = String(p.data?.className || '').toLowerCase();
+  const gear = p.gearInfo?.g;
+  const scores = { tank: 0, healer: 0, dps: 0 };
+  for (const key of Object.keys(LISTS.specs)) {
+    if (!key.startsWith(`${cls}:`)) continue;
+    const spec = key.split(':')[1] || '';
+    const role = (spec === 'protection' || spec === 'feral_tank') ? 'tank'
+      : (spec === 'holy' || spec === 'discipline' || spec === 'restoration') ? 'healer' : 'dps';
+    const s = fit(key, gear);
+    if (s > scores[role]) scores[role] = s;
+  }
+  return scores;
+}
+
+module.exports = { analyze, specFor, specOptions, mergeSeen, itemsFor, roleFit, META, MIN_LEVEL };

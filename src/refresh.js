@@ -14,21 +14,29 @@ const { mapTalents, mapFun } = require('./character');
 const { pickStats } = require('./leaderboards');
 const { libraryQuests } = require('./library');
 const { attunementQuests } = require('./attunement');
-const { slimGear } = require('./itemlevel');
+const { slimGear, gearSignals } = require('./itemlevel');
 const { mergeSeen } = require('./gear');
 
-const slimTrees = (talents) => (talents?.trees || []).map((t) => ({ name: t.name, points: t.points || 0 }));
+const slimTrees = (trees) => (trees || []).map((t) => ({ name: t.name, points: t.points || 0 }));
+/** Active trees plus every talent group (active and off-spec) from mapTalents(). */
+function slimTalents(talents) {
+  const sets = Array.isArray(talents?.sets)
+    ? talents.sets.map((g) => ({ active: Boolean(g.active), trees: slimTrees(g.trees) }))
+    : null;
+  return { trees: slimTrees(talents?.trees || sets?.find((g) => g.active)?.trees), ...(sets ? { sets } : {}) };
+}
 
 const KINDS = {
-  // p.talentInfo = { checkedAt, lastLogin, trees: [{ name, points }] }
-  talents: { field: 'talentInfo', minLevel: 30, path: '/specializations', fromRaw: (raw) => ({ trees: slimTrees(mapTalents(raw)) }) },
+  // p.talentInfo = { checkedAt, lastLogin, trees: [{ name, points }], sets: [{ active, trees }] }
+  // `sets` (both talent specs) was added later: records fetched before that are fetched again once.
+  talents: { field: 'talentInfo', minLevel: 30, path: '/specializations', fromRaw: (raw) => slimTalents(mapTalents(raw)), outdated: (t) => !Array.isArray(t.sets) },
   // p.funStats = { checkedAt, lastLogin, s: { statId: qty } }
   fun: { field: 'funStats', minLevel: 10, path: '/achievements/statistics', fromRaw: (raw) => ({ s: pickStats(mapFun(raw)) }) },
   // p.libraryInfo = { checkedAt, lastLogin, q: [library quest ids], a: [attunement quest ids] }
   // `a` was added later: records fetched before that are fetched again once.
   // p.gearInfo = { checkedAt, lastLogin, g: [{ s: slot, id, h, q, n }] }; p.gearSeen = [item ids ever seen worn] (Gear tab)
   // Gear stored before item quality was kept (no `q`) is fetched again once.
-  gear: { field: 'gearInfo', minLevel: 10, path: '/equipment', fromRaw: (raw) => ({ g: slimGear(raw?.equipped_items) }), outdated: (t) => Array.isArray(t.g) && t.g.some((i) => !('q' in i)) },
+  gear: { field: 'gearInfo', minLevel: 10, path: '/equipment', fromRaw: (raw) => ({ g: slimGear(raw?.equipped_items), st: gearSignals(raw?.equipped_items) }), outdated: (t) => Array.isArray(t.g) && (t.g.some((i) => !('q' in i)) || !t.st) },
   library: { field: 'libraryInfo', minLevel: 10, path: '/quests/completed', fromRaw: (raw) => ({ q: libraryQuests(raw), a: attunementQuests(raw) }), outdated: (t) => Array.isArray(t.q) && !Array.isArray(t.a) },
 };
 
@@ -85,9 +93,14 @@ class Refresher {
   recordDetails(p, details) {
     if (details.stale) return;
     let changed = false;
-    if (details.talents && (p.data?.level ?? 0) >= KINDS.talents.minLevel) changed = this.record(p, 'talents', { trees: slimTrees(details.talents) }, false) || changed;
+    if (details.talents && (p.data?.level ?? 0) >= KINDS.talents.minLevel) changed = this.record(p, 'talents', slimTalents(details.talents), false) || changed;
     // Panel copies cached before item levels existed have no `inv`; the background fetch covers those.
-    if (Array.isArray(details.gear) && !details.missing?.includes('equipment') && details.gear.every((i) => 'inv' in i)) changed = this.record(p, 'gear', { g: slimGear(details.gear) }, false) || changed;
+    if (Array.isArray(details.gear) && !details.missing?.includes('equipment') && details.gear.every((i) => 'inv' in i)) {
+      const payload = { g: slimGear(details.gear) };
+      if (details.gearSignals) payload.st = details.gearSignals;
+      else if (p.gearInfo?.st) payload.st = p.gearInfo.st;
+      changed = this.record(p, 'gear', payload, false) || changed;
+    }
     if (Array.isArray(details.fun)) changed = this.record(p, 'fun', { s: pickStats(details.fun) }, false) || changed;
     if (changed) this.store.save();
   }

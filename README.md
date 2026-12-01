@@ -134,9 +134,17 @@ the same item level are ordered by epic items worn, then rare items worn (shirt 
 
 From level 30 each character's talent split is fetched in the background (1 call each, and again only after
 they log out) and turned into a role guess, shown as a roster column and a Roles card you can click to filter.
-Protection counts as tank; Holy, Discipline and Restoration as healer; Feral as half tank, half DPS; every
-other tree as DPS. If the second role has at least half as many points as the first (and 10+), the character is
-a hybrid, e.g. "Healer/DPS". The guess lives in `src/roles.js`.
+The guess looks at **both talent specs** when a character has dual specialization (`/specializations` already
+returns both; the active one is preferred), at worn gear (healing power, mp5, defense, a shield, bonus armor,
+spell damage, attack power and weapon type — all present on the same `/equipment` fetch item level already
+uses), and at how well that gear matches each role's BiS list on the Gear tab. A Restoration Druid who logged
+out in Balance talents but is wearing healing gear is therefore a healer (with DPS as the other half). Two
+talent specs that mean different roles show up as a hybrid, e.g. "Healer/DPS" or "DPS/Tank". Feral is one tree
+for both bear and cat, so gear (and the BiS-list match) decides tank vs DPS.
+
+An admin can set the role on the character's row in `/admin` (stored as `roleOverride` in `players.json`);
+that always wins. A Gear-tab spec override implies a role when no role override is set (Restoration → healer,
+Protection or Feral (Bear) → tank, anything else → DPS). The guess lives in `src/roles.js`.
 
 ## Guild leaderboards
 
@@ -440,7 +448,7 @@ Guild member (Battle.net login or Admin cookie + `X-Requested-With: fetch`): `PO
 
 Admin (session cookie + `X-Requested-With: fetch` header on writes): `POST /api/admin/login`, `POST /api/admin/logout`,
 `GET /api/admin/status`, `GET|POST /api/admin/players`, `POST /api/admin/players/bulk`,
-`PATCH|DELETE /api/admin/players/:id` (PATCH accepts `note`, `nickname`, `region`, `hidden`, `specOverride`), `POST /api/admin/players/:id/refresh`,
+`PATCH|DELETE /api/admin/players/:id` (PATCH accepts `note`, `nickname`, `region`, `hidden`, `specOverride`, `roleOverride`), `POST /api/admin/players/:id/refresh`,
 `POST /api/admin/refresh-all`, `GET|PUT|DELETE /api/admin/guild`, `PATCH /api/admin/guild/ranks`,
 `GET|DELETE /api/admin/visits` (`?range=24h|7d|30d|90d&mine=1&tz=<minutes>`), `PUT /api/admin/visits/labels`,
 `POST /api/admin/probe` (`{ slug, region }`: raw responses from every character endpoint, plus item data and icons for the equipped gear)

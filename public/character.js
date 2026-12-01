@@ -405,6 +405,15 @@
 
   // --- talents -------------------------------------------------------------------------
 
+  function offSpecHint(t) {
+    const off = (t?.sets || []).find((g) => !g.active);
+    const text = off
+      ? `Off spec: ${(off.trees || []).filter((x) => x.points).map((x) => `${x.name} ${x.points}`).join(' / ') || 'none'}`
+      : (t?.groups > 1 ? 'Showing the active talent set.' : null);
+    return text ? h('p.cp-hint', text) : null;
+  }
+
+
   // In-game style trees from the class's talent layout; a plain list if the layout couldn't be loaded.
   const CELL = 56; // grid step in px (40px icon + gap)
   let talentNodes = new Map(); // "spec:node" -> { node, rank, tree }
@@ -457,7 +466,7 @@
     const gx = (n) => (raw ? n.x / UNIT : n.col);
     const gy = (n) => (raw ? n.y / UNIT : n.row);
     const topGy = Math.min(...all.map(gy));
-    return [summary, h('div.tt-trees', ...trees.map((t) => treeEl(t, { gx, gy, topGy })))];
+    return [summary, offSpecHint(d.talents), h('div.tt-trees', ...trees.map((t) => treeEl(t, { gx, gy, topGy })))];
   }
 
   const UNIT = 600;
@@ -605,7 +614,7 @@
           h('ul.cp-talents', ...x.talents.map((tl) => h('li',
             h('div.cp-talent', h('span', tl.name), tl.rank ? h('span.cp-rank', `Rank ${tl.rank}`) : null),
             tl.desc ? h('p', tl.desc) : null)))))),
-      t.groups > 1 ? h('p.cp-hint', 'Showing the active talent set.') : null,
+      offSpecHint(t),
     ].filter(Boolean);
   }
 

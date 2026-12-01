@@ -16,7 +16,7 @@ const { probeCharacter } = require('./src/probe');
 const { CharacterDetails, NotVisibleError } = require('./src/character');
 const TalentTrees = require('./src/talents');
 const { raidsFor } = require('./src/raids');
-const { guessRole } = require('./src/roles');
+const { guessRole, ROLE_OVERRIDE_OPTIONS, parseOverride } = require('./src/roles');
 const { Refresher } = require('./src/refresh');
 const leaderboards = require('./src/leaderboards');
 const { bookCount } = require('./src/library');
@@ -197,8 +197,8 @@ function publicPlayer(p, g, now = Date.now()) {
     lastUpdatedAt: p.lastUpdatedAt,
     data,
     avatar: p.media?.avatar || null,
-    // Tank/Healer/DPS guessed from talent points (level 30+); null until known.
-    role: guessRole(p.talentInfo?.trees, data?.level),
+    // Tank/Healer/DPS guessed from both talent specs, worn gear and BiS-list match (level 30+); null until known.
+    role: guessRole(p, data),
     // Raid attunement steps from completed quests ([{ key, raid, done, of, attuned, next }]);
     // null until checked, and below the level the chains start unless a step is done.
     attunements: attunementsFor(p, data),
@@ -222,6 +222,8 @@ function adminPlayer(p, g) {
     // Gear tab: BiS list to score against ('' = from talents) and the lists for this class.
     specOverride: p.specOverride || '',
     specOptions: gear.specOptions(mergedData(p, g)?.className),
+    roleOverride: p.roleOverride || '',
+    roleOptions: ROLE_OVERRIDE_OPTIONS,
   };
 }
 
@@ -543,6 +545,11 @@ admin.patch('/players/:id', (req, res) => {
       return res.status(400).json({ error: 'Not a BiS list for this class' });
     }
     patch.specOverride = key || null;
+  }
+  if (req.body?.roleOverride !== undefined) {
+    const key = String(req.body.roleOverride || '').toLowerCase();
+    if (key && !parseOverride(key)) return res.status(400).json({ error: 'Not a role the roster uses' });
+    patch.roleOverride = key || null;
   }
   if (req.body?.region !== undefined) {
     if (p.source === 'guild') return res.status(400).json({ error: "Guild members use the guild's region" });

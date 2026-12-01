@@ -212,6 +212,15 @@
       catch (err) { alertInline(err.message); }
     });
 
+    // Roster role: Auto uses talents and gear; a picked role always wins.
+    const roleCtl = h('select.role-select', { 'aria-label': `Role for ${displayName(p)}`, title: 'Role on the roster (Auto = from talents and gear)' },
+      h('option', { value: '' }, 'Role: Auto'),
+      (p.roleOptions || []).map((o) => h('option', { value: o.key, selected: o.key === p.roleOverride ? true : null }, `Role: ${o.label}`)));
+    roleCtl.addEventListener('change', async () => {
+      try { await api(`/api/admin/players/${p.id}`, { method: 'PATCH', body: { roleOverride: roleCtl.value } }); p.roleOverride = roleCtl.value; }
+      catch (err) { alertInline(err.message); roleCtl.value = p.roleOverride || ''; }
+    });
+
     // Gear tab: which BiS list this character is scored against (Auto = from talents).
     let specCtl = null;
     if (p.specOptions?.length) {
@@ -277,7 +286,7 @@
         ),
         p.rawStatusMessage && p.status !== 'ok' ? h('span.admin-err', p.rawStatusMessage) : null,
       ),
-      h('div.admin-controls', nickInput, noteInput, specCtl, regionCtl, refreshBtn, actionBtn),
+      h('div.admin-controls', nickInput, noteInput, roleCtl, specCtl, regionCtl, refreshBtn, actionBtn),
     );
   }
 

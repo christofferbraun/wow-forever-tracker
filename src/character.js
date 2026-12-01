@@ -13,6 +13,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { BlizzardClient, RateLimitError } = require('./blizzard');
+const { gearSignals } = require('./itemlevel');
 
 const MAX_AGE = 6 * 3600e3;        // refetch at least this often, even without a new login
 const MIN_AGE = 2 * 60e3;          // never refetch one character more often than this
@@ -139,12 +140,9 @@ function mapStatistics(s) {
   };
 }
 
-function mapTalents(raw) {
-  const groups = arr(raw?.specialization_groups);
-  const g = groups.find((x) => x.is_active) || groups[0];
-  if (!g) return null;
+function mapGroup(g, active) {
   return {
-    groups: groups.length,
+    active,
     trees: arr(g.specializations).map((s) => ({
       specId: num(s.specialization?.id),
       name: str(s.specialization_name) || str(s.specialization?.name),
@@ -156,6 +154,20 @@ function mapTalents(raw) {
         desc: str(t.spell_tooltip?.description),
       })).filter((t) => t.name),
     })).filter((t) => t.name),
+  };
+}
+
+function mapTalents(raw) {
+  const rawGroups = arr(raw?.specialization_groups);
+  const sets = rawGroups.map((g) => mapGroup(g, Boolean(g.is_active))).filter((g) => g.trees.length);
+  if (!sets.length) return null;
+  if (!sets.some((g) => g.active)) sets[0].active = true;
+  const g = sets.find((x) => x.active);
+  return {
+    // `groups` is the count: the character panel uses it to hint when a second spec exists.
+    groups: sets.length,
+    trees: g.trees,
+    sets,
   };
 }
 
@@ -333,6 +345,7 @@ class CharacterDetails {
     await this.fillIcons(player.region, gear);
     return {
       gear,
+      gearSignals: raw.equipment ? gearSignals(raw.equipment.equipped_items) : null,
       sheet: mapStatistics(raw.statistics),
       talents: mapTalents(raw.specializations),
       professions: mapProfessions(raw.professions),

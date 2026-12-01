@@ -31,6 +31,35 @@ const USER_AGENT = 'wow-forever-tracker (guild roster site; +https://github.com/
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+
+/** Compact stat totals from a raw /equipment list, used by the role guess. */
+const SIGNAL_STATS = {
+  SPELL_HEALING_DONE: 'heal', MANA_REGENERATION: 'mp5', SPIRIT: 'spi', INTELLECT: 'int',
+  SPELL_POWER: 'sp', SPELL_DAMAGE_DONE: 'sd', BONUS_STAT_SHADOW_DAMAGE_DONE: 'sd',
+  BONUS_STAT_FIRE_DAMAGE_DONE: 'sd', BONUS_STAT_FROST_DAMAGE_DONE: 'sd',
+  BONUS_STAT_ARCANE_DAMAGE_DONE: 'sd', BONUS_STAT_NATURE_DAMAGE_DONE: 'sd',
+  DEFENSE_SKILL_RATING: 'def', DODGE_RATING: 'def', PARRY_RATING: 'def',
+  BLOCK_RATING: 'def', BLOCK_VALUE: 'def', STAMINA: 'sta', EXTRA_ARMOR: 'arm',
+  ATTACK_POWER: 'melee', RANGED_ATTACK_POWER: 'melee', STRENGTH: 'melee', AGILITY: 'melee',
+  HIT_RATING: 'melee', CRIT_RATING: 'melee', EXPERTISE_RATING: 'melee',
+};
+function gearSignals(items) {
+  const st = { heal: 0, mp5: 0, spi: 0, int: 0, sp: 0, sd: 0, def: 0, sta: 0, arm: 0, melee: 0, shield: 0, mh: null, oh: null };
+  for (const e of Array.isArray(items) ? items : []) {
+    const inv = e.inventory_type?.type || e.inv || null;
+    const slot = e.slot?.type || e.slot;
+    if (inv === 'SHIELD') st.shield = 1;
+    if (slot === 'MAIN_HAND') st.mh = inv;
+    if (slot === 'OFF_HAND') st.oh = inv;
+    for (const s of e.stats || []) {
+      const key = SIGNAL_STATS[s.type?.type];
+      const val = Number(s.value) || 0;
+      if (key && val) st[key] += val;
+    }
+  }
+  return st;
+}
+
 /** Slim gear list kept per player: [{ s: slot, id, h: 1 if two-hander, q: quality ("epic", "rare"…), n: name }]. */
 function slimGear(items) {
   return (Array.isArray(items) ? items : [])
@@ -169,4 +198,4 @@ class ItemLevels {
   }
 }
 
-module.exports = { ItemLevels, slimGear, gearQuality, equippedItemLevel, SKIP_SLOTS };
+module.exports = { ItemLevels, slimGear, gearSignals, gearQuality, equippedItemLevel, SKIP_SLOTS };
