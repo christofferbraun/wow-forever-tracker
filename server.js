@@ -25,6 +25,7 @@ const { ItemLevels, gearQuality } = require('./src/itemlevel');
 const gear = require('./src/gear');
 const createBnetAuth = require('./src/bnet-auth');
 const { PlanningStore } = require('./src/planning');
+const { gzipResponses, staticGzip } = require('./src/compress');
 
 const store = new Store(config.dataDir);
 const client = new BlizzardClient(config);
@@ -72,6 +73,7 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use(gzipResponses());
 app.use(express.json({ limit: '64kb' }));
 
 // --- helpers ------------------------------------------------------------------
@@ -727,10 +729,12 @@ app.get(['/', '/index.html'], (req, res, next) => {
   next();
 }, sendPage('index'));
 app.get(['/admin', '/admin.html'], sendPage('admin'));
+const staticCacheControl = (req) => (req.query.v ? 'public, max-age=31536000, immutable' : 'no-cache');
+app.use(staticGzip(pub, staticCacheControl));
 app.use(express.static(pub, {
   index: false,
   setHeaders(res) {
-    res.set('Cache-Control', res.req.query.v ? 'public, max-age=31536000, immutable' : 'no-cache');
+    res.set('Cache-Control', staticCacheControl(res.req));
   },
 }));
 app.use(sendPage('index', 404));
