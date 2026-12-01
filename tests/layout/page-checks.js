@@ -292,4 +292,113 @@ function talentsPanel({ sets, mustFit }) {
   return out;
 }
 
-module.exports = { overlaps, horizontalOverflow, rosterAlignment, textOverflow, sidePanelScroll, talentsPanel };
+/**
+ * Gold / silver / bronze portraits on the roster: ranks come from /api/players
+ * (in-guild item level, dense ties, no item level skipped), wrap size is unchanged,
+ * and the tooltip / badge match the place.
+ */
+async function rosterMedals({ requireFixtures } = {}) {
+  const out = [];
+  const res = await fetch('/api/players');
+  if (!res.ok) {
+    out.push({ check: 'roster-medals', msg: `/api/players failed (HTTP ${res.status})` });
+    return out;
+  }
+  const data = await res.json();
+  const players = data.players || [];
+  const metric = (p) => {
+    const v = p.data?.itemLevelExact ?? p.data?.itemLevel;
+    return v == null || Number.isNaN(Number(v)) ? null : Number(v);
+  };
+  const scored = [];
+  for (const p of players) {
+    if (!p.inGuild) continue;
+    const value = metric(p);
+    if (value == null) continue;
+    scored.push({ id: p.id, slug: p.slug, value });
+  }
+  const unique = [...new Set(scored.map((s) => s.value))].sort((a, b) => b - a);
+  const placeOf = new Map(unique.slice(0, 3).map((v, i) => [v, i + 1]));
+  const names = { 1: 'gold', 2: 'silver', 3: 'bronze' };
+  const expected = new Map();
+  for (const s of scored) {
+    const place = placeOf.get(s.value);
+    if (place) expected.set(s.id, { place, name: names[place], value: s.value, slug: s.slug });
+  }
+  const fmt = (v) => Number(v).toFixed(2);
+  const bySlug = new Map(players.map((p) => [p.slug, p]));
+  const rows = [...document.querySelectorAll('#rows .row')];
+  const seen = new Set();
+  const sizes = [];
+  for (const row of rows) {
+    const slug = row.dataset.slug;
+    const p = bySlug.get(slug);
+    const wrap = row.querySelector('.portrait');
+    if (!wrap) {
+      row.setAttribute('data-layout-fail', '1');
+      out.push({ check: 'roster-medals', msg: `row ${slug || '?'} has no .portrait wrap around the avatar` });
+      continue;
+    }
+    const r = wrap.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) sizes.push({ slug, w: r.width, h: r.height, medal: wrap.classList.contains('medal') });
+    const exp = p ? expected.get(p.id) : null;
+    const got = [...wrap.classList].find((c) => c.startsWith('medal-') && c !== 'medal');
+    const mark = wrap.querySelector('.medal-mark');
+    if (exp) {
+      seen.add(p.id);
+      if (!wrap.classList.contains('medal') || got !== `medal-${exp.name}`) {
+        wrap.setAttribute('data-layout-fail', '1');
+        out.push({ check: 'roster-medals', msg: `${slug} should be ${exp.name} (#${exp.place}) but has class "${[...wrap.classList].join(' ')}"` });
+      }
+      const tip = wrap.getAttribute('title') || '';
+      const want = `#${exp.place} item level in the guild (${fmt(exp.value)})`;
+      if (tip !== want) {
+        wrap.setAttribute('data-layout-fail', '1');
+        out.push({ check: 'roster-medals', msg: `${slug} tooltip is ${JSON.stringify(tip)}, expected ${JSON.stringify(want)}` });
+      }
+      if (!mark || mark.textContent.trim() !== String(exp.place)) {
+        wrap.setAttribute('data-layout-fail', '1');
+        out.push({ check: 'roster-medals', msg: `${slug} badge should read ${exp.place}, got ${JSON.stringify(mark && mark.textContent)}` });
+      }
+    } else if (wrap.classList.contains('medal') || mark || got) {
+      wrap.setAttribute('data-layout-fail', '1');
+      out.push({ check: 'roster-medals', msg: `${slug} should have no medal, but has class "${[...wrap.classList].join(' ')}"` });
+    }
+  }
+  if (sizes.length >= 2) {
+    const baseW = sizes[0].w;
+    const baseH = sizes[0].h;
+    const bad = sizes.filter((s) => Math.abs(s.w - baseW) > 0.5 || Math.abs(s.h - baseH) > 0.5);
+    if (bad.length) {
+      out.push({
+        check: 'roster-medals',
+        msg: `portrait size should be unchanged by medals (usual ${baseW.toFixed(1)}x${baseH.toFixed(1)}px); off: ${bad.slice(0, 4).map((s) => `${s.slug} ${s.w.toFixed(1)}x${s.h.toFixed(1)}${s.medal ? ' (medal)' : ''}`).join(', ')}`,
+      });
+    }
+  }
+  const outsiderMedal = players.filter((p) => !p.inGuild && expected.has(p.id));
+  if (outsiderMedal.length) {
+    out.push({ check: 'roster-medals', msg: `non-guild character received a medal: ${outsiderMedal.map((p) => p.slug).join(', ')}` });
+  }
+  if (requireFixtures) {
+    const byPlace = new Map();
+    for (const exp of expected.values()) {
+      if (!byPlace.has(exp.place)) byPlace.set(exp.place, []);
+      byPlace.get(exp.place).push(exp);
+    }
+    for (const place of [1, 2, 3]) {
+      if (!byPlace.has(place)) out.push({ check: 'roster-medals', msg: `fixture data has no #${place} (${names[place]}) medal` });
+    }
+    const bronze = byPlace.get(3) || [];
+    if (bronze.length < 2) {
+      out.push({ check: 'roster-medals', msg: `expected a tied bronze in the fixtures, found ${bronze.length}` });
+    }
+    const highOut = players.filter((p) => !p.inGuild && metric(p) != null && (unique[0] == null || metric(p) > unique[0]));
+    if (!highOut.length) {
+      out.push({ check: 'roster-medals', msg: 'fixture data should include a non-guild character with a higher item level than the guild top' });
+    }
+  }
+  return out;
+}
+
+module.exports = { overlaps, horizontalOverflow, rosterAlignment, textOverflow, sidePanelScroll, talentsPanel, rosterMedals };

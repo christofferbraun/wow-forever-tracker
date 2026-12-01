@@ -60,6 +60,46 @@
   }
   const ilvlKey = (p) => state.sort === 'level' && p.data?.level === MAX_LEVEL;
   const ilvlOf = (p) => p.data?.itemLevelExact ?? p.data?.itemLevel ?? -1;
+
+  /**
+   * Guild roster medals: gold, silver and bronze for the top item levels.
+   *
+   * medalMetric(p) is the ranking value. Change only this function if the
+   * ranking criterion switches later. Characters
+   * outside the guild, and those with no value, are skipped. Equal values
+   * share a medal. Places are dense: the next distinct value gets the next
+   * medal, so two people tied for first both get gold and the next gets silver.
+   */
+  function medalMetric(p) {
+    const v = p.data?.itemLevelExact ?? p.data?.itemLevel;
+    return v == null || Number.isNaN(Number(v)) ? null : Number(v);
+  }
+  const MEDAL_NAMES = { 1: 'gold', 2: 'silver', 3: 'bronze' };
+  function guildRosterMedals(players) {
+    const scored = [];
+    for (const p of players) {
+      if (!p.inGuild) continue;
+      const value = medalMetric(p);
+      if (value == null) continue;
+      scored.push({ id: p.id, value });
+    }
+    const unique = [...new Set(scored.map((s) => s.value))].sort((a, b) => b - a);
+    const placeOf = new Map(unique.slice(0, 3).map((v, i) => [v, i + 1]));
+    const out = new Map();
+    for (const { id, value } of scored) {
+      const place = placeOf.get(value);
+      if (place) out.set(id, { place, name: MEDAL_NAMES[place], value });
+    }
+    return out;
+  }
+  function portrait(p, medals) {
+    const medal = medals.get(p.id);
+    const tip = medal ? `#${medal.place} item level in the guild (${itemLevelText({ itemLevelExact: medal.value })})` : null;
+    const wrap = h(`div.portrait${medal ? `.medal.medal-${medal.name}` : ''}`, medal ? { title: tip, 'aria-label': tip } : null);
+    wrap.append(avatar(p));
+    if (medal) wrap.append(h('span.medal-mark', { 'aria-hidden': 'true' }, String(medal.place)));
+    return wrap;
+  }
   // Equal item levels: more epics, then more rares, first; unknown gear quality sorts last.
   const byQuality = (a, b) => (b.data?.gearQuality?.epic ?? -1) - (a.data?.gearQuality?.epic ?? -1)
     || (b.data?.gearQuality?.rare ?? -1) - (a.data?.gearQuality?.rare ?? -1);
@@ -270,12 +310,12 @@
     }));
   }
 
-  function row(p, i) {
+  function row(p, i, medals) {
     const d = p.data || {};
     const color = classColor(d);
 
     const charCell = h('div.char',
-      avatar(p),
+      portrait(p, medals),
       h('div.char-text',
         h('a.char-name', { href: `#c/${encodeURIComponent(p.slug)}`, style: color ? { color } : null }, displayName(p)),
         h('span.char-sub',
@@ -341,8 +381,9 @@
     const dingHead = $('ding-head');
     dingHead.classList.toggle('sorted', state.sort === 'ding');
     dingHead.title = state.sort === 'ding' ? 'Level 60s by Onyxia attunement, others by last ding' : DING_ONY_TIP;
+    const medals = guildRosterMedals(state.players);
     const list = state.players.filter((p) => matches(p, q)).sort(sorters[state.sort] || sorters.level);
-    $('rows').replaceChildren(...list.slice(0, state.limit).map(row));
+    $('rows').replaceChildren(...list.slice(0, state.limit).map((p, i) => row(p, i, medals)));
     $('empty').hidden = list.length > 0;
     $('empty').textContent = state.players.length ? 'No players match your filters.' : 'No players on the roster yet.';
     $('more').hidden = list.length <= state.limit;

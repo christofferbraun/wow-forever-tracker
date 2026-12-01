@@ -5,7 +5,8 @@
  * Layout tests: starts the real server on a free port with synthetic stress data, opens every
  * tab in a headless browser at a range of window sizes and fails on layout mistakes (overlaps,
  * sideways page scroll, misaligned roster columns, clipped text, scrolling side panels,
- * console errors). See "Layout tests" in the README.
+ * console errors, and gold/silver/bronze portrait medals on the top item levels). See
+ * "Layout tests" in the README.
  *
  *   npm run test:layout
  *   npm run test:layout -- --widths 390,1500 --tabs roster,gear
@@ -237,6 +238,7 @@ async function main() {
         issues.push(...await pg.evaluate(checks.overlaps, { groups: PUBLIC_GROUPS }));
         issues.push(...await pg.evaluate(checks.horizontalOverflow));
         if (tab === 'roster') issues.push(...await pg.evaluate(checks.rosterAlignment, { tol: ROW_TOLERANCE }));
+        if (tab === 'roster') issues.push(...await pg.evaluate(checks.rosterMedals, { requireFixtures: !opts.url }));
         issues.push(...await pg.evaluate(checks.textOverflow));
         if (tab === 'roster' && NO_SCROLL.has(tag(w, h))) issues.push(...await pg.evaluate(checks.sidePanelScroll));
         issues.push(...errors);

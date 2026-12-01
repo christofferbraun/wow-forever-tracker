@@ -9,6 +9,10 @@
  * factions, level 60s with and without Onyxia attunement, and a spread of Pre-BiS values.
  *
  * The generator is deterministic (seeded), so a failure reproduces on every run.
+ *
+ * After the roster is built, a few in-guild item levels are stamped so the
+ * gold / silver / bronze portrait medals have a known case, including a tie
+ * for bronze, and a non-guild character with a higher item level (no medal).
  */
 
 const fs = require('node:fs');
@@ -274,6 +278,22 @@ function writeTalentFixtures(dir, players, now) {
   return { dualSlug: dual.slug, singleSlug: single.slug };
 }
 
+/** Known item levels for roster medal tests: one gold, one silver, two bronze (a tie), and a non-guild character above them all. */
+function applyMedalIlvlFixtures(players) {
+  const guild = players.filter((p) => p.roster && p.data && p.data.level >= 60).sort((a, b) => a.slug.localeCompare(b.slug));
+  const outsiders = players.filter((p) => !p.roster && p.data).sort((a, b) => a.slug.localeCompare(b.slug));
+  const stamps = [120, 110, 100, 100];
+  stamps.forEach((ilvl, i) => {
+    if (!guild[i]) throw new Error(`Need ${stamps.length} in-guild players with profiles for medal fixtures`);
+    guild[i].data.itemLevel = ilvl;
+    guild[i].data.equippedItemLevel = ilvl;
+  });
+  if (outsiders[0]) {
+    outsiders[0].data.itemLevel = 200;
+    outsiders[0].data.equippedItemLevel = 200;
+  }
+}
+
 function writeFixtures(dir) {
   fs.mkdirSync(dir, { recursive: true });
   const now = Date.now();
@@ -293,6 +313,7 @@ function writeFixtures(dir) {
       tries++;
     }
   });
+  applyMedalIlvlFixtures(players);
   const events = [
     { type: 'join', at: now - 6 * HOUR, region: 'us', slug: players[3].slug, name: players[3].firstName, surname: players[3].surname, level: 57 },
     { type: 'leave', at: now - 30 * HOUR, region: 'us', slug: 'gone-player', name: 'Departed', surname: 'Wandererofthewastes', level: 42, classId: 4, className: 'Rogue' },
