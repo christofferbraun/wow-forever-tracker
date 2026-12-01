@@ -5,3 +5,5 @@ data
 *.log
 deploy
 README.md
+tests
+.github
