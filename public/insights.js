@@ -28,8 +28,9 @@
     }
     hideTip();
     clearInterval(refreshTimer);
-    if (view === 'activity') { loadFeed(true); refreshTimer = setInterval(() => loadFeed(true), 60_000); }
-    if (view === 'stats') { loadStats(); refreshTimer = setInterval(loadStats, 60_000); }
+    // Paused while the tab is hidden; coming back reloads straight away (visibilitychange below).
+    if (view === 'activity') { loadFeed(true); refreshTimer = setInterval(() => { if (!document.hidden) loadFeed(true); }, 60_000); }
+    if (view === 'stats') { loadStats(); refreshTimer = setInterval(() => { if (!document.hidden) loadStats(); }, 60_000); }
     document.dispatchEvent(new CustomEvent('wf:view', { detail: view }));
   }
   window.addEventListener('hashchange', () => {

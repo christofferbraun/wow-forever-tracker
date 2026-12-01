@@ -19,7 +19,8 @@
   document.addEventListener('wf:view', (e) => {
     active = e.detail === 'gear';
     clearInterval(timer);
-    if (active) { load(); timer = setInterval(load, 120_000); }
+    // Paused while the tab is hidden; coming back re-sends wf:view (insights.js), which reloads.
+    if (active) { load(); timer = setInterval(() => { if (!document.hidden) load(); }, 120_000); }
   });
 
   async function load() {
