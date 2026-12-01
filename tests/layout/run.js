@@ -100,7 +100,7 @@ async function startServer() {
     await new Promise((r) => setTimeout(r, 100));
   }
   return {
-    base, dataDir, members: info.players, log: () => log,
+    base, dataDir, members: info.players, dualSlug: info.dualSlug, singleSlug: info.singleSlug, log: () => log,
     stop: async (keep) => {
       child.kill('SIGTERM');
       await new Promise((r) => { if (exited) r(); else { child.on('exit', r); setTimeout(r, 4000); } });
@@ -244,6 +244,26 @@ async function main() {
       });
     }
 
+    // Character panel, Talents tab: a two-spec and a one-spec character (from the fixture caches).
+    if (!opts.url && !opts.tabs) {
+      for (const [name, slug, expect] of [['talents-dual', server.dualSlug, ['Active spec', 'Inactive spec']], ['talents-single', server.singleSlug, ['Active spec']]]) {
+        await runPage(context, name, vp, async (pg, issues) => {
+          errors = [];
+          await pg.evaluate(() => { try { sessionStorage.setItem('cp-tab', 'talents'); } catch { /* ignore */ } });
+          await pg.goto(`${base}/#c/${slug}`, { waitUntil: 'domcontentloaded' });
+          await pg.reload({ waitUntil: 'domcontentloaded' }); // goto on a hash change alone would not reload the page
+          await pg.waitForSelector('.cp-body .tt-tree', { timeout: 10_000 });
+          await pg.evaluate(() => document.fonts && document.fonts.ready).catch(() => {});
+          await pg.waitForTimeout(250);
+          issues.push(...await pg.evaluate(checks.talentsPanel, { sets: expect, mustFit: NO_SCROLL.has(tag(w, h)) && expect.length > 1 }));
+          issues.push(...await pg.evaluate(checks.horizontalOverflow));
+          issues.push(...await pg.evaluate(checks.textOverflow));
+          issues.push(...errors);
+          errors = [];
+        });
+      }
+    }
+
     if (!opts.url && opts.admin) {
       await runPage(context, 'admin', vp, async (pg, issues) => {
         errors = [];
@@ -264,7 +284,7 @@ async function main() {
   await browser.close();
   await server.stop(opts.keep);
 
-  report(results, viewports, [...tabs, ...(!opts.url && opts.admin ? ['admin'] : [])], fontsLoaded, Date.now() - started, opts, server);
+  report(results, viewports, [...tabs, ...(!opts.url && !opts.tabs ? ['talents-dual', 'talents-single'] : []), ...(!opts.url && opts.admin ? ['admin'] : [])], fontsLoaded, Date.now() - started, opts, server);
 }
 
 function report(results, viewports, pages, fontsLoaded, ms, opts, server) {
@@ -284,13 +304,13 @@ function report(results, viewports, pages, fontsLoaded, ms, opts, server) {
   // Matrix: pages down, window sizes across.
   const cols = viewports.map(([w, h]) => tag(w, h));
   const pad = (s, n) => String(s).padEnd(n);
-  console.log(`${pad('', 11)}${cols.map((c) => pad(c, 10)).join('')}`);
+  console.log(`${pad('', 15)}${cols.map((c) => pad(c, 10)).join('')}`);
   for (const p of pages) {
     const cells = cols.map((c) => {
       const r = results.find((x) => x.page === p && x.vp === c);
       return pad(!r || r.skipped ? '-' : r.issues.length ? `FAIL (${r.issues.length})` : 'ok', 10);
     });
-    console.log(`${pad(p, 11)}${cells.join('')}`);
+    console.log(`${pad(p, 15)}${cells.join('')}`);
   }
   const byCheck = {};
   for (const r of failed) for (const i of r.issues) byCheck[i.check] = (byCheck[i.check] || 0) + 1;

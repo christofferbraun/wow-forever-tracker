@@ -207,6 +207,73 @@ function buildSpecs() {
   return specs;
 }
 
+/**
+ * Character panel data, so the Talents tab can be opened without Blizzard: a Druid with two talent
+ * specs and a Druid with one, plus a made-up three-tree layout for the class (7 rows x 4 columns each).
+ * Written as the caches the server reads (characters.json, talent-trees.json).
+ */
+function writeTalentFixtures(dir, players, now) {
+  const treeId = 900;
+  const specs = [[901, 'Balance'], [902, 'Feral Combat'], [903, 'Restoration']];
+  const trees = {};
+  const icons = {};
+  const learnable = [];
+  specs.forEach(([specId, name], t) => {
+    const nodes = [];
+    for (let row = 1; row <= 7; row++) {
+      for (let col = 1; col <= 4; col++) {
+        if ((row + col + t) % 3 === 0) continue; // leave gaps, like the real trees
+        const id = specId * 100 + row * 10 + col;
+        const max = ((row + col) % 3) + 1;
+        const long = row === 4 && col === 2;
+        nodes.push({
+          id, row, col, x: (col - 1) * 600, y: (row - 1) * 600, max, talentId: id + 50_000,
+          name: long ? 'A Talent With An Unusually Long Name To Stress The Tooltip' : `${name} Talent ${row}-${col}`,
+          spellId: id + 90_000, ranks: Array.from({ length: max }, (_, r) => `Rank ${r + 1} of the ${name} talent ${row}-${col}.`),
+          cast: 'Passive', cost: null, range: null, cooldown: null, lockedBy: [], unlocks: [],
+        });
+        icons[id + 90_000] = { miss: now }; // no icon lookups: the panel draws the first letter instead
+      }
+    }
+    for (let i = 1; i < nodes.length; i++) if (nodes[i].row > nodes[i - 1].row && nodes[i].col === nodes[i - 1].col) { nodes[i - 1].unlocks.push(nodes[i].id); nodes[i].lockedBy.push(nodes[i - 1].id); }
+    trees[`us:${specId}`] = { v: 2, fetchedAt: now, specId, name, nodes };
+    learnable.push(nodes);
+  });
+  const index = { us: { v: 2, fetchedAt: now, specs: specs.map(([specId, name]) => ({ treeId, specId, name })), classes: [{ treeId, name: 'Druid' }] } };
+  fs.writeFileSync(path.join(dir, 'talent-trees.json'), JSON.stringify({ index, trees, icons }));
+
+  // A character's talents as the server maps them from Blizzard: every tree with points, with per-talent ranks.
+  const group = (active, points) => ({
+    active,
+    trees: specs.map(([specId, name], t) => {
+      let left = points[t];
+      const talents = [];
+      for (const n of learnable[t]) {
+        if (left <= 0) break;
+        const rank = Math.min(n.max, left);
+        left -= rank;
+        talents.push({ id: n.talentId, name: n.name, rank, desc: n.ranks[rank - 1] });
+      }
+      return { specId, name, points: points[t] - left, talents };
+    }).filter((x) => x.points > 0),
+  });
+  const druids = players.filter((p) => p.data?.classId === 11 && p.data.level >= 40);
+  const [dual, single] = druids;
+  const entry = (p, sets) => ({
+    slug: p.slug, region: p.region, lastLogin: p.data.lastLogin, fetchedAt: now,
+    data: {
+      gear: [], gearSignals: null, sheet: null, talents: { groups: sets.length, trees: sets.find((g) => g.active).trees, sets },
+      professions: null, reputations: null, achievements: null, fun: null, missing: [],
+    },
+  });
+  const cache = {
+    [dual.id]: entry(dual, [group(false, [0, 11, 33]), group(true, [32, 0, 21])]),
+    [single.id]: entry(single, [group(true, [0, 31, 20])]),
+  };
+  fs.writeFileSync(path.join(dir, 'characters.json'), JSON.stringify(cache));
+  return { dualSlug: dual.slug, singleSlug: single.slug };
+}
+
 function writeFixtures(dir) {
   fs.mkdirSync(dir, { recursive: true });
   const now = Date.now();
@@ -246,7 +313,8 @@ function writeFixtures(dir) {
   };
   fs.writeFileSync(path.join(dir, 'players.json'), JSON.stringify(state));
   fs.writeFileSync(path.join(dir, 'item-levels.json'), JSON.stringify(ilvlCache));
-  return { players: players.length, dir };
+  const talentSlugs = writeTalentFixtures(dir, players, now);
+  return { players: players.length, dir, ...talentSlugs };
 }
 
 module.exports = { writeFixtures, CLASSES, GUILD_NAME };

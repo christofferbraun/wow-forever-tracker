@@ -405,14 +405,28 @@
 
   // --- talents -------------------------------------------------------------------------
 
-  function offSpecHint(t) {
-    const off = (t?.sets || []).find((g) => !g.active);
-    const text = off
-      ? `Off spec: ${(off.trees || []).filter((x) => x.points).map((x) => `${x.name} ${x.points}`).join(' / ') || 'none'}`
-      : (t?.groups > 1 ? 'Showing the active talent set.' : null);
-    return text ? h('p.cp-hint', text) : null;
+  /**
+   * The character's talent sets, active first: [{ label, trees }]. The inactive spec is left out
+   * if it has no points; a character with one spec just gets the one set.
+   */
+  function talentSets(t) {
+    const sets = Array.isArray(t?.sets) && t.sets.length ? t.sets : [{ active: true, trees: t?.trees || [] }];
+    const spent = (g) => (g.trees || []).some((x) => x.points > 0);
+    return sets.slice().sort((x, y) => Number(Boolean(y.active)) - Number(Boolean(x.active)))
+      .filter((g) => g.active || spent(g))
+      .map((g) => ({ label: g.active ? 'Active spec' : 'Inactive spec', trees: g.trees || [] }));
   }
 
+  /** "Active spec  Balance  32/0/13 · 45 points" above a set's trees (points in class tree order). */
+  function setHead(label, trees) {
+    const total = trees.reduce((n, x) => n + x.points, 0);
+    const top = trees.reduce((best, x) => (x.points > (best?.points || 0) ? x : best), null);
+    return h('h3.tt-set-head',
+      h('span.tt-set-label', label),
+      top ? h('b.tt-set-name', top.name) : null,
+      h('span.tt-set-split', trees.map((x) => x.points).join('/')),
+      h('span.muted', `${total} point${total === 1 ? '' : 's'}`));
+  }
 
   // In-game style trees from the class's talent layout; a plain list if the layout couldn't be loaded.
   const CELL = 56; // grid step in px (40px icon + gap)
@@ -427,46 +441,44 @@
   function renderTalents(d) {
     const layout = d.talentLayout;
     if (!layout?.length) return renderTalentList(d);
-    const learned = new Map();
-    for (const tree of d.talents?.trees || []) {
-      for (const t of tree.talents) {
-        if (t.id) learned.set(`id:${t.id}`, t);
-        if (t.name) learned.set(`name:${t.name}`, t);
-      }
-    }
-    const learnedOf = (n) => learned.get(`id:${n.talentId}`) ?? learned.get(`name:${n.name}`) ?? null;
+    const sets = talentSets(d.talents);
+    if (!sets.some((g) => g.trees.some((x) => x.points > 0))) return renderTalentList(d);
     talentNodes = new Map();
 
-    // The character's own profile is newer than the cached tree: after a talent hotfix it has the new
-    // name and text first, so those win for talents the character has.
-    const withLearned = (n) => {
-      const t = learnedOf(n);
-      const rank = Math.min(t?.rank || 0, n.max);
-      if (!t || !rank) return { ...n, rank };
-      const ranks = n.ranks.slice();
-      if (t.desc) ranks[rank - 1] = t.desc;
-      return { ...n, name: t.name || n.name, ranks, rank };
-    };
-
-    const trees = layout.map((tree) => {
-      const nodes = tree.nodes.map(withLearned);
-      const points = nodes.reduce((s, n) => s + n.rank, 0);
-      return { ...tree, nodes, points };
-    });
-    const total = trees.reduce((s, t) => s + t.points, 0);
-
-    const summary = h('p.cp-summary',
-      ...trees.flatMap((t, i) => [i ? h('span.muted', ' / ') : null, h(t.points ? 'b' : 'span.muted', `${t.name} ${t.points}`)]).filter(Boolean),
-      h('span.muted', ` · ${total} point${total === 1 ? '' : 's'}`));
-
     // All trees share one coordinate system, so they line up: Blizzard's canvas position
-    // (600 units per cell) when every node has it, otherwise display_row/col.
-    const all = trees.flatMap((t) => t.nodes);
+    // (600 units per cell) when every node has it, otherwise display_row/col. The layout is the
+    // same for both specs, so this is worked out once.
+    const all = layout.flatMap((t) => t.nodes);
     const raw = hasRaw(all);
     const gx = (n) => (raw ? n.x / UNIT : n.col);
     const gy = (n) => (raw ? n.y / UNIT : n.row);
     const topGy = Math.min(...all.map(gy));
-    return [summary, offSpecHint(d.talents), h('div.tt-trees', ...trees.map((t) => treeEl(t, { gx, gy, topGy })))];
+
+    return sets.map((set, i) => {
+      const learned = new Map();
+      for (const tree of set.trees) {
+        for (const t of tree.talents) {
+          if (t.id) learned.set(`id:${t.id}`, t);
+          if (t.name) learned.set(`name:${t.name}`, t);
+        }
+      }
+      const learnedOf = (n) => learned.get(`id:${n.talentId}`) ?? learned.get(`name:${n.name}`) ?? null;
+      // The character's own profile is newer than the cached tree: after a talent hotfix it has the new
+      // name and text first, so those win for talents the character has.
+      const withLearned = (n) => {
+        const t = learnedOf(n);
+        const rank = Math.min(t?.rank || 0, n.max);
+        if (!t || !rank) return { ...n, rank };
+        const ranks = n.ranks.slice();
+        if (t.desc) ranks[rank - 1] = t.desc;
+        return { ...n, name: t.name || n.name, ranks, rank };
+      };
+      const trees = layout.map((tree) => {
+        const nodes = tree.nodes.map(withLearned);
+        return { ...tree, nodes, points: nodes.reduce((s, n) => s + n.rank, 0), setKey: i };
+      });
+      return h(`section.tt-set${sets.length > 1 ? '.tt-dual' : ''}`, setHead(set.label, trees), h('div.tt-trees', ...trees.map((t) => treeEl(t, { gx, gy, topGy }))));
+    });
   }
 
   const UNIT = 600;
@@ -530,7 +542,7 @@
     // Prerequisite arrows, and dashed links between "pick one" talents that lock each other.
     const svg = svgEl('svg', { class: 'tt-links', width: cols * CELL, height: rows * CELL, 'aria-hidden': 'true' });
     const defs = svgEl('defs', {});
-    const marker = svgEl('marker', { id: `tt-arrow-${tree.specId}`, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto-start-reverse' });
+    const marker = svgEl('marker', { id: `tt-arrow-${tree.setKey}-${tree.specId}`, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto-start-reverse' });
     marker.append(svgEl('path', { d: 'M0,0 L10,5 L0,10 z', fill: 'context-stroke' }));
     defs.append(marker);
     svg.append(defs);
@@ -549,13 +561,13 @@
           x1: a.x + ux * pad, y1: a.y + uy * pad, x2: b.x - ux * pad, y2: b.y - uy * pad,
           class: `tt-link${mutual ? ' choice' : ''}${n.rank >= n.max || (mutual && (n.rank || t.rank)) ? ' met' : ''}`,
         });
-        if (!mutual) line.setAttribute('marker-end', `url(#tt-arrow-${tree.specId})`);
+        if (!mutual) line.setAttribute('marker-end', `url(#tt-arrow-${tree.setKey}-${tree.specId})`);
         svg.append(line);
       }
     }
 
     const nodeBtn = (n, style) => {
-      const key = `${tree.specId}:${n.id}`;
+      const key = `${tree.setKey}:${tree.specId}:${n.id}`;
       talentNodes.set(key, { node: n, tree });
       const state = n.rank >= n.max ? 'max' : n.rank > 0 ? 'some' : 'none';
       return h(`button.tt-node.${state}`, {
@@ -601,21 +613,20 @@
   }
 
   function renderTalentList(d) {
-    const t = d.talents;
-    const trees = (t?.trees || []).slice().sort((a, b) => b.points - a.points);
-    const total = trees.reduce((n, x) => n + x.points, 0);
-    if (!total) return empty('No talent points spent yet.');
-    return [
-      h('p.cp-summary', ...trees.flatMap((x, i) => [i ? ' / ' : null, h('b', x.name), ` ${x.points}`]).filter(Boolean),
-        h('span.muted', ` · ${total} point${total === 1 ? '' : 's'}`)),
-      h('div.cp-cards',
-        ...trees.map((x) => h('section.cp-card',
-          h('h3', x.name, h('span.cp-count', String(x.points))),
-          h('ul.cp-talents', ...x.talents.map((tl) => h('li',
-            h('div.cp-talent', h('span', tl.name), tl.rank ? h('span.cp-rank', `Rank ${tl.rank}`) : null),
-            tl.desc ? h('p', tl.desc) : null)))))),
-      offSpecHint(t),
-    ].filter(Boolean);
+    const sets = talentSets(d.talents).filter((g) => g.trees.some((x) => x.points > 0));
+    if (!sets.length) return empty('No talent points spent yet.');
+    return sets.flatMap((set) => {
+      const trees = set.trees.slice().sort((a, b) => b.points - a.points);
+      return [
+        setHead(set.label, set.trees),
+        h('div.cp-cards',
+          ...trees.filter((x) => x.points > 0).map((x) => h('section.cp-card',
+            h('h3', x.name, h('span.cp-count', String(x.points))),
+            h('ul.cp-talents', ...x.talents.map((tl) => h('li',
+              h('div.cp-talent', h('span', tl.name), tl.rank ? h('span.cp-rank', `Rank ${tl.rank}`) : null),
+              tl.desc ? h('p', tl.desc) : null)))))),
+      ];
+    });
   }
 
   // --- professions -----------------------------------------------------------------------

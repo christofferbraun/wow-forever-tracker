@@ -253,4 +253,43 @@ function sidePanelScroll() {
   return out;
 }
 
-module.exports = { overlaps, horizontalOverflow, rosterAlignment, textOverflow, sidePanelScroll };
+/**
+ * The character panel's Talents tab: the active spec first, labelled "Active spec", then (for
+ * characters with two specs) the inactive one, labelled "Inactive spec", each with the spec name and a
+ * point split such as 32/0/21. The trees must stay inside the panel, and at the wide-layout window
+ * sizes the tab must fit without scrolling.
+ */
+function talentsPanel({ sets, mustFit }) {
+  const out = [];
+  const fail = (el, msg) => { if (el) el.setAttribute('data-layout-fail', '1'); out.push({ check: 'talents-panel', msg }); };
+  const body = document.querySelector('.cp-body');
+  if (!body) return [{ check: 'talents-panel', msg: 'the character panel did not open' }];
+  const found = [...body.querySelectorAll('.tt-set')];
+  if (found.length !== sets.length) { fail(body, `expected ${sets.length} talent set(s), found ${found.length}`); return out; }
+  found.forEach((el, i) => {
+    const label = el.querySelector('.tt-set-label')?.textContent.trim();
+    if (label !== sets[i]) fail(el, `set ${i + 1} is labelled "${label}", expected "${sets[i]}"`);
+    const split = el.querySelector('.tt-set-split')?.textContent.trim() || '';
+    if (!/^\d+(\/\d+){2}$/.test(split)) fail(el, `set ${i + 1} has no point split like 0/30/21 (found "${split}")`);
+    if (!el.querySelector('.tt-set-name')?.textContent.trim()) fail(el, `set ${i + 1} has no spec name`);
+    if (el.querySelectorAll('.tt-tree').length !== 3) fail(el, `set ${i + 1} draws ${el.querySelectorAll('.tt-tree').length} trees, expected 3`);
+  });
+  if (/off spec/i.test(body.textContent)) fail(body, 'the old "Off spec" text line is still shown');
+  const ids = [...body.querySelectorAll('marker[id]')].map((m) => m.id);
+  if (new Set(ids).size !== ids.length) fail(body, 'two trees share an SVG marker id');
+  const panel = document.querySelector('.cp-panel').getBoundingClientRect();
+  for (const t of body.querySelectorAll('.tt-tree')) {
+    const r = t.getBoundingClientRect();
+    if (r.left < panel.left - 1 || r.right > panel.right + 1) fail(t, `a talent tree sticks out of the panel (${Math.round(r.left)}..${Math.round(r.right)} in ${Math.round(panel.left)}..${Math.round(panel.right)})`);
+  }
+  for (const n of body.querySelectorAll('.tt-node')) {
+    const r = n.getBoundingClientRect();
+    const tr = n.closest('.tt-tree').getBoundingClientRect();
+    if (r.left < tr.left - 1 || r.right > tr.right + 1) { fail(n, 'a talent icon sticks out of its tree'); break; }
+  }
+  if (body.scrollWidth > body.clientWidth + 1) fail(body, `the panel scrolls sideways (${body.scrollWidth}px in ${body.clientWidth}px)`);
+  if (mustFit && body.scrollHeight > body.clientHeight + 1) fail(body, `the Talents tab scrolls at this window size: content is ${body.scrollHeight}px in a ${body.clientHeight}px panel`);
+  return out;
+}
+
+module.exports = { overlaps, horizontalOverflow, rosterAlignment, textOverflow, sidePanelScroll, talentsPanel };

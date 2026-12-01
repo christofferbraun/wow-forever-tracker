@@ -431,7 +431,9 @@ Your own `data/` folder is never touched.
 
 Window sizes: 390x844, 768x1024, 900x900, 1024x768, 1100x800, 1200x800, 1300x800, 1500x900, 1915x937 and
 1920x1080. Pages: Roster, Activity, Stats, Gear, Planning, Shame and Milestones (only where the tab is shown,
-since the wide layout turns those two into header cards), plus `/admin` through a test login. Checks:
+since the wide layout turns those two into header cards), the character panel's Talents tab for a two-spec and a
+one-spec character (`talents-dual`, `talents-single`; made-up talent trees from the fixtures), plus `/admin` through a
+test login. Checks:
 
 | Check | Fails when |
 |---|---|
@@ -440,6 +442,7 @@ since the wide layout turns those two into header cards), plus `/admin` through 
 | `column-misaligned` | a roster column's left edge (right edge on phones) differs from the usual position by more than 2px in some rows, or in the header row |
 | `text-overflow`, `text-clipped` | text spills out of its box, or is cut off without an ellipsis (a scrollable box and the heat map's hour labels are fine) |
 | `side-panel-scroll` | the left or right side panel (or a header card) scrolls at 1920x1080 or 1915x937 |
+| `talents-panel` | the Talents tab lacks the "Active spec" / "Inactive spec" labels, spec name or point split, draws the wrong number of trees, sticks out of the panel, or (two specs, 1920x1080 and 1915x937) needs scrolling |
 | `console-error` | the browser logs an error, a script throws, or a same-site request returns 4xx/5xx |
 
 Failures are listed per page and window size, with a pass/fail table at the end. A screenshot with the
