@@ -63,11 +63,24 @@ function fit(specKey, gear) {
   return score;
 }
 
-/** { key, from: 'talents' | 'gear' } or null for a class without lists. */
-function specFor(p) {
+/** BiS lists a character of this class can be scored against: [{ key, name }] (admin spec picker). */
+function specOptions(className) {
+  const cls = String(className || '').toLowerCase();
+  return Object.entries(LISTS.specs).filter(([key]) => key.startsWith(`${cls}:`)).map(([key, s]) => ({ key, name: s.name }));
+}
+
+/** A valid admin spec override for this character ("druid:restoration"), else null. */
+function overrideFor(p) {
+  const key = p.specOverride;
+  return key && LISTS.specs[key] && key.startsWith(`${String(p.data?.className || '').toLowerCase()}:`) ? key : null;
+}
+
+/** { key, from: 'admin' | 'talents' | 'gear' } or null for a class without lists. An admin override wins. */
+function specFor(p, { override = true } = {}) {
   const cls = String(p.data?.className || '').toLowerCase();
   const trees = TREES[cls];
   if (!trees) return null;
+  if (override && overrideFor(p)) return { key: overrideFor(p), from: 'admin' };
   const top = (p.talentInfo?.trees || []).filter((t) => t.points > 0).sort((a, b) => b.points - a.points)[0];
   const byTree = top && trees.find(([word]) => String(top.name).toLowerCase().includes(word));
   const candidates = (byTree ? byTree[1] : trees.flatMap((t) => t[1]))
@@ -130,6 +143,8 @@ function analyze(p, levelOf = () => null) {
     spec: spec.key,
     specName: LISTS.specs[spec.key].name,
     specFrom: spec.from,
+    // With an admin override: the spec talents alone would have picked, for the breakdown note.
+    autoSpecName: spec.from === 'admin' ? LISTS.specs[specFor(p, { override: false })?.key]?.name || null : undefined,
     listUrl: LISTS.specs[spec.key].url,
     collected: slots.filter((x) => x.rank === 1 || x.has).length,
     of: slots.length,
@@ -160,4 +175,4 @@ function itemsFor(rows) {
 
 const META = { source: LISTS.source, scrapedAt: LISTS.scrapedAt, phase: LISTS.phase, slotNames: Object.fromEntries(SLOTS) };
 
-module.exports = { analyze, specFor, mergeSeen, itemsFor, META, MIN_LEVEL };
+module.exports = { analyze, specFor, specOptions, mergeSeen, itemsFor, META, MIN_LEVEL };

@@ -210,6 +210,9 @@ function adminPlayer(p, g) {
     slug: p.slug,
     hidden: Boolean(p.hidden),
     mediaCheckedAt: p.mediaCheckedAt,
+    // Gear tab: BiS list to score against ('' = from talents) and the lists for this class.
+    specOverride: p.specOverride || '',
+    specOptions: gear.specOptions(mergedData(p, g)?.className),
   };
 }
 
@@ -497,6 +500,13 @@ admin.patch('/players/:id', (req, res) => {
   if (req.body?.note !== undefined) patch.note = String(req.body.note).trim().slice(0, 80);
   if (req.body?.nickname !== undefined) patch.nickname = tidyNickname(req.body.nickname);
   if (req.body?.hidden !== undefined) patch.hidden = Boolean(req.body.hidden);
+  if (req.body?.specOverride !== undefined) {
+    const key = String(req.body.specOverride || '');
+    if (key && !gear.specOptions(mergedData(p, store.meta.guild)?.className).some((o) => o.key === key)) {
+      return res.status(400).json({ error: 'Not a BiS list for this class' });
+    }
+    patch.specOverride = key || null;
+  }
   if (req.body?.region !== undefined) {
     if (p.source === 'guild') return res.status(400).json({ error: "Guild members use the guild's region" });
     const region = parseRegion(req.body.region);

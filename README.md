@@ -173,7 +173,7 @@ breakdown with the "% vs BiS" of each ranked alternative and where to get the Bi
 pick one to filter Most wanted).
 
 It's a port of the [gear collection tracker](https://github.com/goramu-deadhand/gear-collection-tracker)
-into this app. Its BiS lists (all 30 specs, scraped from [wowtbc.gg](https://wowtbc.gg/warcraftforever/bis-list/))
+(MIT licensed, notice under [Credits](#credits)) into this app. Its BiS lists (all 30 specs, scraped from [wowtbc.gg](https://wowtbc.gg/warcraftforever/bis-list/))
 ship as a static snapshot in `src/bis-lists.json`; to update them, take a fresh `data/bis_data.json` from that
 project and run `node scripts/import-bis.js path/to/bis_data.json`. Everything else is data this app already
 keeps, so the tab adds **no API calls**:
@@ -184,6 +184,9 @@ keeps, so the tab adds **no API calls**:
   Retribution can also be Shockadin; Survival: ranged or melee) the list that matches more worn gear wins.
 - Rings, trinkets and one-handers match in either slot of their pair, and quest rewards of the other faction
   (for example the Alliance Soulforge set for a Horde Paladin) are skipped.
+- **Spec override:** if talents point to the wrong list (say a Restoration Druid leveling with Balance
+  talents), pick the spec in the "Spec" menu on the character's row in `/admin`. It's stored with the player in
+  `players.json`, wins over the talents, and the Gear tab marks that character "set". "Spec: Auto" goes back to talents.
 
 ## Raid countdown
 
@@ -404,12 +407,33 @@ Public: `GET /api/players`, `GET /api/site`, `GET /api/characters/:slug` (charac
 
 Admin (session cookie + `X-Requested-With: fetch` header on writes): `POST /api/admin/login`, `POST /api/admin/logout`,
 `GET /api/admin/status`, `GET|POST /api/admin/players`, `POST /api/admin/players/bulk`,
-`PATCH|DELETE /api/admin/players/:id` (PATCH accepts `note`, `region`, `hidden`), `POST /api/admin/players/:id/refresh`,
+`PATCH|DELETE /api/admin/players/:id` (PATCH accepts `note`, `nickname`, `region`, `hidden`, `specOverride`), `POST /api/admin/players/:id/refresh`,
 `POST /api/admin/refresh-all`, `GET|PUT|DELETE /api/admin/guild`, `PATCH /api/admin/guild/ranks`,
 `GET|DELETE /api/admin/visits` (`?range=24h|7d|30d|90d&mine=1&tz=<minutes>`), `PUT /api/admin/visits/labels`,
 `POST /api/admin/probe` (`{ slug, region }`: raw responses from every character endpoint, plus item data and icons for the equipped gear)
 
 Upgrading from the first version needs no migration: the existing `players.json` is read as is.
+
+## Credits
+
+The Gear tab's BiS lists and gear matching come from the
+[gear collection tracker](https://github.com/goramu-deadhand/gear-collection-tracker), used under its MIT license:
+
+> Copyright (c) 2026 goramu-deadhand
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+> documentation files (the "Software"), to deal in the Software without restriction, including without limitation
+> the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and
+> to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all copies or substantial portions
+> of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+> TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+> THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+> CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+> DEALINGS IN THE SOFTWARE.
 
 ## Blizzard terms
 

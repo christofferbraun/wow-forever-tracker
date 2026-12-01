@@ -212,6 +212,18 @@
       catch (err) { alertInline(err.message); }
     });
 
+    // Gear tab: which BiS list this character is scored against (Auto = from talents).
+    let specCtl = null;
+    if (p.specOptions?.length) {
+      specCtl = h('select.spec-select', { 'aria-label': `BiS spec for ${displayName(p)}`, title: 'BiS list on the Gear tab (Auto = from talents)' },
+        h('option', { value: '' }, 'Spec: Auto'),
+        p.specOptions.map((o) => h('option', { value: o.key, selected: o.key === p.specOverride ? true : null }, `Spec: ${o.name}`)));
+      specCtl.addEventListener('change', async () => {
+        try { await api(`/api/admin/players/${p.id}`, { method: 'PATCH', body: { specOverride: specCtl.value } }); p.specOverride = specCtl.value; }
+        catch (err) { alertInline(err.message); specCtl.value = p.specOverride || ''; }
+      });
+    }
+
     let regionCtl;
     if (fromGuild) {
       regionCtl = h('span.region-tag', p.region.toUpperCase());
@@ -265,7 +277,7 @@
         ),
         p.rawStatusMessage && p.status !== 'ok' ? h('span.admin-err', p.rawStatusMessage) : null,
       ),
-      h('div.admin-controls', nickInput, noteInput, regionCtl, refreshBtn, actionBtn),
+      h('div.admin-controls', nickInput, noteInput, specCtl, regionCtl, refreshBtn, actionBtn),
     );
   }
 
