@@ -38,7 +38,8 @@ class Store {
 
   save() {
     const tmp = `${this.file}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(this.state, null, 2));
+    // Compact JSON: half the bytes of pretty-printed and quicker to write (this runs every poll).
+    fs.writeFileSync(tmp, JSON.stringify(this.state));
     fs.renameSync(tmp, this.file);
   }
 

@@ -244,7 +244,7 @@ class Poller {
     g.rosterSyncedAt = now;
     g.memberCount = res.data.members.length;
     g.ranksSeen = [...ranks].sort((a, b) => a - b);
-    this.store.save();
+    // Saved with the rest of the cycle by runCycle (store.setMeta), so one write per poll.
     return g.memberCount;
   }
 

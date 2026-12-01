@@ -53,7 +53,7 @@ class PlanningStore {
   save() {
     try {
       const tmp = `${this.file}.tmp`;
-      fs.writeFileSync(tmp, JSON.stringify(this.state, null, 2));
+      fs.writeFileSync(tmp, JSON.stringify(this.state));
       fs.renameSync(tmp, this.file);
     } catch (err) {
       console.error(`[planning] Could not save ${this.file}: ${err.message}`);
