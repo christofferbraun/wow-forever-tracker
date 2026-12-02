@@ -249,10 +249,12 @@ Guild members can sign in with Battle.net from the button beside "Updated …" a
 - **Admin page:** the Visitors panel shows sign-ins over time, unique and new accounts, how much of the
   guild roster is claimed, signed-in visitors, and recent sign-ins (including cancelled or failed ones).
   Visitor rows show the BattleTag of visitors who were signed in.
-- **What is kept:** `data/accounts.json` holds each account's id, BattleTag, claimed characters, main, and a
-  90-day sign-in log. The Battle.net access token is used once during sign-in and never stored; the site
-  never sees passwords or emails. The session is an HMAC-signed HttpOnly, SameSite=Lax cookie (7 days);
-  sign-in uses a signed `state` cookie against CSRF, and every write needs the `X-Requested-With` header.
+- **What is kept:** `data/accounts.json` holds each account's id, BattleTag, claimed characters, main, and
+  the current month of the sign-in log. Closed months are written once to `data/accounts/YYYY-MM.json` and
+  kept indefinitely (the admin range picker can load them). The Battle.net access token is used once during
+  sign-in and never stored; the site never sees passwords or emails. The session is an HMAC-signed HttpOnly,
+  SameSite=Lax cookie (7 days); sign-in uses a signed `state` cookie against CSRF, and every write needs the
+  `X-Requested-With` header.
 - **Server cost:** one token exchange and two Blizzard calls per sign-in, nothing between sign-ins.
 
 **Setup:** add `https://<your-domain>/api/auth/bnet/callback` under **Redirect URLs** on your client at
@@ -270,9 +272,10 @@ to change it.
 ## Visitor stats (admin only)
 
 The **Visitors** panel on `/admin` shows whether the site is being used: who is on it right now, page
-views and unique visitors over 24 hours to 90 days, returning visitors, time on page, which tabs people open,
-and breakdowns by country, device, browser, system, referring site, and bots or link previews (for example,
-someone pasting the link in Discord). Each IP can be given a name so you recognise it next time.
+views and unique visitors over 24 hours, 7 / 30 / 90 days, a year, all time, or any one month, returning
+visitors, time on page, which tabs people open, and breakdowns by country, device, browser, system,
+referring site, and bots or link previews (for example, someone pasting the link in Discord). Each IP can
+be given a name so you recognise it next time.
 
 How it works, and what it doesn't do:
 
@@ -281,7 +284,11 @@ How it works, and what it doesn't do:
   page comes from the page's own 30-second refresh, which only runs while the tab is visible.
 - **Your own visits** are recognised from your admin sign-in cookie and hidden unless you tick
   "Include my own visits".
-- **Kept for 90 days** in `data/visits.json`, separate from the roster. **Clear visitor log** deletes it.
+- **Kept indefinitely.** The current UTC month lives in `data/visits.json` (rewritten on a timer). Closed
+  months are written once to `data/visits/YYYY-MM.json` and never rewritten, so the live file stays small.
+  On first start, an existing `visits.json` is split into those monthly files without dropping anything.
+  The admin page opens on the last 7 days and can load a longer range or a specific month. **Clear visitor
+  log** deletes the live file and the archives (IP names are kept).
 - **Countries:** Cloudflare adds the country header when **IP Geolocation** is on for the zone
   (Network settings in the dashboard). It is on by default.
 - IP addresses count as personal data under laws like the GDPR, even without cookies. For a small guild
@@ -445,7 +452,7 @@ Cloudflare will then ask for a one-time email code before anyone even sees the a
 | `SITE_TITLE` / `SITE_SUBTITLE` | | Shown in the page header |
 | `TUNNEL_TOKEN` | — | Docker setup only |
 | `HOST` / `PORT` | `127.0.0.1` / `3000` | Bare-metal only. Compose sets `0.0.0.0:3000` inside the container. |
-| `DATA_DIR` | `./data` | Where `players.json`, `planning.json`, `accounts.json`, caches, and the session secret live |
+| `DATA_DIR` | `./data` | Where `players.json`, `planning.json`, `accounts.json`, `visits.json`, monthly archives under `visits/` and `accounts/`, caches, and the session secret live |
 | `LOCALE` | region default | Language for class/race names, e.g. `de_DE` |
 | `TRUST_PROXY` | `loopback, uniquelocal` | Who may set `X-Forwarded-*` (cloudflared on localhost or the Docker network) |
 | `SESSION_SECRET` | auto | Generated into `data/.session-secret` if unset |
@@ -530,10 +537,11 @@ src/blizzard.js      OAuth + Forever profile/guild/static API client, response m
 src/poller.js        Polling loop: guild roster sync, profile refresh, level history, avatars
 src/auth.js          Admin password login, signed session cookie, rate limiting
 src/bnet-auth.js     Battle.net OAuth 2.0 sign-in: state, token exchange, character matching, session cookie
-src/accounts.js      Signed-in accounts and their claimed characters (data/accounts.json), sign-in log
+src/accounts.js      Signed-in accounts and their claimed characters (data/accounts.json), sign-in log (data/accounts/YYYY-MM.json)
+src/months.js        UTC-month and admin time-range helpers for the visitor and sign-in logs
 src/planning.js      Server-side Planning store (data/planning.json): permanent seen gear, auto-collected slots, manual check-offs
 src/stats.js         Activity feed and guild analytics
-src/visits.js        Cookieless visitor log for the admin Visitors panel
+src/visits.js        Cookieless visitor log (data/visits.json for the current month, data/visits/YYYY-MM.json archives)
 src/probe.js         Admin API probe: raw Blizzard responses for one character
 src/character.js     Character panel data: fetch, trim and cache gear, stats, talents…
 src/talents.js       Talent tree layouts and talent icons from Blizzard's static data
@@ -550,6 +558,7 @@ public/              index.html, admin.html, styles.css, *.js, planner-data.json
 tests/layout/        Layout tests (npm run test:layout): fixtures, in-page checks, runner
 tests/health.js      Unit checks for the health report (npm run test:health)
 tests/signin.js      Sign-in checks against a mocked Battle.net (npm run test:signin; tests/mock-bnet.js)
+tests/history.js     Visitor and sign-in log archives, migration and retention (npm run test:history)
 .github/workflows/   Optional CI: layout tests on push and pull requests
 Dockerfile, docker-compose.yml, deploy/  Hosting (deploy/auto-update.sh: redeploy on push)
 ```
@@ -569,7 +578,7 @@ Admin (session cookie + `X-Requested-With: fetch` header on writes): `POST /api/
 `GET /api/admin/status`, `GET|POST /api/admin/players`, `POST /api/admin/players/bulk`,
 `PATCH|DELETE /api/admin/players/:id` (PATCH accepts `note`, `nickname`, `region`, `hidden`, `specOverride`, `roleOverride`), `POST /api/admin/players/:id/refresh`,
 `POST /api/admin/refresh-all`, `GET|PUT|DELETE /api/admin/guild`, `PATCH /api/admin/guild/ranks`,
-`GET|DELETE /api/admin/visits` (`?range=24h|7d|30d|90d&mine=1&tz=<minutes>`; includes `signins`), `PUT /api/admin/visits/labels`,
+`GET|DELETE /api/admin/visits` (`?range=24h|7d|30d|90d|1y|all|YYYY-MM&mine=1&tz=<minutes>`; includes `signins` and `months`), `PUT /api/admin/visits/labels`,
 `POST /api/admin/probe` (`{ slug, region }`: raw responses from every character endpoint, plus item data and icons for the equipped gear)
 
 Upgrading from the first version needs no migration: the existing `players.json` is read as is.
