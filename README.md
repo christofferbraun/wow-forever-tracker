@@ -214,11 +214,10 @@ directly into this site, wired to the live guild roster and gear data:
 - **Master Collection & Enchants List:** deduplicated group loot table (flat or **Group by Location**, with KPI
   tiles, **★ My Needed Gear**, **⚡ Contested With Me**, and source/location filters) plus an aggregated enchant
   shopping list (including WoW Forever Neck and Chest formulas). Plans can be shared via `#planning?plan=...` links.
-- **Battle.net guild login & saved check-offs:** anyone can toggle checkboxes locally, and any guild member who
-  signs in with Battle.net (or an active `/admin` session) can click **Save Changes** to persist check-offs for
-  the whole guild. Login uses `openid wow.profile` against `/profile/user/wow?namespace=profile-forever-{region}`
-  and verifies that at least one character on the account belongs to the tracked guild (also auto-pinning that
-  character as `★ YOU` when loading a party).
+- **Saved check-offs:** anyone can toggle checkboxes locally, and any guild member signed in with Battle.net
+  (see [Battle.net sign-in](#battlenet-sign-in)) or an active `/admin` session can click **Save Changes** to
+  persist check-offs for the whole guild. Signed in, Party Builder starts with your main selected and
+  **Load Party** pins your character as `★ YOU`.
 - **Server persistence (`data/planning.json`):** whenever the background gear refresher records a logout or
   `/api/planning` runs, every worn and previously seen item id (`seenIds`) and matched BiS slot (`autoSlots`) is
   permanently saved on disk so collected gear stays tracked even if a character later logs out in PvP or off-spec
@@ -226,6 +225,40 @@ directly into this site, wired to the live guild roster and gear data:
 - **Catalog snapshot:** the full item stats, ranked alternatives, and enchant formulas ship in
   `public/planner-data.json` (lazy-loaded only when the Planning tab is opened). To regenerate it from a fresh
   `bis_data.json`, run `node scripts/import-planner-data.js path/to/bis_data.json`.
+
+## Battle.net sign-in
+
+Guild members can sign in with Battle.net from the button beside "Updated …" at the top of the page.
+
+- **Automatic claiming:** signing in reads the account's Forever characters (`openid wow.profile`,
+  `GET /profile/user/wow?namespace=profile-forever-{region}`) and links the ones on the guild roster to the
+  account. They are matched by character id (from the profile or the roster) and by `first-surname`. A character
+  that later shows up on another account goes to the newest sign-in. New characters appear after level 10 and
+  a logout; **Refresh characters** on the profile signs in again to pick them up.
+- **Profile** (`#profile`, from the button once signed in): your claimed characters with their **nickname**,
+  **role** and **BiS list**, and which one is your **main** (the others show as alts). These are the same
+  fields the admin page sets, so the roster, Gear and Planning tabs use them as they are.
+- **Who wins, admin or player:** an admin always wins. A value an admin set (or one set before sign-in
+  existed, including bulk nicknames) is locked on the player's profile until an admin clears it; the player
+  can then set it again. Values the player set can be changed by an admin at any time, which locks them.
+  The admin page shows which values the player set (tooltip) and a **Claimed** pill on claimed characters.
+- **Roster:** your own characters are highlighted with a **You** tag; characters claimed by other players
+  get a ✓ (and **Alt** for alts). No BattleTag or account detail is ever sent to the public page.
+- **Planning tab:** signed-in members (with a character on the roster) can save check-offs; the tab follows
+  the header sign-in.
+- **Admin page:** the Visitors panel shows sign-ins over time, unique and new accounts, how much of the
+  guild roster is claimed, signed-in visitors, and recent sign-ins (including cancelled or failed ones).
+  Visitor rows show the BattleTag of visitors who were signed in.
+- **What is kept:** `data/accounts.json` holds each account's id, BattleTag, claimed characters, main, and a
+  90-day sign-in log. The Battle.net access token is used once during sign-in and never stored; the site
+  never sees passwords or emails. The session is an HMAC-signed HttpOnly, SameSite=Lax cookie (7 days);
+  sign-in uses a signed `state` cookie against CSRF, and every write needs the `X-Requested-With` header.
+- **Server cost:** one token exchange and two Blizzard calls per sign-in, nothing between sign-ins.
+
+**Setup:** add `https://<your-domain>/api/auth/bnet/callback` under **Redirect URLs** on your client at
+<https://develop.battle.net/access/clients> (the same client as `BLIZZARD_CLIENT_ID`), and set the same URL as
+`BNET_REDIRECT_URI` in `.env`. Blizzard rejects the sign-in after the login page when the redirect URL isn't
+listed exactly. `npm run test:signin` runs the sign-in checks against a mocked Battle.net (`tests/mock-bnet.js`).
 
 ## Raid countdown
 
@@ -253,14 +286,16 @@ How it works, and what it doesn't do:
   (Network settings in the dashboard). It is on by default.
 - IP addresses count as personal data under laws like the GDPR, even without cookies. For a small guild
   site this is usually fine, but don't share the log.
+- **Battle.net sign-ins** are shown under the visitor tables (see [Battle.net sign-in](#battlenet-sign-in)).
 
 ---
 
 ## 1. Get Blizzard API credentials
 
 1. Go to <https://develop.battle.net/access/clients>. Your Battle.net account needs an authenticator attached.
-2. **Create Client**. Give it any name. To enable **Battle.net guild login** on the Planning tab, add
-   `https://<your-domain>/api/auth/bnet/callback` under **Redirect URIs** (otherwise `https://localhost` is fine). Turn off "Service URL".
+2. **Create Client**. Give it any name. For **Battle.net sign-in**, add `https://<your-domain>/api/auth/bnet/callback`
+   under **Redirect URLs** and set the same URL as `BNET_REDIRECT_URI` in `.env` (without sign-in, `https://localhost`
+   is fine). Turn off "Service URL". An existing client works: edit it and add the redirect URL.
 3. Copy the **Client ID** and **Client Secret**.
 
 ---
@@ -401,8 +436,8 @@ Cloudflare will then ask for a one-time email code before anyone even sees the a
 
 | Variable | Default | Notes |
 |---|---|---|
-| `BLIZZARD_CLIENT_ID` / `BLIZZARD_CLIENT_SECRET` | — | Required for polling and Battle.net guild login |
-| `BNET_REDIRECT_URI` | auto | Optional OAuth callback URL (e.g. `https://roster.yourdomain.com/api/auth/bnet/callback`); derived from the request host if blank |
+| `BLIZZARD_CLIENT_ID` / `BLIZZARD_CLIENT_SECRET` | — | Required for polling and Battle.net sign-in |
+| `BNET_REDIRECT_URI` | auto | Battle.net sign-in callback, e.g. `https://roster.yourdomain.com/api/auth/bnet/callback`. Must match a Redirect URL on the Blizzard client exactly. Derived from the request host if blank; set it to be sure |
 | `ADMIN_PASSWORD` | — | Required, at least 12 characters |
 | `DEFAULT_REGION` | `us` | `us`, `eu`, `kr`, `tw`. Can also be set per player. |
 | `POLL_INTERVAL_SECONDS` | `300` | Roster sync and players added by hand. Minimum 60. |
@@ -410,7 +445,7 @@ Cloudflare will then ask for a one-time email code before anyone even sees the a
 | `SITE_TITLE` / `SITE_SUBTITLE` | | Shown in the page header |
 | `TUNNEL_TOKEN` | — | Docker setup only |
 | `HOST` / `PORT` | `127.0.0.1` / `3000` | Bare-metal only. Compose sets `0.0.0.0:3000` inside the container. |
-| `DATA_DIR` | `./data` | Where `players.json`, `planning.json`, caches, and the session secret live |
+| `DATA_DIR` | `./data` | Where `players.json`, `planning.json`, `accounts.json`, caches, and the session secret live |
 | `LOCALE` | region default | Language for class/race names, e.g. `de_DE` |
 | `TRUST_PROXY` | `loopback, uniquelocal` | Who may set `X-Forwarded-*` (cloudflared on localhost or the Docker network) |
 | `SESSION_SECRET` | auto | Generated into `data/.session-secret` if unset |
@@ -451,7 +486,8 @@ Your own `data/` folder is never touched.
 Window sizes: 390x844, 768x1024, 900x900, 1024x768, 1100x800, 1200x800, 1300x800, 1500x900, 1915x937 and
 1920x1080. Pages: Roster, Activity, Stats, Gear, Planning, Shame and Milestones (only where the tab is shown,
 since the wide layout turns those two into header cards), the character panel's Talents tab for a two-spec and a
-one-spec character (`talents-dual`, `talents-single`; made-up talent trees from the fixtures), plus `/admin` through a
+one-spec character (`talents-dual`, `talents-single`; made-up talent trees from the fixtures), the roster and the
+Profile view signed in through a mocked Battle.net (`signed-in-roster`, `signed-in-profile`), plus `/admin` through a
 test login. Checks:
 
 | Check | Fails when |
@@ -462,6 +498,7 @@ test login. Checks:
 | `text-overflow`, `text-clipped` | text spills out of its box, or is cut off without an ellipsis (a scrollable box and the heat map's hour labels are fine) |
 | `side-panel-scroll` | the left or right side panel (or a header card) scrolls at 1920x1080 or 1915x937 |
 | `talents-panel` | the Talents tab lacks the "Active spec" / "Inactive spec" labels, spec name or point split, draws the wrong number of trees, sticks out of the panel, or (two specs, 1920x1080 and 1915x937) needs scrolling |
+| `sign-in` | signed out, there is no "Sign in" button beside the "Updated" pill; signed in, the header still offers it, the wrong roster rows are marked **You**, or the Profile view lists the wrong number of characters |
 | `console-error` | the browser logs an error, a script throws, or a same-site request returns 4xx/5xx |
 
 Failures are listed per page and window size, with a pass/fail table at the end. A screenshot with the
@@ -477,7 +514,7 @@ npm run test:layout -- --keep                                 # keep the tempora
 
 Web fonts (Inter, Cinzel) are loaded from Google Fonts when reachable, because they change text widths; the
 summary says when they could not load and the fallback fonts were used (`LAYOUT_FONTS=0` forces that).
-Character images are replaced with a 1px picture, so runs work offline. A full run takes about 40 seconds.
+Character images are replaced with a 1px picture, so runs work offline. A full run takes about 50 seconds.
 `.github/workflows/layout-tests.yml` runs it on every push and pull request (delete the file to turn that off).
 
 When you add a tab or a header element, add its selector to `PUBLIC_GROUPS` in `tests/layout/run.js` so the
@@ -492,7 +529,8 @@ src/store.js         JSON-file storage (atomic writes)
 src/blizzard.js      OAuth + Forever profile/guild/static API client, response mapping
 src/poller.js        Polling loop: guild roster sync, profile refresh, level history, avatars
 src/auth.js          Admin password login, signed session cookie, rate limiting
-src/bnet-auth.js     Battle.net OAuth 2.0 guild-member login (Planning tab check-offs)
+src/bnet-auth.js     Battle.net OAuth 2.0 sign-in: state, token exchange, character matching, session cookie
+src/accounts.js      Signed-in accounts and their claimed characters (data/accounts.json), sign-in log
 src/planning.js      Server-side Planning store (data/planning.json): permanent seen gear, auto-collected slots, manual check-offs
 src/stats.js         Activity feed and guild analytics
 src/visits.js        Cookieless visitor log for the admin Visitors panel
@@ -511,6 +549,7 @@ src/gear.js          Gear tab: worn gear vs the spec's BiS list (src/bis-lists.j
 public/              index.html, admin.html, styles.css, *.js, planner-data.json (scripts/import-planner-data.js)
 tests/layout/        Layout tests (npm run test:layout): fixtures, in-page checks, runner
 tests/health.js      Unit checks for the health report (npm run test:health)
+tests/signin.js      Sign-in checks against a mocked Battle.net (npm run test:signin; tests/mock-bnet.js)
 .github/workflows/   Optional CI: layout tests on push and pull requests
 Dockerfile, docker-compose.yml, deploy/  Hosting (deploy/auto-update.sh: redeploy on push)
 ```
@@ -518,15 +557,19 @@ Dockerfile, docker-compose.yml, deploy/  Hosting (deploy/auto-update.sh: redeplo
 ## API endpoints
 
 Public: `GET /api/players`, `GET /api/site`, `GET /api/characters/:slug` (character panel), `GET /api/stats`, `GET /api/activity`,
-`GET /api/gear` (Gear tab), `GET /api/planning` (Planning tab), `GET /api/auth/bnet/{login,callback,me}`, `POST /api/auth/bnet/logout`, `GET /healthz`, `GET /api/health` (self-checks)
+`GET /api/gear` (Gear tab), `GET /api/planning` (Planning tab), `GET /api/auth/bnet/{login,callback}` (`login?return=<tab>`),
+`GET /api/me` (also `/api/auth/bnet/me`: who is signed in), `POST /api/auth/bnet/logout`, `GET /healthz`, `GET /api/health` (self-checks)
 
-Guild member (Battle.net login or Admin cookie + `X-Requested-With: fetch`): `POST /api/planning/collected` (batch save gear check-offs)
+Signed in with Battle.net (+ `X-Requested-With: fetch`): `GET /api/me/profile`, `PATCH /api/me/characters/:slug`
+(`nickname`, `roleOverride`, `specOverride` for your own characters; 409 when an admin set it), `PUT /api/me/main` (`{ slug }`)
+
+Guild member (Battle.net sign-in or Admin cookie + `X-Requested-With: fetch`): `POST /api/planning/collected` (batch save gear check-offs)
 
 Admin (session cookie + `X-Requested-With: fetch` header on writes): `POST /api/admin/login`, `POST /api/admin/logout`,
 `GET /api/admin/status`, `GET|POST /api/admin/players`, `POST /api/admin/players/bulk`,
 `PATCH|DELETE /api/admin/players/:id` (PATCH accepts `note`, `nickname`, `region`, `hidden`, `specOverride`, `roleOverride`), `POST /api/admin/players/:id/refresh`,
 `POST /api/admin/refresh-all`, `GET|PUT|DELETE /api/admin/guild`, `PATCH /api/admin/guild/ranks`,
-`GET|DELETE /api/admin/visits` (`?range=24h|7d|30d|90d&mine=1&tz=<minutes>`), `PUT /api/admin/visits/labels`,
+`GET|DELETE /api/admin/visits` (`?range=24h|7d|30d|90d&mine=1&tz=<minutes>`; includes `signins`), `PUT /api/admin/visits/labels`,
 `POST /api/admin/probe` (`{ slug, region }`: raw responses from every character endpoint, plus item data and icons for the equipped gear)
 
 Upgrading from the first version needs no migration: the existing `players.json` is read as is.
