@@ -11,28 +11,47 @@
  * no access token, no email, only the BattleTag and the account id Blizzard sends.
  *
  * Written only when someone signs in or changes their main, so it costs nothing
- * between sign-ins. The sign-in log (for the admin page) is kept for 90 days.
+ * between sign-ins. The current UTC month of the sign-in log lives in accounts.json;
+ * closed months are written once to data/accounts/YYYY-MM.json and kept indefinitely.
  */
 
 const fs = require('node:fs');
 const path = require('node:path');
+const {
+  monthOf, monthsOverlapping, parseRange, makeSeries, writeAtomic,
+} = require('./months');
 
-const MIN = 60 * 1000;
-const HOUR = 60 * MIN;
-const DAY = 24 * HOUR;
-const KEEP_MS = 90 * DAY;
-const MAX_LOG = 5000;
-const RANGES = { '24h': DAY, '7d': 7 * DAY, '30d': 30 * DAY, '90d': 90 * DAY };
 const RESULTS = new Set(['ok', 'not_in_guild', 'denied', 'error']);
+const MONTH_FILE = /^\d{4}-\d{2}\.json$/;
 
 class Accounts {
-  constructor(dataDir) {
+  constructor(dataDir, { now } = {}) {
     this.file = path.join(dataDir, 'accounts.json');
+    this.dir = path.join(dataDir, 'accounts');
+    this.nowFn = now || Date.now;
     // accounts: { [uid]: { bt, first, last, n, chars: [slug], main, total } }
-    // log: [{ t, uid, r, c }]  r = result, c = characters claimed
+    // log: [{ t, uid, r, c }]  r = result, c = characters claimed (current month)
     this.state = { version: 1, accounts: {}, log: [] };
     this.owners = new Map(); // slug -> uid
+    this.monthList = [];
+    this.logCache = new Map();
     this.load();
+  }
+
+  now() { return this.nowFn(); }
+  archivePath(ym) { return path.join(this.dir, `${ym}.json`); }
+
+  listArchiveMonths() {
+    const months = [];
+    try {
+      for (const name of fs.readdirSync(this.dir)) {
+        if (MONTH_FILE.test(name)) months.push(name.slice(0, 7));
+      }
+    } catch (err) {
+      if (err.code !== 'ENOENT') console.error(`[accounts] Could not list ${this.dir} (${err.message})`);
+    }
+    months.sort();
+    return months;
   }
 
   load() {
@@ -55,7 +74,9 @@ class Accounts {
     } catch (err) {
       if (err.code !== 'ENOENT') console.error(`[accounts] Could not read ${this.file} (${err.message}); starting fresh`);
     }
+    this.monthList = this.listArchiveMonths();
     this.reindex();
+    if (this.roll()) this.save({ rolled: true });
   }
 
   reindex() {
@@ -63,15 +84,41 @@ class Accounts {
     for (const [uid, a] of Object.entries(this.state.accounts)) for (const slug of a.chars) this.owners.set(slug, uid);
   }
 
-  save() {
-    const cutoff = Date.now() - KEEP_MS;
-    let log = this.state.log.filter((e) => e.t >= cutoff);
-    if (log.length > MAX_LOG) log = log.slice(log.length - MAX_LOG);
-    this.state.log = log;
+  /**
+   * Move past-month log entries into write-once data/accounts/YYYY-MM.json files.
+   * Existing archives are left untouched. Returns whether the live log changed.
+   */
+  roll() {
+    const current = monthOf(this.now());
+    const groups = new Map();
+    const keep = [];
+    for (const e of this.state.log) {
+      const ym = monthOf(e.t);
+      if (ym >= current) keep.push(e);
+      else {
+        let g = groups.get(ym);
+        if (!g) groups.set(ym, g = []);
+        g.push(e);
+      }
+    }
+    if (!groups.size) return false;
+    fs.mkdirSync(this.dir, { recursive: true });
+    for (const [ym, entries] of groups) {
+      const file = this.archivePath(ym);
+      if (!fs.existsSync(file)) {
+        writeAtomic(file, { version: 1, month: ym, log: entries });
+        this.logCache.set(ym, entries);
+      }
+    }
+    this.state.log = keep;
+    this.monthList = this.listArchiveMonths();
+    return true;
+  }
+
+  save({ rolled = false } = {}) {
+    if (!rolled) this.roll();
     try {
-      const tmp = `${this.file}.tmp`;
-      fs.writeFileSync(tmp, JSON.stringify(this.state));
-      fs.renameSync(tmp, this.file);
+      writeAtomic(this.file, this.state);
     } catch (err) {
       console.error(`[accounts] Could not save: ${err.message}`);
     }
@@ -80,6 +127,38 @@ class Accounts {
   get(uid) { return uid != null ? this.state.accounts[String(uid)] || null : null; }
   ownerOf(slug) { return this.owners.get(slug) || null; }
   count() { return Object.keys(this.state.accounts).length; }
+
+  loadLogMonth(ym) {
+    if (this.logCache.has(ym)) return this.logCache.get(ym);
+    try {
+      const raw = JSON.parse(fs.readFileSync(this.archivePath(ym), 'utf8'));
+      const log = Array.isArray(raw.log) ? raw.log.filter((e) => e && typeof e.t === 'number') : [];
+      this.logCache.set(ym, log);
+      return log;
+    } catch (err) {
+      if (err.code !== 'ENOENT') console.error(`[accounts] Could not read ${this.archivePath(ym)} (${err.message})`);
+      return [];
+    }
+  }
+
+  logsIn(from, to) {
+    const current = monthOf(this.now());
+    const out = [];
+    for (const ym of monthsOverlapping(from, to)) {
+      if (ym >= current) continue;
+      for (const e of this.loadLogMonth(ym)) if (e.t >= from && e.t < to) out.push(e);
+    }
+    for (const e of this.state.log) if (e.t >= from && e.t < to) out.push(e);
+    out.sort((a, b) => a.t - b.t);
+    return out;
+  }
+
+  earliest() {
+    const firstLive = this.state.log[0]?.t;
+    const firstArchived = this.monthList[0] ? this.loadLogMonth(this.monthList[0])[0]?.t : null;
+    const t = [firstLive, firstArchived].filter((n) => Number.isFinite(n));
+    return t.length ? Math.min(...t) : null;
+  }
 
   /**
    * A successful sign-in: links `slugs` (the account's characters on the roster) to the account.
@@ -142,21 +221,20 @@ class Accounts {
    * Admin page numbers.
    * roster: { slugs: [slug] } the guild members that can be claimed; nameOf(slug) -> display name.
    */
-  summary({ range = '7d', tzOffset = 0, now = Date.now(), rosterSlugs = [], nameOf = (s) => s } = {}) {
-    const span = RANGES[range] || RANGES['7d'];
-    const from = now - span;
-    const offset = -Number(tzOffset || 0) * MIN;
-    const hourly = span <= DAY;
-    const bucketOf = hourly ? (t) => Math.floor(t / HOUR) : (t) => Math.floor((t + offset) / DAY);
-    const firstBucket = bucketOf(from + (hourly ? HOUR : 0));
-    const lastBucket = bucketOf(now);
-    const series = [];
-    for (let b = firstBucket; b <= lastBucket; b++) series.push({ t: hourly ? b * HOUR : b * DAY - offset, n: 0, uids: new Set() });
-    const inRange = this.state.log.filter((e) => e.t >= from);
+  summary({ range = '7d', tzOffset = 0, now = this.now(), from = null, to = null, rosterSlugs = [], nameOf = (s) => s } = {}) {
+    this.roll();
+    if (from == null || to == null) {
+      const parsed = parseRange(range, now, this.earliest());
+      range = parsed.range;
+      from = parsed.from;
+      to = parsed.to;
+    }
+    const { bucket, hourly, series, index } = makeSeries(from, Math.min(now, to - 1), tzOffset);
+    const inRange = this.logsIn(from, to);
     const ok = inRange.filter((e) => e.r === 'ok');
     for (const e of ok) {
-      const s = series[bucketOf(e.t) - firstBucket];
-      if (s) { s.n++; s.uids.add(e.uid); }
+      const s = series[index(e.t)];
+      if (s) { s.views++; s.ips.add(e.uid); }
     }
     const roster = new Set(rosterSlugs);
     const claimed = [...roster].filter((s) => this.owners.has(s)).length;
@@ -166,13 +244,13 @@ class Accounts {
       totals: {
         signIns: ok.length,
         accounts: new Set(ok.map((e) => e.uid)).size,
-        newAccounts: accounts.filter((a) => a.first >= from).length,
+        newAccounts: accounts.filter((a) => a.first >= from && a.first < to).length,
         failed: inRange.length - ok.length,
         allAccounts: accounts.length,
         roster: roster.size,
         claimed,
       },
-      series: series.map((s) => ({ t: s.t, views: s.n, visitors: s.uids.size })),
+      series: series.map((s) => ({ t: s.t, views: s.views, visitors: s.ips.size })),
       recent: inRange.slice(-30).reverse().map((e) => ({
         t: e.t, battletag: e.uid ? bt(e.uid) : null, result: e.r, claimed: e.c,
         characters: e.r === 'ok' && e.uid ? (this.state.accounts[e.uid]?.chars || []).map(nameOf) : [],

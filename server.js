@@ -827,10 +827,14 @@ admin.get('/visits', (req, res) => {
   const g = store.meta.guild;
   const roster = store.list().filter((p) => !p.hidden && (!g || inConfiguredGuild(p, g)));
   const names = new Map(store.list().map((p) => [p.slug, `${p.firstName} ${p.surname}`]));
+  const vis = visits.summary({ range, hideMine: req.query.mine !== '1', tzOffset });
   res.json({
-    ...visits.summary({ range, hideMine: req.query.mine !== '1', tzOffset }),
-    // Battle.net sign-ins over the same range, and how much of the guild roster is claimed.
-    signins: accounts.summary({ range, tzOffset, rosterSlugs: roster.map((p) => p.slug), nameOf: (s) => names.get(s) || s }),
+    ...vis,
+    // Battle.net sign-ins over the same window, and how much of the guild roster is claimed.
+    signins: accounts.summary({
+      range: vis.range, from: vis.from, to: vis.to, now: vis.now, tzOffset,
+      rosterSlugs: roster.map((p) => p.slug), nameOf: (s) => names.get(s) || s,
+    }),
   });
 });
 

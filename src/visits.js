@@ -10,17 +10,19 @@
  * user agent to measure time on the page, to see which tabs were opened and to count
  * who is online right now.
  *
- * Kept in data/visits.json, separate from the roster, for 90 days.
+ * The current UTC month lives in data/visits.json (rewritten on a timer). Closed months
+ * are written once to data/visits/YYYY-MM.json and never rewritten. There is no
+ * retention limit: history is kept indefinitely. Existing data is split into monthly
+ * files on first start.
  */
 
 const fs = require('node:fs');
 const path = require('node:path');
+const {
+  MIN, HOUR, DAY, monthOf, monthStart, monthEnd, monthsOverlapping,
+  parseRange, makeSeries, writeAtomic,
+} = require('./months');
 
-const MIN = 60 * 1000;
-const HOUR = 60 * MIN;
-const DAY = 24 * HOUR;
-const KEEP_MS = 90 * DAY;
-const MAX_HITS = 30000;
 const ONLINE_MS = 2.5 * MIN; // the page polls every 30 s while visible
 const ACTIVE_GAP_MS = 90 * 1000; // a gap longer than this means the tab was hidden or closed
 const ATTACH_MS = 12 * HOUR; // polls this long after a page load still count toward it
@@ -28,7 +30,6 @@ const SAVE_EVERY_MS = MIN;
 // Time-on-page updates from the page's 30 s polls only change durations, so they're written
 // less often (the admin page reads from memory; shutdown still writes everything).
 const PING_SAVE_MS = 5 * MIN;
-const RANGES = { '24h': DAY, '7d': 7 * DAY, '30d': 30 * DAY, '90d': 90 * DAY };
 
 // Link previews (someone pasted the URL in a chat app) are worth seeing on their own.
 const PREVIEWS = [
@@ -88,15 +89,22 @@ function country(req) {
   return /^[A-Z][A-Z0-9]$/.test(c) && c !== 'XX' ? c : null;
 }
 
+const MONTH_FILE = /^\d{4}-\d{2}\.json$/;
+
 class Visits {
-  constructor(dataDir) {
+  constructor(dataDir, { now } = {}) {
     this.file = path.join(dataDir, 'visits.json');
+    this.dir = path.join(dataDir, 'visits');
+    this.nowFn = now || Date.now;
     // hits: { t, ip, u (index into uas), c, r, a (admin), b (bot name), dur, last, tabs, w (BattleTag when signed in) }
-    this.state = { version: 1, hits: [], uas: [], labels: {}, mine: [] };
+    this.state = { version: 2, hits: [], uas: [], labels: {}, mine: [], trackingSince: null, seen: {} };
     this.uaIndex = new Map();
     this.latest = new Map(); // ip|u -> most recent page-load hit
     this.online = new Map(); // ip|u -> { at, ip, u, admin }
     this.mine = new Set(); // ip|u keys seen with an admin session
+    this.seen = new Map(); // ip -> first human visit
+    this.monthList = [];
+    this.archiveCache = new Map(); // YYYY-MM -> { hits, uas, summary }
     this.dirty = false;
     this.pingDirty = false;
     this.savedAt = Date.now();
@@ -105,15 +113,34 @@ class Visits {
     this.timer.unref();
   }
 
+  now() { return this.nowFn(); }
+
+  archivePath(ym) { return path.join(this.dir, `${ym}.json`); }
+
+  listArchiveMonths() {
+    const months = [];
+    try {
+      for (const name of fs.readdirSync(this.dir)) {
+        if (MONTH_FILE.test(name)) months.push(name.slice(0, 7));
+      }
+    } catch (err) {
+      if (err.code !== 'ENOENT') console.error(`[visits] Could not list ${this.dir} (${err.message})`);
+    }
+    months.sort();
+    return months;
+  }
+
   load() {
     try {
       const raw = JSON.parse(fs.readFileSync(this.file, 'utf8'));
       this.state = {
-        version: 1,
+        version: 2,
         hits: Array.isArray(raw.hits) ? raw.hits : [],
         uas: Array.isArray(raw.uas) ? raw.uas : [],
         labels: raw.labels && typeof raw.labels === 'object' ? raw.labels : {},
         mine: Array.isArray(raw.mine) ? raw.mine : [],
+        trackingSince: Number(raw.trackingSince) || null,
+        seen: raw.seen && typeof raw.seen === 'object' ? raw.seen : {},
       };
     } catch (err) {
       if (err.code !== 'ENOENT') console.error(`[visits] Could not read ${this.file} (${err.message}); starting a new log`);
@@ -121,15 +148,116 @@ class Visits {
     this.state.uas.forEach((ua, i) => this.uaIndex.set(ua, i));
     for (const hit of this.state.hits) if (!hit.b) this.latest.set(`${hit.ip}|${hit.u}`, hit);
     this.mine = new Set(this.state.mine);
+    this.monthList = this.listArchiveMonths();
+    this.rebuildSeen();
+    if (!this.state.trackingSince) {
+      const earliestHit = this.state.hits[0]?.t;
+      const earliestMonth = this.monthList[0] ? this.peekArchive(this.monthList[0])?.summary?.first : null;
+      const t = [earliestHit, earliestMonth].filter((n) => Number.isFinite(n));
+      this.state.trackingSince = t.length ? Math.min(...t) : null;
+    }
+    if (this.roll()) this.save();
+    else this.reindexLive();
   }
 
-  save({ timer = false } = {}) {
-    const pingDue = this.pingDirty && (!timer || Date.now() - this.savedAt >= PING_SAVE_MS);
-    if (!this.dirty && !pingDue) return;
-    const cutoff = Date.now() - KEEP_MS;
-    let hits = this.state.hits.filter((h) => h.t >= cutoff);
-    if (hits.length > MAX_HITS) hits = hits.slice(hits.length - MAX_HITS);
-    // Drop user agents nothing refers to any more, renumbering the rest.
+  /** Merge first-seen IPs from archives and the live file (once on load, then kept up to date). */
+  rebuildSeen() {
+    this.seen = new Map();
+    const add = (ip, t) => {
+      if (!ip || !Number.isFinite(t)) return;
+      const prev = this.seen.get(ip);
+      if (prev == null || t < prev) this.seen.set(ip, t);
+    };
+    if (this.state.seen && Object.keys(this.state.seen).length) {
+      for (const [ip, t] of Object.entries(this.state.seen)) add(ip, Number(t));
+    } else {
+      for (const ym of this.monthList) {
+        const firstByIp = this.peekArchive(ym)?.summary?.firstByIp;
+        if (firstByIp) {
+          for (const [ip, t] of Object.entries(firstByIp)) add(ip, Number(t));
+        } else {
+          const { hits } = this.loadMonth(ym);
+          for (const h of hits) if (!h.b) add(h.ip, h.t);
+        }
+      }
+    }
+    for (const h of this.state.hits) if (!h.b) add(h.ip, h.t);
+    this.state.seen = Object.fromEntries(this.seen);
+  }
+
+  peekArchive(ym) {
+    if (this.archiveCache.has(ym)) return this.archiveCache.get(ym);
+    try {
+      const raw = JSON.parse(fs.readFileSync(this.archivePath(ym), 'utf8'));
+      const data = {
+        month: ym,
+        hits: Array.isArray(raw.hits) ? raw.hits : [],
+        uas: Array.isArray(raw.uas) ? raw.uas : [],
+        summary: raw.summary && typeof raw.summary === 'object' ? raw.summary : null,
+      };
+      this.archiveCache.set(ym, data);
+      return data;
+    } catch (err) {
+      if (err.code !== 'ENOENT') console.error(`[visits] Could not read ${this.archivePath(ym)} (${err.message})`);
+      return null;
+    }
+  }
+
+  loadMonth(ym) { return this.peekArchive(ym) || { month: ym, hits: [], uas: [], summary: null }; }
+
+  /**
+   * Move hits from past UTC months into write-once data/visits/YYYY-MM.json files.
+   * An existing archive is left untouched; leftover live hits for that month are dropped
+   * (they were copied before the previous write). Returns whether anything changed.
+   */
+  roll() {
+    const current = monthOf(this.now());
+    const groups = new Map();
+    const keep = [];
+    for (const h of this.state.hits) {
+      const ym = monthOf(h.t);
+      if (ym >= current) keep.push(h);
+      else {
+        let g = groups.get(ym);
+        if (!g) groups.set(ym, g = []);
+        g.push(h);
+      }
+    }
+    if (!groups.size) return false;
+    fs.mkdirSync(this.dir, { recursive: true });
+    for (const [ym, hits] of groups) {
+      const file = this.archivePath(ym);
+      if (!fs.existsSync(file)) this.writeArchive(ym, hits);
+      // If the file already exists, do not rewrite it.
+    }
+    this.state.hits = keep;
+    this.monthList = this.listArchiveMonths();
+    this.reindexLive();
+    this.dirty = true;
+    return true;
+  }
+
+  writeArchive(ym, hits) {
+    const used = [...new Set(hits.map((h) => h.u))].sort((a, b) => a - b);
+    const remap = new Map(used.map((old, i) => [old, i]));
+    const uas = used.map((i) => this.state.uas[i]);
+    const frozen = hits.map((h) => {
+      const out = { ...h, u: remap.get(h.u) };
+      if (!out.a && this.mine.has(`${h.ip}|${h.u}`)) out.a = 1;
+      return out;
+    });
+    const summary = monthSummary(frozen);
+    writeAtomic(this.archivePath(ym), { version: 1, month: ym, hits: frozen, uas, summary });
+    this.archiveCache.set(ym, { month: ym, hits: frozen, uas, summary });
+    for (const [ip, t] of Object.entries(summary.firstByIp)) {
+      const prev = this.seen.get(ip);
+      if (prev == null || t < prev) this.seen.set(ip, t);
+    }
+    this.state.seen = Object.fromEntries(this.seen);
+  }
+
+  reindexLive() {
+    const hits = this.state.hits;
     const used = [...new Set(hits.map((h) => h.u))].sort((a, b) => a - b);
     const remap = new Map(used.map((old, i) => [old, i]));
     const uas = used.map((i) => this.state.uas[i]);
@@ -138,7 +266,7 @@ class Visits {
       const [ip, u] = k.split('|');
       return remap.has(Number(u)) ? `${ip}|${remap.get(Number(u))}` : null;
     };
-    this.state = { ...this.state, hits, uas, mine: [...this.mine].map(remapKey).filter(Boolean) };
+    this.state = { ...this.state, hits, uas, mine: [...this.mine].map(remapKey).filter(Boolean), seen: Object.fromEntries(this.seen) };
     this.uaIndex = new Map(uas.map((ua, i) => [ua, i]));
     this.mine = new Set(this.state.mine);
     this.latest = new Map();
@@ -149,17 +277,27 @@ class Visits {
       if (nk) online.set(nk, { ...o, u: remap.get(o.u) });
     }
     this.online = online;
+  }
 
+  save({ timer = false } = {}) {
+    const pingDue = this.pingDirty && (!timer || Date.now() - this.savedAt >= PING_SAVE_MS);
+    if (timer) this.roll();
+    if (!this.dirty && !pingDue) return;
+    this.roll();
+    this.reindexLive();
     try {
-      const tmp = `${this.file}.tmp`;
-      fs.writeFileSync(tmp, JSON.stringify(this.state));
-      fs.renameSync(tmp, this.file);
+      writeAtomic(this.file, this.state);
       this.dirty = false;
       this.pingDirty = false;
       this.savedAt = Date.now();
     } catch (err) {
       console.error(`[visits] Could not save: ${err.message}`);
     }
+  }
+
+  close() {
+    clearInterval(this.timer);
+    this.save();
   }
 
   uaId(ua) {
@@ -185,7 +323,14 @@ class Visits {
     if (isAdmin) { hit.a = 1; this.mine.add(key); }
     if (account) hit.w = String(account).slice(0, 40);
     this.state.hits.push(hit);
-    if (!bot) this.latest.set(key, hit);
+    if (!bot) {
+      this.latest.set(key, hit);
+      if (!this.seen.has(ip)) {
+        this.seen.set(ip, now);
+        this.state.seen[ip] = now;
+      }
+    }
+    if (!this.state.trackingSince) this.state.trackingSince = now;
     this.dirty = true;
   }
 
@@ -217,40 +362,68 @@ class Visits {
   }
 
   clear() {
-    this.state = { version: 1, hits: [], uas: [], labels: this.state.labels, mine: [] };
+    for (const ym of this.monthList) {
+      try { fs.unlinkSync(this.archivePath(ym)); } catch (err) {
+        if (err.code !== 'ENOENT') console.error(`[visits] Could not remove ${this.archivePath(ym)} (${err.message})`);
+      }
+    }
+    try { fs.rmdirSync(this.dir); } catch { /* still has something else, or missing */ }
+    this.archiveCache.clear();
+    this.monthList = [];
+    this.seen = new Map();
+    this.state = { version: 2, hits: [], uas: [], labels: this.state.labels, mine: [], trackingSince: null, seen: {} };
     this.uaIndex = new Map(); this.latest = new Map(); this.online = new Map(); this.mine = new Set();
     this.dirty = true;
     this.save();
   }
 
+  months() {
+    const set = new Set(this.monthList);
+    for (const h of this.state.hits) set.add(monthOf(h.t));
+    return [...set].sort();
+  }
+
+  /** Hits in [from, to), each with a resolved user-agent string on `_ua`. */
+  hitsIn(from, to) {
+    const out = [];
+    const current = monthOf(this.now());
+    for (const ym of monthsOverlapping(from, to)) {
+      if (ym >= current) continue;
+      const { hits, uas } = this.loadMonth(ym);
+      for (const h of hits) if (h.t >= from && h.t < to) out.push({ ...h, _ua: uas[h.u] });
+    }
+    for (const h of this.state.hits) {
+      if (h.t >= from && h.t < to) out.push({ ...h, _ua: this.state.uas[h.u] });
+    }
+    out.sort((a, b) => a.t - b.t);
+    return out;
+  }
+
   /**
    * Aggregates for the admin page.
-   * range: '24h' | '7d' | '30d' | '90d'; hideMine: skip the admin's own visits;
+   * range: '24h' | '7d' | '30d' | '90d' | '1y' | 'all' | 'YYYY-MM';
+   * hideMine: skip the admin's own visits;
    * tzOffset: the browser's Date#getTimezoneOffset(), so days split at local midnight.
    */
-  summary({ range = '7d', hideMine = true, tzOffset = 0, now = Date.now() } = {}) {
-    const span = RANGES[range] || RANGES['7d'];
-    const from = now - span;
+  summary({ range = '7d', hideMine = true, tzOffset = 0, now = this.now() } = {}) {
+    this.roll();
+    const since = this.state.trackingSince;
+    const parsed = parseRange(range, now, since);
+    const { from, to } = parsed;
+    range = parsed.range;
     const offset = -Number(tzOffset || 0) * MIN; // local = utc + offset
     const dayOf = (t) => Math.floor((t + offset) / DAY);
     const isMine = (h) => h.a === 1 || this.mine.has(`${h.ip}|${h.u}`);
     const labels = this.state.labels;
-    const describe = (u) => parseUA(this.state.uas[u]);
+    const describe = (h) => parseUA(h._ua);
 
-    const inRange = this.state.hits.filter((h) => h.t >= from);
+    const inRange = this.hitsIn(from, to);
     const humans = inRange.filter((h) => !h.b && !(hideMine && isMine(h)));
     const bots = inRange.filter((h) => h.b);
 
-    // Chart buckets: hours for 24h, local days otherwise.
-    const hourly = span <= DAY;
-    const step = hourly ? HOUR : DAY;
-    const bucketOf = hourly ? (t) => Math.floor(t / HOUR) : dayOf;
-    const firstBucket = bucketOf(from + (hourly ? HOUR : 0));
-    const lastBucket = bucketOf(now);
-    const series = [];
-    for (let b = firstBucket; b <= lastBucket; b++) series.push({ t: hourly ? b * HOUR : b * DAY - offset, views: 0, ips: new Set() });
+    const { bucket, hourly, series, index } = makeSeries(from, Math.min(now, to - 1), tzOffset);
     for (const h of humans) {
-      const s = series[bucketOf(h.t) - firstBucket];
+      const s = series[index(h.t)];
       if (s) { s.views++; s.ips.add(h.ip); }
     }
 
@@ -258,22 +431,22 @@ class Visits {
     const byIp = new Map();
     for (const h of humans) {
       let v = byIp.get(h.ip);
-      if (!v) byIp.set(h.ip, v = { ip: h.ip, label: labels[h.ip] || '', views: 0, days: new Set(), first: h.t, last: h.t, time: 0, country: null, u: h.u, tabs: new Set(), mine: false, account: null });
+      if (!v) byIp.set(h.ip, v = { ip: h.ip, label: labels[h.ip] || '', views: 0, days: new Set(), first: h.t, last: h.t, time: 0, country: null, u: h._ua, tabs: new Set(), mine: false, account: null });
       if (h.w) v.account = h.w;
       v.views++;
       v.days.add(dayOf(h.t));
       v.first = Math.min(v.first, h.t);
-      if (h.t >= v.last) { v.last = h.t; v.u = h.u; }
+      if (h.t >= v.last) { v.last = h.t; v.u = h._ua; }
       v.time += h.dur || 0;
       if (h.c) v.country = h.c;
       for (const t of h.tabs || []) v.tabs.add(t);
       if (isMine(h)) v.mine = true;
     }
     // Seen before this range started?
-    const seenBefore = new Set(this.state.hits.filter((h) => h.t < from && !h.b).map((h) => h.ip));
     const visitors = [...byIp.values()].map((v) => ({
       ip: v.ip, label: v.label, views: v.views, days: v.days.size, first: v.first, last: v.last, time: v.time,
-      country: v.country, ...describe(v.u), tabs: [...v.tabs], mine: v.mine, returning: v.days.size > 1 || seenBefore.has(v.ip), account: v.account,
+      country: v.country, ...parseUA(v.u), tabs: [...v.tabs], mine: v.mine,
+      returning: v.days.size > 1 || (this.seen.get(v.ip) ?? v.first) < from, account: v.account,
     })).sort((a, b) => b.views - a.views || b.last - a.last);
 
     const count = (key) => {
@@ -289,11 +462,12 @@ class Visits {
 
     const online = [...this.online.values()]
       .filter((o) => now - o.at <= ONLINE_MS && !(hideMine && this.mine.has(`${o.ip}|${o.u}`)))
-      .map((o) => ({ ip: o.ip, label: labels[o.ip] || '', since: o.since, ...describe(o.u) }))
+      .map((o) => ({ ip: o.ip, label: labels[o.ip] || '', since: o.since, ...parseUA(this.state.uas[o.u]) }))
       .sort((a, b) => a.since - b.since);
 
     return {
-      range, from, now, hourly, stepMs: step,
+      range, from, to, now, hourly, bucket, stepMs: hourly ? HOUR : bucket === 'week' ? 7 * DAY : bucket === 'month' ? null : DAY,
+      months: this.months(),
       totals: {
         views: humans.length,
         visitors: byIp.size,
@@ -311,13 +485,13 @@ class Visits {
       visitors: visitors.slice(0, 100),
       recent: humans.slice(-60).reverse().map((h) => ({
         t: h.t, ip: h.ip, label: labels[h.ip] || '', country: h.c || null, referrer: h.r || null,
-        dur: h.dur || 0, tabs: h.tabs || [], mine: isMine(h), account: h.w || null, ...describe(h.u),
+        dur: h.dur || 0, tabs: h.tabs || [], mine: isMine(h), account: h.w || null, ...describe(h),
       })),
       breakdown: {
         countries: count((h) => h.c),
-        devices: count((h) => describe(h.u).device),
-        os: count((h) => describe(h.u).os),
-        browsers: count((h) => describe(h.u).browser),
+        devices: count((h) => describe(h).device),
+        os: count((h) => describe(h).os),
+        browsers: count((h) => describe(h).browser),
         referrers: count((h) => h.r),
         bots: (() => {
           const m = new Map();
@@ -325,9 +499,24 @@ class Visits {
           return [...m].map(([name, n]) => ({ name, n })).sort((a, b) => b.n - a.n);
         })(),
       },
-      trackingSince: this.state.hits[0]?.t ?? null,
+      trackingSince: since || this.state.hits[0]?.t || (this.monthList[0] ? this.peekArchive(this.monthList[0])?.summary?.first : null) || null,
     };
   }
+}
+
+function monthSummary(hits) {
+  const firstByIp = {};
+  let first = null;
+  let last = null;
+  let views = 0;
+  for (const h of hits) {
+    if (first == null || h.t < first) first = h.t;
+    if (last == null || h.t > last) last = h.t;
+    if (h.b) continue;
+    views++;
+    if (firstByIp[h.ip] == null || h.t < firstByIp[h.ip]) firstByIp[h.ip] = h.t;
+  }
+  return { hits: hits.length, views, visitors: Object.keys(firstByIp).length, first, last, firstByIp };
 }
 
 module.exports = Visits;
