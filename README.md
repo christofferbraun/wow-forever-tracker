@@ -415,6 +415,25 @@ Cloudflare will then ask for a one-time email code before anyone even sees the a
 | `TRUST_PROXY` | `loopback, uniquelocal` | Who may set `X-Forwarded-*` (cloudflared on localhost or the Docker network) |
 | `SESSION_SECRET` | auto | Generated into `data/.session-secret` if unset |
 
+## Health checks
+
+`GET /api/health` returns the site's own self-check as compact JSON, read from memory (the report is rebuilt
+after every poll cycle, so it costs nothing to call):
+
+```json
+{ "status": "ok", "lastCheckedAt": "2026-12-02T02:15:56.978Z", "failing": [] }
+```
+
+`status` is `ok`, `warn` or `fail`. Each `failing` entry has a short `name`, a `level`, the endpoint or source
+(`source`, paths only) and the `value` seen. It holds counts, paths and field names only, never player names,
+hostnames or secrets. The checks (`src/health.js`) watch the responses the poller and panel already fetch:
+failing Blizzard calls and rejected credentials, quota use, new or missing profile and equipment fields,
+response shapes (profile, equipment, talents, statistics, quests), the static data build, talent tree changes,
+the Wowhead item level source (one tooltip request a day), poll and guild sync age, roster and profile
+coverage, leaderboard and attunement sanity, and sudden drops in the guild totals. Changes (a new field, a new
+build, a changed talent tree) stay listed for 48 hours and then become the new baseline. State lives in
+`data/health.json`. `npm run test:health` runs the unit checks.
+
 ## Layout tests
 
 `npm run test:layout` opens every tab in a headless browser at ten window sizes and fails on layout
@@ -487,9 +506,11 @@ src/itemlevel.js     Item level: cached per-item levels (Wowhead Forever tooltip
 src/leaderboards.js  Guild leaderboards from in-game statistics
 src/library.js       The 40 library books' quest IDs (Bookworms board)
 src/attunement.js    Raid attunement quest chains (Onyxia's Lair) and progress
+src/health.js        Self-checks behind GET /api/health
 src/gear.js          Gear tab: worn gear vs the spec's BiS list (src/bis-lists.json, scripts/import-bis.js)
 public/              index.html, admin.html, styles.css, *.js, planner-data.json (scripts/import-planner-data.js)
 tests/layout/        Layout tests (npm run test:layout): fixtures, in-page checks, runner
+tests/health.js      Unit checks for the health report (npm run test:health)
 .github/workflows/   Optional CI: layout tests on push and pull requests
 Dockerfile, docker-compose.yml, deploy/  Hosting (deploy/auto-update.sh: redeploy on push)
 ```
@@ -497,7 +518,7 @@ Dockerfile, docker-compose.yml, deploy/  Hosting (deploy/auto-update.sh: redeplo
 ## API endpoints
 
 Public: `GET /api/players`, `GET /api/site`, `GET /api/characters/:slug` (character panel), `GET /api/stats`, `GET /api/activity`,
-`GET /api/gear` (Gear tab), `GET /api/planning` (Planning tab), `GET /api/auth/bnet/{login,callback,me}`, `POST /api/auth/bnet/logout`, `GET /healthz`
+`GET /api/gear` (Gear tab), `GET /api/planning` (Planning tab), `GET /api/auth/bnet/{login,callback,me}`, `POST /api/auth/bnet/logout`, `GET /healthz`, `GET /api/health` (self-checks)
 
 Guild member (Battle.net login or Admin cookie + `X-Requested-With: fetch`): `POST /api/planning/collected` (batch save gear check-offs)
 
