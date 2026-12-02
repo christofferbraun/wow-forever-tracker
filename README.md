@@ -479,8 +479,9 @@ build, a changed talent tree) stay listed for 48 hours and then become the new b
 ## Layout tests
 
 `npm run test:layout` opens every tab in a headless browser at ten window sizes and fails on layout
-mistakes, so things like tabs drawn under the header cards, or a long race name pushing roster columns out
-of line, are caught before a push. It needs Chrome (or Chromium) and `npm install` (the only dev
+mistakes, so things like tabs drawn under the header cards, a long race name pushing roster columns out
+of line, or a header card (the raid countdown, the sign-in button, the "Updated" pill) going missing,
+are caught before a push. It needs Chrome (or Chromium) and `npm install` (the only dev
 dependency is `playwright-core`). No browser installed? Set `LAYOUT_BROWSER=/path/to/chrome`, or run
 `npx playwright-core install chromium`.
 
@@ -495,7 +496,8 @@ Window sizes: 390x844, 768x1024, 900x900, 1024x768, 1100x800, 1200x800, 1300x800
 since the wide layout turns those two into header cards), the character panel's Talents tab for a two-spec and a
 one-spec character (`talents-dual`, `talents-single`; made-up talent trees from the fixtures), the roster and the
 Profile view signed in through a mocked Battle.net (`signed-in-roster`, `signed-in-profile`), plus `/admin` through a
-test login. Checks:
+test login. The clock is frozen at 2026-12-02 17:00 UTC so the raid countdown and "Updated … ago" stay
+still for screenshots. Checks:
 
 | Check | Fails when |
 |---|---|
@@ -506,6 +508,9 @@ test login. Checks:
 | `side-panel-scroll` | the left or right side panel (or a header card) scrolls at 1920x1080 or 1915x937 |
 | `talents-panel` | the Talents tab lacks the "Active spec" / "Inactive spec" labels, spec name or point split, draws the wrong number of trees, sticks out of the panel, or (two specs, 1920x1080 and 1915x937) needs scrolling |
 | `sign-in` | signed out, there is no "Sign in" button beside the "Updated" pill; signed in, the header still offers it, the wrong roster rows are marked **You**, or the Profile view lists the wrong number of characters |
+| `poll-status` | the "Updated" pill changes width, or the sign-in / character button beside it moves, when the timer text changes (just now, minutes, hours, the next-check countdown, "checking Blizzard", and similar) |
+| `required` | a key element is missing, hidden, zero-size, or off-screen at a size where it should show (the raid countdown, the "Updated" pill, the sign-in button, the tab bar, the GitHub / Shame / Milestones cards, roster rows and medals, the Planning body, talent trees, the admin Visitors panel, and the rest of the per-tab list in `tests/layout/page-checks.js`) |
+| `visual` | the page at 390×844 or 1915×937 no longer matches the committed screenshot in `tests/layout/baseline/` (more than 0.25% of pixels differ). The message names the page, the size, how many pixels changed, and where the diff image was saved |
 | `console-error` | the browser logs an error, a script throws, or a same-site request returns 4xx/5xx |
 
 Failures are listed per page and window size, with a pass/fail table at the end. A screenshot with the
@@ -517,7 +522,13 @@ npm run test:layout -- --widths 1500,390 --tabs roster,gear   # a subset
 npm run test:layout -- --no-admin                             # skip /admin
 npm run test:layout -- --url http://127.0.0.1:3000            # an already running server (skips fixtures and /admin)
 npm run test:layout -- --keep                                 # keep the temporary data folder
+npm run test:layout -- --update-baseline                      # rewrite screenshots in tests/layout/baseline/
 ```
+
+Visual baselines are viewport screenshots of each tab at 390×844 and 1915×937, taken against the fixture
+data with a frozen clock and `en-US` / `America/New_York`. Any deliberate UI change that alters those
+pixels needs a matching `--update-baseline` commit; do not update them to silence a surprise. The
+required-elements check still fails if something is missing even when a baseline has been updated.
 
 Web fonts (Inter, Cinzel) are loaded from Google Fonts when reachable, because they change text widths; the
 summary says when they could not load and the fallback fonts were used (`LAYOUT_FONTS=0` forces that).
@@ -525,7 +536,8 @@ Character images are replaced with a 1px picture, so runs work offline. A full r
 `.github/workflows/layout-tests.yml` runs it on every push and pull request (delete the file to turn that off).
 
 When you add a tab or a header element, add its selector to `PUBLIC_GROUPS` in `tests/layout/run.js` so the
-overlap check covers it.
+overlap check covers it, and to the `required` list in `tests/layout/page-checks.js` so a missing or hidden
+element fails the run. Then update the visual baselines.
 
 ## Project layout
 
