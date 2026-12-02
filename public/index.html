@@ -6,6 +6,12 @@
   <title>WoW Forever Roster</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Character avatars come from Blizzard's render server. -->
+  <link rel="preconnect" href="https://render.worldofwarcraft.com">
+  <!-- Start the roster data now instead of after the scripts load. These must match app.js's
+       requests (common.js api(): GET, mode cors, credentials same-origin) so the browser reuses them. -->
+  <link rel="preload" href="/api/players" as="fetch" crossorigin>
+  <link rel="preload" href="/api/site" as="fetch" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="/styles.css">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
