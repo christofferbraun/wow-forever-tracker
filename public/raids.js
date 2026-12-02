@@ -61,4 +61,10 @@
       if (!card.hidden) timer = setInterval(() => { if (!document.hidden) render(); }, 1000);
     },
   };
+  // If /api/site resolved before this file ran, apply the stashed payload now.
+  if (window.WFRaidsPending) {
+    const pending = window.WFRaidsPending;
+    window.WFRaidsPending = null;
+    window.WFRaids.set(pending.raids, pending.now);
+  }
 })();

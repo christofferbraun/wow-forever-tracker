@@ -514,7 +514,7 @@
     parts.push(last ? `Updated ${ago(last, now())}` : 'Waiting for first update');
     if (poll.polling) parts.push('checking Blizzard now…');
     else if (poll.nextPollAt) parts.push(`next check in ${countdown(poll.nextPollAt, now())}`);
-    $('poll-status').textContent = parts.join(' · ');
+    $('poll-text').textContent = parts.join(' · ');
   }
 
   // fresh: the timed poll always asks the server (other loads may reuse data under 15 s old).
@@ -535,7 +535,7 @@
       renderRows();
       renderPollStatus();
     } catch (err) {
-      $('poll-status').textContent = `Couldn't reach the server (${err.message}). Retrying…`;
+      $('poll-text').textContent = `Couldn't reach the server (${err.message}). Retrying…`;
     }
   }
 
@@ -544,7 +544,8 @@
       const site = await api('/api/site');
       $('site-title').textContent = site.title;
       document.title = site.title;
-      window.WFRaids?.set(site.raids, site.now);
+      if (window.WFRaids) window.WFRaids.set(site.raids, site.now);
+      else window.WFRaidsPending = site;
     } catch { /* keep defaults */ }
   }
 

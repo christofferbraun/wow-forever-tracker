@@ -60,9 +60,22 @@ h1 {
 }
 h2 { font: 600 18px/1.2 var(--display); color: var(--gold); margin: 0 0 16px; letter-spacing: .03em; }
 .subtitle { color: var(--muted); margin: 10px 0 0; }
+.hero-status {
+  display: flex; align-items: center; justify-content: center; flex-wrap: nowrap;
+  gap: 8px; max-width: 100%; margin: 18px 0 0;
+}
 .poll-status {
-  display: inline-block; margin: 18px 0 0; padding: 6px 14px; border-radius: 999px;
+  /* Fixed width: a hidden sizer reserves the longest status so the sign-in button never shifts
+     when "Updated just now" becomes "Updated 5m ago" or the countdown ticks. */
+  display: block; position: relative; flex: 0 1 auto; min-width: 0; margin: 0; padding: 6px 14px; border-radius: 999px;
   border: 1px solid var(--line); background: rgba(10, 16, 34, .6); color: var(--muted); font-size: 13px;
+  font-variant-numeric: tabular-nums; white-space: nowrap; box-sizing: border-box;
+}
+.poll-sizer { display: grid; visibility: hidden; pointer-events: none; }
+.poll-sizer > span { grid-area: 1 / 1; }
+.poll-text {
+  position: absolute; inset: 0; box-sizing: border-box; padding: inherit;
+  overflow: hidden; text-overflow: ellipsis; text-align: center;
 }
 
 .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px 40px; }
@@ -783,7 +796,8 @@ li.row-ph { display: block; color: transparent; user-select: none; }
   .guild-banner { margin-top: 10px; gap: 2px 8px; font-size: 12px; }
   .guild-name { font-size: 16px; }
   .crest { width: 10px; height: 10px; }
-  .poll-status { margin-top: 10px; padding: 3px 10px; font-size: 12px; }
+  .hero-status { margin-top: 10px; }
+  .poll-status { padding: 3px 10px; font-size: 12px; }
   .wrap { padding: 0 12px 24px; }
 
   /* stats: 3 + 2 small tiles */
@@ -891,7 +905,7 @@ li.row-ph { display: block; color: transparent; user-select: none; }
   .hero { padding: 6px 0 4px; }
   h1 { font-size: 38px; }
   .guild-banner { margin-top: 8px; }
-  .poll-status { margin-top: 10px; }
+  .hero-status { margin-top: 10px; }
   .tabs { margin-top: 0; }
   .tabs .tab-narrow { display: none; }
   .wrap { max-width: 1880px; }
@@ -1801,7 +1815,7 @@ a.pl-char-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* ---------- Battle.net sign-in (account.js) ---------- */
 /* Beside the "Updated …" pill at the top of the page; same height so the two line up. */
 .acct:empty { display: none; }
-.acct { display: inline-block; margin: 18px 0 0 8px; vertical-align: top; }
+.acct { display: block; flex: none; margin: 0; }
 .acct-btn {
   display: inline-flex; align-items: center; gap: 7px; max-width: 220px; padding: 5px 13px 5px 11px; border-radius: 999px;
   border: 1px solid var(--line-strong); background: rgba(230, 194, 122, .08); color: var(--gold-hi);
@@ -1813,13 +1827,11 @@ a.pl-char-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 .acct-short { display: none; }
 .avatar.xs { width: 20px; height: 20px; border-radius: 50%; border-width: 1.5px; font-size: 9px; }
 @media (max-width: 900px) {
-  .acct { margin-top: 10px; }
   .acct-btn { padding: 2px 10px 2px 9px; font-size: 12px; }
   .acct-btn.signed-in { padding-left: 3px; }
   .avatar.xs { width: 18px; height: 18px; }
 }
 @media (max-width: 420px) { .acct-long { display: none; } .acct-short { display: inline; } }
-@media (min-width: 1500px) and (min-aspect-ratio: 4/3) { .acct { margin-top: 10px; } }
 
 /* Roster: your own characters, and characters their players claimed. */
 #rows .row.mine { background: linear-gradient(90deg, rgba(230, 194, 122, .10), rgba(230, 194, 122, .02) 40%, transparent); box-shadow: inset 3px 0 0 var(--gold); }
