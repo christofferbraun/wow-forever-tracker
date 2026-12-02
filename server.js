@@ -25,6 +25,7 @@ const { ItemLevels, gearQuality } = require('./src/itemlevel');
 const gear = require('./src/gear');
 const createBnetAuth = require('./src/bnet-auth');
 const { PlanningStore } = require('./src/planning');
+const { Accounts } = require('./src/accounts');
 const { gzipResponses, staticGzip } = require('./src/compress');
 const { Health } = require('./src/health');
 
@@ -37,13 +38,16 @@ const itemLevels = new ItemLevels({ dataDir: config.dataDir });
 const characters = new CharacterDetails({ client, dataDir: config.dataDir });
 const talentTrees = new TalentTrees({ client, dataDir: config.dataDir });
 const planning = new PlanningStore(config.dataDir);
+const accounts = new Accounts(config.dataDir);
 const refresher = new Refresher({
   store,
   client,
   itemLevels,
   onGear: (p) => planning.syncFromPlayer(p, mergedData(p, store.meta.guild)),
 });
-const bnetAuth = createBnetAuth({ config, store, isAdmin: auth.isAdmin, inGuildFn: inConfiguredGuild });
+const bnetAuth = createBnetAuth({ config, store, accounts, isAdmin: auth.isAdmin, inGuildFn: inConfiguredGuild });
+/** BattleTag of the signed-in visitor (for the admin page's visitor log), or null. */
+const visitorAccount = (req) => { try { return bnetAuth.getSession(req)?.battletag || null; } catch { return null; } };
 // Visitor tracking must never break a page or API response.
 const track = (fn) => { try { fn(); } catch (err) { console.error(`[visits] ${err.message}`); } };
 const { mergedLevel } = Poller;
@@ -201,7 +205,7 @@ function publicPlayer(p, g, now = Date.now()) {
     data,
     avatar: p.media?.avatar || null,
     // Tank/Healer/DPS guessed from both talent specs, worn gear and BiS-list match (level 30+); null until known.
-    role: guessRole(p, data),
+    role: withSetter(guessRole(p, data), p.setBy?.roleOverride),
     // Raid attunement steps from completed quests ([{ key, raid, done, of, attuned, next }]);
     // null until checked, and below the level the chains start unless a step is done.
     attunements: attunementsFor(p, data),
@@ -210,11 +214,23 @@ function publicPlayer(p, g, now = Date.now()) {
     // Pre-BiS % from the Gear tab's list match (spec and role overrides apply); null under 50 or with no list.
     prebis: gear.coverage({ ...p, data }),
     inGuild,
+    // Linked to a Battle.net account by its owner's sign-in; alt = the owner marked another character as main.
+    ...claimInfo(p),
     rank: inGuild ? p.roster.rank : null,
     rankName: inGuild ? rankName(g, p.roster.rank) : null,
     source: p.source || 'manual',
     addedAt: p.addedAt,
   };
+}
+
+/** Marks a role the character's owner set themselves (the badge says "set by its player" instead of "by an admin"). */
+function withSetter(role, by) {
+  return role && role.from === 'admin' && by === 'self' ? { ...role, by: 'self' } : role;
+}
+
+function claimInfo(p) {
+  const flags = accounts.claimFlags(p.slug);
+  return { claimed: Boolean(flags), alt: flags?.main === false };
 }
 
 function adminPlayer(p, g) {
@@ -229,6 +245,9 @@ function adminPlayer(p, g) {
     specOptions: gear.specOptions(mergedData(p, g)?.className),
     roleOverride: p.roleOverride || '',
     roleOptions: ROLE_OVERRIDE_OPTIONS,
+    // Who set nickname / roleOverride / specOverride: 'admin' or 'self' (the character's owner).
+    setBy: p.setBy || {},
+    claimedBy: accounts.get(accounts.ownerOf(p.slug))?.bt || null,
   };
 }
 
@@ -349,7 +368,7 @@ app.get('/api/site', (req, res) => {
 });
 
 app.get('/api/players', (req, res) => {
-  track(() => visits.ping(req, auth.isAdmin(req)));
+  track(() => visits.ping(req, auth.isAdmin(req), null, visitorAccount(req)));
   const now = Date.now();
   const g = store.meta.guild;
   const entries = statEntries(g);
@@ -382,7 +401,7 @@ function statEntries(g = store.meta.guild) {
 // Character panel: gear, character sheet, talents, professions, reputation and fun stats.
 // :slug is "first-surname"; add ?region= when the same name exists in two regions.
 app.get('/api/characters/:slug', async (req, res) => {
-  track(() => visits.ping(req, auth.isAdmin(req), 'character'));
+  track(() => visits.ping(req, auth.isAdmin(req), 'character', visitorAccount(req)));
   const slug = String(req.params.slug).toLowerCase();
   const region = parseRegion(req.query.region);
   const matches = store.list().filter((p) => !p.hidden && p.slug === slug && (!req.query.region || p.region === region));
@@ -417,7 +436,7 @@ app.get('/api/characters/:slug', async (req, res) => {
 
 // Activity feed, newest first. Page back with ?before=<timestamp of the last item>.
 app.get('/api/activity', (req, res) => {
-  if (!req.query.before) track(() => visits.ping(req, auth.isAdmin(req), 'activity'));
+  if (!req.query.before) track(() => visits.ping(req, auth.isAdmin(req), 'activity', visitorAccount(req)));
   const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 50));
   const before = Number(req.query.before) || Infinity;
   res.set('Cache-Control', 'no-store');
@@ -444,7 +463,7 @@ function statsBody(now = Date.now()) {
 }
 
 app.get('/api/stats', (req, res) => {
-  track(() => visits.ping(req, auth.isAdmin(req), 'stats'));
+  track(() => visits.ping(req, auth.isAdmin(req), 'stats', visitorAccount(req)));
   res.set('Cache-Control', 'no-store');
   res.json(statsBody());
 });
@@ -452,7 +471,7 @@ app.get('/api/stats', (req, res) => {
 // Gear tab: worn gear vs the pre-raid BiS list of each level 50+ character's spec (src/gear.js).
 // Built from data already kept (worn gear, talents, item levels); no Blizzard calls here.
 app.get('/api/gear', (req, res) => {
-  track(() => visits.ping(req, auth.isAdmin(req), 'gear'));
+  track(() => visits.ping(req, auth.isAdmin(req), 'gear', visitorAccount(req)));
   const g = store.meta.guild;
   const rows = [];
   for (const p of store.list()) {
@@ -463,23 +482,86 @@ app.get('/api/gear', (req, res) => {
     rows.push({
       slug: p.slug, name: `${data.name || p.firstName} ${data.surname || p.surname}`, nickname: p.nickname || '',
       classId: data.classId, className: data.className, level: data.level, ...result,
+      // The spec / role behind specFrom 'admin' / 'role' was set by the character's owner.
+      setBySelf: (result.specFrom === 'admin' && p.setBy?.specOverride === 'self') || (result.specFrom === 'role' && p.setBy?.roleOverride === 'self') || undefined,
     });
   }
   res.set('Cache-Control', 'no-store');
   res.json({ ...gear.META, minLevel: gear.MIN_LEVEL, characters: rows, items: gear.itemsFor(rows), serverTime: Date.now() });
 });
 
-// --- Battle.net guild login & Planning saved check-offs -----------------------
+// --- Battle.net sign-in, claimed characters & Planning saved check-offs --------
 
 app.get('/api/auth/bnet/login', bnetAuth.login);
 app.get('/api/auth/bnet/callback', bnetAuth.callback);
 app.post('/api/auth/bnet/logout', bnetAuth.logout);
-app.get('/api/auth/bnet/me', bnetAuth.me);
+// Who is signed in, plus the main (or first) claimed character for the header button.
+app.get(['/api/auth/bnet/me', '/api/me'], (req, res) => {
+  const body = bnetAuth.meBody(req);
+  const slug = body.main || body.characters[0];
+  const p = slug ? store.list().find((x) => x.slug === slug && !x.hidden) : null;
+  if (p) {
+    const data = mergedData(p, store.meta.guild);
+    body.character = {
+      slug: p.slug, firstName: p.firstName, surname: p.surname, nickname: p.nickname || '', avatar: p.media?.avatar || null,
+      data: { name: data?.name || null, surname: data?.surname || null, classId: data?.classId ?? null, className: data?.className || null, level: data?.level ?? null },
+    };
+  }
+  res.set('Cache-Control', 'no-store');
+  res.json(body);
+});
+
+/** One claimed character as the profile page shows it, with what its owner may change. */
+function profileCharacter(p, g, main) {
+  const pub = publicPlayer(p, g);
+  const setBy = p.setBy || {};
+  const locked = (field) => setBy[field] !== 'self' && Boolean(p[field]);
+  return {
+    slug: p.slug, firstName: p.firstName, surname: p.surname, region: p.region, data: pub.data, avatar: pub.avatar,
+    role: pub.role, prebis: pub.prebis, rankName: pub.rankName, main: p.slug === main,
+    nickname: p.nickname || '', roleOverride: p.roleOverride || '', specOverride: p.specOverride || '',
+    roleOptions: ROLE_OVERRIDE_OPTIONS, specOptions: gear.specOptions(pub.data?.className),
+    locked: { nickname: locked('nickname'), roleOverride: locked('roleOverride'), specOverride: locked('specOverride') },
+  };
+}
+
+// The signed-in account's profile: its claimed characters (main first) and their editable settings.
+app.get('/api/me/profile', bnetAuth.requireMember, (req, res) => {
+  const g = store.meta.guild;
+  const m = req.member;
+  const chars = m.characters.map((slug) => store.list().find((p) => p.slug === slug && !p.hidden)).filter(Boolean);
+  res.set('Cache-Control', 'no-store');
+  res.json({
+    battletag: m.battletag, main: m.main, accountCharacters: m.total,
+    characters: chars.map((p) => profileCharacter(p, g, m.main)),
+  });
+});
+
+// Self-service nickname / role / BiS list for one of your own characters. Admin-set values win (see README).
+app.patch('/api/me/characters/:slug', bnetAuth.requireMember, (req, res) => {
+  const slug = String(req.params.slug).toLowerCase();
+  if (!req.member.characters.includes(slug)) return res.status(403).json({ error: 'That character is not linked to your account' });
+  const p = store.list().find((x) => x.slug === slug && !x.hidden);
+  if (!p) return res.status(404).json({ error: 'Not found' });
+  const r = applyOverrides(p, req.body || {}, 'self');
+  if (r.error) return res.status(r.status || 400).json({ error: r.error });
+  store.update(p.id, r.patch);
+  res.json({ character: profileCharacter(p, store.meta.guild, req.member.main) });
+});
+
+// Main / alt: which of your characters is your main ('' clears it).
+app.put('/api/me/main', bnetAuth.requireMember, (req, res) => {
+  const slug = String(req.body?.slug ?? '').toLowerCase();
+  if (slug && !req.member.characters.includes(slug)) return res.status(403).json({ error: 'That character is not linked to your account' });
+  const r = accounts.setMain(req.member.uid, slug);
+  if (r.error) return res.status(r.status).json({ error: r.error });
+  res.json({ ok: true, main: slug || null });
+});
 
 // Planning state: full worn gear, permanent seen item IDs, auto-collected BiS slots,
 // and guild-saved manual check-offs. Zero extra Blizzard API calls.
 app.get('/api/planning', (req, res) => {
-  track(() => visits.ping(req, auth.isAdmin(req), 'planning'));
+  track(() => visits.ping(req, auth.isAdmin(req), 'planning', visitorAccount(req)));
   const g = store.meta.guild;
   const visible = store.list().filter((p) => !p.hidden).map((p) => ({ p, data: mergedData(p, g) }));
   res.set('Cache-Control', 'no-store');
@@ -564,6 +646,46 @@ admin.post('/players/bulk', (req, res) => {
 
 const tidyNickname = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 32);
 
+/**
+ * Nickname / roleOverride / specOverride from a request body, for an admin (`by` = 'admin') or the
+ * character's signed-in owner ('self'). Both write the same player fields, so the roster, Gear tab
+ * and everything else use them unchanged. p.setBy remembers who set each one:
+ *   - an admin can always change or clear any of them;
+ *   - an owner can change their own unless an admin set it (an admin-set value, or one from before
+ *     sign-in existed, is locked until an admin clears it); clearing a value unlocks it.
+ * Returns { patch } or { error, status }.
+ */
+function applyOverrides(p, body, by) {
+  const patch = {};
+  const setBy = { ...(p.setBy || {}) };
+  const set = (field, value) => {
+    // Values from before sign-in existed (no setBy entry) were set by an admin too.
+    if (by === 'self' && setBy[field] !== 'self' && p[field] && value !== p[field]) {
+      return { error: 'An admin set this one; ask an admin to change it', status: 409 };
+    }
+    patch[field] = value;
+    if (value) setBy[field] = by; else delete setBy[field];
+    return null;
+  };
+  let err = null;
+  if (body.nickname !== undefined) err = set('nickname', tidyNickname(body.nickname));
+  if (!err && body.specOverride !== undefined) {
+    const key = String(body.specOverride || '');
+    if (key && !gear.specOptions(mergedData(p, store.meta.guild)?.className).some((o) => o.key === key)) {
+      return { error: 'Not a BiS list for this class', status: 400 };
+    }
+    err = set('specOverride', key || null);
+  }
+  if (!err && body.roleOverride !== undefined) {
+    const key = String(body.roleOverride || '').toLowerCase();
+    if (key && !parseOverride(key)) return { error: 'Not a role the roster uses', status: 400 };
+    err = set('roleOverride', key || null);
+  }
+  if (err) return err;
+  if (Object.keys(patch).length) patch.setBy = setBy;
+  return { patch };
+}
+
 // Bulk nicknames: { lines: "Character name = Nickname\n..." }
 // The name can be shortened (e.g. "Goramu" or "Stinklemor") as long as it matches
 // exactly one tracked character. An empty nickname clears it.
@@ -586,7 +708,8 @@ admin.post('/nicknames', (req, res) => {
       failed.push({ line, error: `Matches ${hits.length} characters (${hits.slice(0, 3).map(fullName).join(', ')}); type more of the name` });
       continue;
     }
-    store.update(hits[0].id, { nickname: tidyNickname(m[2]) }, { persist: false });
+    const r = applyOverrides(hits[0], { nickname: m[2] }, 'admin');
+    store.update(hits[0].id, r.patch, { persist: false });
     updated++;
   }
   if (updated) store.save();
@@ -596,22 +719,11 @@ admin.post('/nicknames', (req, res) => {
 admin.patch('/players/:id', (req, res) => {
   const p = store.get(req.params.id);
   if (!p) return res.status(404).json({ error: 'Not found' });
-  const patch = {};
+  const r = applyOverrides(p, req.body || {}, 'admin');
+  if (r.error) return res.status(r.status || 400).json({ error: r.error });
+  const { patch } = r;
   if (req.body?.note !== undefined) patch.note = String(req.body.note).trim().slice(0, 80);
-  if (req.body?.nickname !== undefined) patch.nickname = tidyNickname(req.body.nickname);
   if (req.body?.hidden !== undefined) patch.hidden = Boolean(req.body.hidden);
-  if (req.body?.specOverride !== undefined) {
-    const key = String(req.body.specOverride || '');
-    if (key && !gear.specOptions(mergedData(p, store.meta.guild)?.className).some((o) => o.key === key)) {
-      return res.status(400).json({ error: 'Not a BiS list for this class' });
-    }
-    patch.specOverride = key || null;
-  }
-  if (req.body?.roleOverride !== undefined) {
-    const key = String(req.body.roleOverride || '').toLowerCase();
-    if (key && !parseOverride(key)) return res.status(400).json({ error: 'Not a role the roster uses' });
-    patch.roleOverride = key || null;
-  }
   if (req.body?.region !== undefined) {
     if (p.source === 'guild') return res.status(400).json({ error: "Guild members use the guild's region" });
     const region = parseRegion(req.body.region);
@@ -710,11 +822,16 @@ admin.patch('/guild/ranks', (req, res) => {
 
 admin.get('/visits', (req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json(visits.summary({
-    range: String(req.query.range || '7d'),
-    hideMine: req.query.mine !== '1',
-    tzOffset: Math.max(-900, Math.min(900, Number(req.query.tz) || 0)),
-  }));
+  const range = String(req.query.range || '7d');
+  const tzOffset = Math.max(-900, Math.min(900, Number(req.query.tz) || 0));
+  const g = store.meta.guild;
+  const roster = store.list().filter((p) => !p.hidden && (!g || inConfiguredGuild(p, g)));
+  const names = new Map(store.list().map((p) => [p.slug, `${p.firstName} ${p.surname}`]));
+  res.json({
+    ...visits.summary({ range, hideMine: req.query.mine !== '1', tzOffset }),
+    // Battle.net sign-ins over the same range, and how much of the guild roster is claimed.
+    signins: accounts.summary({ range, tzOffset, rosterSlugs: roster.map((p) => p.slug), nameOf: (s) => names.get(s) || s }),
+  });
 });
 
 admin.put('/visits/labels', (req, res) => {
@@ -782,7 +899,7 @@ const sendPage = (name, status = 200) => (req, res) => {
 };
 
 app.get(['/', '/index.html'], (req, res, next) => {
-  track(() => visits.pageView(req, auth.isAdmin(req)));
+  track(() => visits.pageView(req, auth.isAdmin(req), visitorAccount(req)));
   next();
 }, sendPage('index'));
 app.get(['/admin', '/admin.html'], sendPage('admin'));

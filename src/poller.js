@@ -193,7 +193,7 @@ class Poller {
       seen.add(r.slug);
       if (r.rank != null) ranks.add(r.rank);
       const roster = {
-        level: r.level, classId: r.classId, className: r.className, raceId: r.raceId, raceName: r.raceName,
+        id: r.id, level: r.level, classId: r.classId, className: r.className, raceId: r.raceId, raceName: r.raceName,
         faction: r.faction, factionType: r.factionType, rank: r.rank, guildSlug: g.slug, seenAt: now,
       };
       const existing = this.store.findBySlug(g.region, r.slug);

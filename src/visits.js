@@ -91,7 +91,7 @@ function country(req) {
 class Visits {
   constructor(dataDir) {
     this.file = path.join(dataDir, 'visits.json');
-    // hits: { t, ip, u (index into uas), c, r, a (admin), b (bot name), dur, last, tabs }
+    // hits: { t, ip, u (index into uas), c, r, a (admin), b (bot name), dur, last, tabs, w (BattleTag when signed in) }
     this.state = { version: 1, hits: [], uas: [], labels: {}, mine: [] };
     this.uaIndex = new Map();
     this.latest = new Map(); // ip|u -> most recent page-load hit
@@ -172,8 +172,8 @@ class Visits {
     return i;
   }
 
-  /** A load of the public page. */
-  pageView(req, isAdmin) {
+  /** A load of the public page. account: the visitor's BattleTag when signed in with Battle.net. */
+  pageView(req, isAdmin, account = null) {
     const now = Date.now();
     const ip = clientIp(req);
     const ua = req.get('user-agent') || '';
@@ -183,13 +183,14 @@ class Visits {
     const bot = botName(ua);
     if (bot) hit.b = bot;
     if (isAdmin) { hit.a = 1; this.mine.add(key); }
+    if (account) hit.w = String(account).slice(0, 40);
     this.state.hits.push(hit);
     if (!bot) this.latest.set(key, hit);
     this.dirty = true;
   }
 
   /** The page's own API calls: extend time on page, note tabs, mark online. */
-  ping(req, isAdmin, tab = null) {
+  ping(req, isAdmin, tab = null, account = null) {
     const now = Date.now();
     const ip = clientIp(req);
     const ua = req.get('user-agent') || '';
@@ -202,6 +203,7 @@ class Visits {
     if (now - hit.last <= ACTIVE_GAP_MS) hit.dur += now - hit.last;
     hit.last = now;
     if (tab && !(hit.tabs || []).includes(tab)) hit.tabs = [...(hit.tabs || []), tab];
+    if (account && hit.w !== account) { hit.w = String(account).slice(0, 40); this.dirty = true; } // signed in after the page loaded
     this.online.set(key, { at: now, ip, u, since: this.online.get(key)?.at > now - ONLINE_MS ? this.online.get(key).since : now });
     this.pingDirty = true;
   }
@@ -256,7 +258,8 @@ class Visits {
     const byIp = new Map();
     for (const h of humans) {
       let v = byIp.get(h.ip);
-      if (!v) byIp.set(h.ip, v = { ip: h.ip, label: labels[h.ip] || '', views: 0, days: new Set(), first: h.t, last: h.t, time: 0, country: null, u: h.u, tabs: new Set(), mine: false });
+      if (!v) byIp.set(h.ip, v = { ip: h.ip, label: labels[h.ip] || '', views: 0, days: new Set(), first: h.t, last: h.t, time: 0, country: null, u: h.u, tabs: new Set(), mine: false, account: null });
+      if (h.w) v.account = h.w;
       v.views++;
       v.days.add(dayOf(h.t));
       v.first = Math.min(v.first, h.t);
@@ -270,7 +273,7 @@ class Visits {
     const seenBefore = new Set(this.state.hits.filter((h) => h.t < from && !h.b).map((h) => h.ip));
     const visitors = [...byIp.values()].map((v) => ({
       ip: v.ip, label: v.label, views: v.views, days: v.days.size, first: v.first, last: v.last, time: v.time,
-      country: v.country, ...describe(v.u), tabs: [...v.tabs], mine: v.mine, returning: v.days.size > 1 || seenBefore.has(v.ip),
+      country: v.country, ...describe(v.u), tabs: [...v.tabs], mine: v.mine, returning: v.days.size > 1 || seenBefore.has(v.ip), account: v.account,
     })).sort((a, b) => b.views - a.views || b.last - a.last);
 
     const count = (key) => {
@@ -301,13 +304,14 @@ class Visits {
         openedStats: humans.filter((h) => h.tabs?.includes('stats')).length,
         bots: bots.length,
         online: online.length,
+        signedIn: visitors.filter((v) => v.account).length,
       },
       online,
       series: series.map((s) => ({ t: s.t, views: s.views, visitors: s.ips.size })),
       visitors: visitors.slice(0, 100),
       recent: humans.slice(-60).reverse().map((h) => ({
         t: h.t, ip: h.ip, label: labels[h.ip] || '', country: h.c || null, referrer: h.r || null,
-        dur: h.dur || 0, tabs: h.tabs || [], mine: isMine(h), ...describe(h.u),
+        dur: h.dur || 0, tabs: h.tabs || [], mine: isMine(h), account: h.w || null, ...describe(h.u),
       })),
       breakdown: {
         countries: count((h) => h.c),
