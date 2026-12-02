@@ -5,14 +5,18 @@
  * Layout tests: starts the real server on a free port with synthetic stress data, opens every
  * tab in a headless browser at a range of window sizes and fails on layout mistakes (overlaps,
  * sideways page scroll, misaligned roster columns, clipped text, scrolling side panels,
- * console errors, and gold/silver/bronze portrait medals on the top item levels). Then signs in
+ * console errors, gold/silver/bronze portrait medals on the top item levels, and required
+ * elements that must be present and visible — including the raid countdown). Then signs in
  * through a mocked Battle.net (tests/mock-bnet.js) and checks the header button, your highlighted
- * roster rows and the Profile view. See "Layout tests" in the README.
+ * roster rows and the Profile view. At 390x844 and 1915x937 each tab is also compared to a
+ * committed screenshot in tests/layout/baseline/ (frozen clock, fixture data). See "Layout tests"
+ * in the README.
  *
  *   npm run test:layout
  *   npm run test:layout -- --widths 390,1500 --tabs roster,gear
  *   npm run test:layout -- --url http://127.0.0.1:3000     (an already running server; skips /admin)
  *   npm run test:layout -- --keep                          (keep the temp data dir)
+ *   npm run test:layout -- --update-baseline               (rewrite the visual baselines)
  *
  * Environment: LAYOUT_BROWSER=/path/to/chrome, LAYOUT_FONTS=0 (don't load web fonts).
  */
@@ -25,10 +29,15 @@ const { spawn } = require('node:child_process');
 const checks = require('./page-checks');
 const { writeFixtures } = require('./fixtures');
 const { startMockBnet, bnetCharacter } = require('../mock-bnet');
+const { compare: comparePixels } = require('./pixel-diff');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const FAIL_DIR = path.join(__dirname, 'failures');
+const BASELINE_DIR = path.join(__dirname, 'baseline');
 const ADMIN_PASSWORD = 'layout-test-password-123';
+// Frozen clock for the raid countdown and "Updated … ago", so visual baselines stay still.
+const LAYOUT_NOW = '2026-12-02T17:00:00.000Z';
+const VISUAL_VPS = new Set(['390x844', '1915x937']);
 
 const VIEWPORTS = [
   [390, 844], [768, 1024], [900, 900], [1024, 768], [1100, 800], [1200, 800], [1300, 800], [1500, 900], [1915, 937], [1920, 1080],
@@ -53,7 +62,7 @@ const ADMIN_GROUPS = [['panel', '#admin-panel > .panel'], ['login panel', '#logi
 const PNG_1X1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 
 function parseArgs(argv) {
-  const opts = { widths: null, tabs: null, url: null, keep: false, admin: true };
+  const opts = { widths: null, tabs: null, url: null, keep: false, admin: true, updateBaseline: false };
   for (let i = 0; i < argv.length; i++) {
     const [k, inline] = argv[i].split('=');
     const val = () => inline ?? argv[++i];
@@ -62,11 +71,19 @@ function parseArgs(argv) {
     else if (k === '--url') opts.url = val().replace(/\/$/, '');
     else if (k === '--keep') opts.keep = true;
     else if (k === '--no-admin') opts.admin = false;
+    else if (k === '--update-baseline') opts.updateBaseline = true;
     else if (k === '--help' || k === '-h') { console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0].replace(/^#!.*\n/, '')); process.exit(0); }
     else { console.error(`Unknown option ${argv[i]}`); process.exit(2); }
   }
   return opts;
 }
+
+const isWide = (w, h) => w >= 1500 && w / h >= 4 / 3;
+const contextOpts = (w, h) => ({
+  viewport: { width: w, height: h }, deviceScaleFactor: 1,
+  locale: 'en-US', timezoneId: 'America/New_York',
+});
+
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -78,7 +95,7 @@ function freePort() {
 
 async function startServer() {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wf-layout-'));
-  const info = writeFixtures(dataDir);
+  const info = writeFixtures(dataDir, { now: Date.parse(LAYOUT_NOW) });
   // Signed-in pages: a Battle.net account owning three guild members (one with the longest names).
   const { players } = JSON.parse(fs.readFileSync(path.join(dataDir, 'players.json'), 'utf8'));
   const guild = players.filter((p) => p.roster && p.data && !p.hidden);
@@ -93,6 +110,7 @@ async function startServer() {
     // point at the local Battle.net mock (sign-in) instead.
     ...mock.env,
     POLL_INTERVAL_SECONDS: '3600',
+    LAYOUT_NOW,
   };
   const child = spawn(process.execPath, ['-r', path.join(__dirname, 'no-poll.js'), 'server.js'], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
   let log = '';
@@ -136,13 +154,51 @@ const tag = (w, h) => `${w}x${h}`;
 const slugify = (s) => s.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
 
 async function settle(page, view) {
+  await page.evaluate(() => window.scrollTo(0, 0)).catch(() => {});
   await page.waitForFunction(() => {
-    const el = document.getElementById('poll-status');
-    return !el || el.textContent.trim() !== 'Loading…';
+    const el = document.getElementById('poll-text') || document.getElementById('poll-status');
+    return !el || !el.textContent.includes('Loading…');
   }, null, { timeout: 15_000 }).catch(() => {});
   if (view === 'roster') await page.waitForSelector('#rows .row', { timeout: 10_000 }).catch(() => {});
+  if (view === 'planning') await page.waitForSelector('#pl-body:not([hidden])', { timeout: 10_000 }).catch(() => {});
+  await page.waitForSelector('#raid-card:not([hidden])', { timeout: 5_000 }).catch(() => {});
   await page.evaluate(() => document.fonts && document.fonts.ready).catch(() => {});
+  await page.evaluate(() => window.scrollTo(0, 0)).catch(() => {});
   await page.waitForTimeout(250);
+}
+
+async function compareVisual(page, pageName, vp, { update, fontsLoaded }) {
+  if (!VISUAL_VPS.has(vp)) return [];
+  const file = `${slugify(pageName)}-${vp}.png`;
+  const baseline = path.join(BASELINE_DIR, file);
+  const actual = path.join(FAIL_DIR, `visual-${file}`);
+  fs.mkdirSync(FAIL_DIR, { recursive: true });
+  await page.screenshot({ path: actual, animations: 'disabled' });
+  if (update) {
+    if (fontsLoaded === false) {
+      return [{ check: 'visual', msg: `not writing ${file}: web fonts did not load (widths would not match committed baselines)` }];
+    }
+    fs.mkdirSync(BASELINE_DIR, { recursive: true });
+    fs.copyFileSync(actual, baseline);
+    fs.unlinkSync(actual);
+    return [];
+  }
+  if (!fs.existsSync(baseline)) {
+    return [{ check: 'visual', msg: `no baseline for ${pageName} @ ${vp} (tests/layout/baseline/${file}). Re-run with --update-baseline after a deliberate UI change.` }];
+  }
+  if (fontsLoaded === false) {
+    console.log(`  skip visual ${pageName} @ ${vp}: web fonts did not load`);
+    fs.unlinkSync(actual);
+    return [];
+  }
+  const diffOut = path.join(FAIL_DIR, `visual-diff-${file}`);
+  const r = comparePixels(baseline, actual, { out: diffOut, tolerance: 16, maxPercent: 0.25 });
+  if (r.ok) {
+    fs.unlinkSync(actual);
+    if (fs.existsSync(diffOut)) fs.unlinkSync(diffOut);
+    return [];
+  }
+  return [{ check: 'visual', msg: `${pageName} @ ${vp} changed: ${r.summary}. See ${path.relative(ROOT, diffOut)} (and visual-${file}).` }];
 }
 
 async function screenshot(page, name) {
@@ -195,6 +251,12 @@ async function main() {
       issues.push({ check: 'harness', msg: `could not test this page: ${err.message.split('\n')[0]}` });
     }
     const tFn = Date.now() - t0;
+    if (!skipped) {
+      issues.push(...await page.evaluate(checks.requiredElements, { page: pageName, wide: isWide(w, h) }));
+      if (!opts.url) {
+        issues.push(...await compareVisual(page, pageName, tag(w, h), { update: opts.updateBaseline, fontsLoaded }));
+      }
+    }
     let shot = null;
     if (issues.length && !skipped) shot = await screenshot(page, `${slugify(pageName)}-${tag(w, h)}`);
     await page.evaluate(() => document.querySelectorAll('[data-layout-fail]').forEach((e) => e.removeAttribute('data-layout-fail'))).catch(() => {});
@@ -204,7 +266,7 @@ async function main() {
 
   for (const vp of viewports) {
     const [w, h] = vp;
-    const context = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+    const context = await browser.newContext(contextOpts(w, h));
     const page = await context.newPage();
     context.__page = page;
     let errors = [];
@@ -251,6 +313,7 @@ async function main() {
         if (tab === 'roster') issues.push(...await pg.evaluate(checks.rosterAlignment, { tol: ROW_TOLERANCE }));
         if (tab === 'roster') issues.push(...await pg.evaluate(checks.rosterMedals, { requireFixtures: !opts.url }));
         if (tab === 'roster' && !opts.url) issues.push(...await pg.evaluate(checks.signInState, { signedIn: false }));
+        if (tab === 'roster') issues.push(...await pg.evaluate(checks.pollStatusStability));
         issues.push(...await pg.evaluate(checks.textOverflow));
         if (tab === 'roster' && NO_SCROLL.has(tag(w, h))) issues.push(...await pg.evaluate(checks.sidePanelScroll));
         issues.push(...errors);
@@ -280,7 +343,7 @@ async function main() {
 
     // Signed in (mocked Battle.net): header button, your roster rows, the Profile view.
     if (!opts.url && !opts.tabs) {
-      const signed = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+      const signed = await browser.newContext(contextOpts(w, h));
       const sp = await signed.newPage();
       signed.__page = sp;
       sp.on('pageerror', (err) => errors.push({ check: 'console-error', msg: `uncaught exception: ${err.message.split('\n')[0]}` }));
@@ -310,6 +373,7 @@ async function main() {
           issues.push(...await pg.evaluate(checks.horizontalOverflow));
           issues.push(...await pg.evaluate(checks.textOverflow));
           if (view === 'roster') issues.push(...await pg.evaluate(checks.rosterAlignment, { tol: ROW_TOLERANCE }));
+          if (view === 'roster') issues.push(...await pg.evaluate(checks.pollStatusStability));
           if (view === 'roster' && NO_SCROLL.has(tag(w, h))) issues.push(...await pg.evaluate(checks.sidePanelScroll));
           issues.push(...errors);
           errors = [];

@@ -437,4 +437,149 @@ function signInState({ signedIn, owned = [], view = 'roster' }) {
   return out;
 }
 
-module.exports = { overlaps, horizontalOverflow, rosterAlignment, textOverflow, sidePanelScroll, talentsPanel, rosterMedals, signInState };
+/**
+ * Key UI that must be present and visible on this page at this window size:
+ * in the document, not display:none / visibility:hidden / [hidden], non-zero size,
+ * and intersecting the viewport. `wide` is the 1500px+ landscape header layout.
+ */
+function requiredElements({ page, wide }) {
+  const out = [];
+  const shown = (el) => {
+    if (!el || el.closest('[hidden]')) return false;
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 1 && r.height > 1;
+  };
+  const inView = (el) => {
+    if (!shown(el)) return false;
+    const r = el.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    const vh = document.documentElement.clientHeight;
+    return r.bottom > 1 && r.right > 1 && r.top < vh - 1 && r.left < vw - 1;
+  };
+  const need = (label, sel, { test, viewport } = {}) => {
+    const els = [...document.querySelectorAll(sel)];
+    const pred = viewport ? inView : shown;
+    const ok = els.find((el) => pred(el) && (!test || test(el)));
+    if (ok) return;
+    const el = els[0];
+    if (el) el.setAttribute('data-layout-fail', '1');
+    const why = !els.length ? 'is missing from the page'
+      : (el.hidden || el.closest('[hidden]')) ? 'is hidden'
+        : getComputedStyle(el).display === 'none' ? 'has display:none'
+          : getComputedStyle(el).visibility === 'hidden' ? 'has visibility:hidden'
+            : viewport && shown(el) ? 'is not in the viewport'
+              : 'is not visible (zero size)';
+    out.push({ check: 'required', msg: `${label} (${sel}) ${why}` });
+  };
+
+  const publicPage = /^(roster|activity|stats|gear|planning|shame|milestones|signed-in-roster|signed-in-profile|talents-dual|talents-single)$/.test(page);
+  if (publicPage) {
+    need('Updated pill', '#poll-status', { viewport: true });
+    need('sign-in button', '#acct .acct-btn', { viewport: true });
+    need('tab bar', 'nav.tabs', { viewport: true });
+    need('raid countdown', '#raid-card', { viewport: true, test: (el) => /Raids open|opens in|Raids are open/i.test(el.textContent || '') });
+    if (wide) {
+      need('GitHub card', '#gh-card', { viewport: true });
+      need('hall of shame card', '.top-left > .card', { viewport: true });
+      need('milestones card', '.top-right > .card', { viewport: true });
+    } else {
+      need('Shame tab', 'nav.tabs a[data-view="shame"]', { viewport: true });
+      need('Milestones tab', 'nav.tabs a[data-view="milestones"]', { viewport: true });
+    }
+  }
+  if (page === 'roster' || page === 'signed-in-roster') {
+    need('roster rows', '#rows .row');
+    need('filter bar', '#view-roster .toolbar');
+    if (wide) need('guild overview', '#overview');
+    else need('summary tiles', '#view-roster #stats');
+    if (page === 'roster') need('item-level medals', '.portrait.medal');
+  }
+  if (page === 'activity') need('activity feed', '#feed');
+  if (page === 'stats') {
+    need('Race to 60', '#pace-card');
+    need('level trend', '#trend-grid');
+    need('logout heat map', '#heat-card');
+    const boards = document.getElementById('boards-card');
+    if (boards && !boards.hidden) need('Need/Greed leaderboards', '#boards-card');
+  }
+  if (page === 'gear') {
+    need('BiS gear list', '#gear-card');
+    need('most wanted', '#wanted-card');
+  }
+  if (page === 'planning') need('Planning tab body', '#pl-body');
+  if (page === 'signed-in-profile') need('profile characters', '#profile-card .pf-row');
+  if (page === 'talents-dual' || page === 'talents-single') need('talent trees', '.cp-body .tt-tree');
+  if (page === 'admin') {
+    need('admin panel', '#admin-panel');
+    need('player list', '#admin-list');
+    need('visitor stats', '#visits-panel');
+    need('visitor range picker', '#vis-range');
+  }
+  return out;
+}
+
+/**
+ * The "Updated …" pill must keep a constant width as the timer text changes, so the
+ * sign-in / character button beside it does not move. Cycles through the texts the
+ * pill can show (just now, minutes, hours, days, the next-check countdown, checking,
+ * waiting, and a fetch error).
+ */
+function pollStatusStability() {
+  const out = [];
+  const pill = document.getElementById('poll-status');
+  const text = document.getElementById('poll-text');
+  const acct = document.querySelector('#acct .acct-btn');
+  if (!pill || !text) {
+    out.push({ check: 'poll-status', msg: 'the Updated pill (#poll-status / #poll-text) is missing' });
+    return out;
+  }
+  if (!acct) {
+    out.push({ check: 'poll-status', msg: 'no sign-in button beside the Updated pill' });
+    return out;
+  }
+  const samples = [
+    'Loading…',
+    'Waiting for first update',
+    'Updated just now · next check in 0:00',
+    'Updated just now · next check in 0:09',
+    'Updated just now · next check in 5:00',
+    'Updated just now · next check in 9:59',
+    'Updated just now · next check in 99:59',
+    'Updated 1m ago · next check in 4:59',
+    'Updated 9m ago · next check in 4:59',
+    'Updated 59m ago · next check in 4:59',
+    'Updated 1h ago · next check in 4:59',
+    'Updated 9h ago · next check in 4:59',
+    'Updated 35h ago · next check in 4:59',
+    'Updated 2d ago · next check in 4:59',
+    'Updated 59d ago · next check in 4:59',
+    'Updated 12/31/2026 · next check in 4:59',
+    'Updated just now · checking Blizzard now…',
+    'Updated 59m ago · checking Blizzard now…',
+    "Couldn't reach the server (Failed to fetch). Retrying…",
+  ];
+  const orig = text.textContent;
+  const width0 = pill.getBoundingClientRect().width;
+  const x0 = acct.getBoundingClientRect().left;
+  for (const sample of samples) {
+    text.textContent = sample;
+    const width = pill.getBoundingClientRect().width;
+    const x = acct.getBoundingClientRect().left;
+    if (Math.abs(width - width0) >= 1 || Math.abs(x - x0) >= 1) {
+      pill.setAttribute('data-layout-fail', '1');
+      acct.setAttribute('data-layout-fail', '1');
+      const bits = [];
+      if (Math.abs(width - width0) >= 1) bits.push(`pill width ${width.toFixed(1)}px (was ${width0.toFixed(1)}px)`);
+      if (Math.abs(x - x0) >= 1) bits.push(`sign-in button x ${x.toFixed(1)} (was ${x0.toFixed(1)})`);
+      out.push({ check: 'poll-status', msg: `${bits.join(', ')} for ${JSON.stringify(sample)}` });
+    }
+  }
+  text.textContent = orig;
+  return out;
+}
+
+module.exports = { overlaps, horizontalOverflow, rosterAlignment, textOverflow, sidePanelScroll, talentsPanel, rosterMedals, signInState, requiredElements, pollStatusStability };
+
+

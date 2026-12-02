@@ -294,9 +294,8 @@ function applyMedalIlvlFixtures(players) {
   }
 }
 
-function writeFixtures(dir) {
+function writeFixtures(dir, { now = Date.now() } = {}) {
   fs.mkdirSync(dir, { recursive: true });
-  const now = Date.now();
   const rand = rng(42);
   const ilvlCache = {};
   const used = new Set();
