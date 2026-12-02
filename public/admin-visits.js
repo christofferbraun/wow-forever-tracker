@@ -28,6 +28,39 @@
   const deviceText = (v) => [v.device, v.os, v.browser].filter((x) => x && x !== 'Other').join(' · ') || 'Unknown';
   const TAB_NAMES = { activity: 'Activity', stats: 'Stats', gear: 'Gear', planning: 'Planning', character: 'Characters' };
   const tabsText = (tabs) => (tabs?.length ? tabs.map((t) => TAB_NAMES[t] || t).join(', ') : '');
+  const MONTH_RE = /^\d{4}-\d{2}$/;
+  const STATIC_RANGES = [
+    ['24h', '24 hours'], ['7d', '7 days'], ['30d', '30 days'], ['90d', '90 days'],
+    ['1y', '1 year'], ['all', 'All time'],
+  ];
+  function rangeLabel(d) {
+    if (d.range === 'all') return 'all time';
+    if (d.range === '1y') return 'last year';
+    if (d.range === '24h') return 'last 24 hours';
+    if (MONTH_RE.test(d.range)) {
+      return new Date(`${d.range}-01T00:00:00Z`).toLocaleDateString(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    }
+    const m = /^(\d+)d$/.exec(d.range);
+    if (m) return `last ${m[1]} days`;
+    return d.hourly ? 'last 24 hours' : '';
+  }
+  function monthOptionLabel(ym) {
+    return new Date(`${ym}-01T00:00:00Z`).toLocaleDateString(undefined, { month: 'short', year: 'numeric', timeZone: 'UTC' });
+  }
+  function syncRangeOptions(months) {
+    const sel = $('vis-range');
+    const prev = sel.value;
+    const wanted = STATIC_RANGES.concat((months || []).map((ym) => [ym, monthOptionLabel(ym)]));
+    const same = sel.options.length === wanted.length && wanted.every(([v], i) => sel.options[i].value === v);
+    if (same) return;
+    sel.replaceChildren(...wanted.map(([v, label]) => {
+      const o = document.createElement('option');
+      o.value = v;
+      o.textContent = label;
+      return o;
+    }));
+    sel.value = [...sel.options].some((o) => o.value === prev) ? prev : '7d';
+  }
 
   // Don't re-render while a name is being typed.
   const editing = () => document.activeElement && $('visits-panel').contains(document.activeElement)
@@ -38,6 +71,7 @@
     try {
       const q = new URLSearchParams({ range: $('vis-range').value, mine: $('vis-mine').checked ? '1' : '0', tz: String(new Date().getTimezoneOffset()) });
       data = await api(`/api/admin/visits?${q}`);
+      syncRangeOptions(data.months);
       render();
     } catch (err) {
       if (err.status !== 401) $('vis-msg').textContent = err.message;
@@ -53,7 +87,7 @@
     const pct = (n) => (t.views ? `${Math.round((n / t.views) * 100)}% of visits` : '');
     $('vis-tiles').replaceChildren(
       tile('Online now', String(t.online), t.online ? 'page open in the last 2–3 min' : 'nobody right now'),
-      tile('Page views', String(t.views), d.hourly ? 'last 24 hours' : `last ${d.range.replace('d', ' days')}`),
+      tile('Page views', String(t.views), rangeLabel(d)),
       tile('Visitors', String(t.visitors), 'unique IP addresses'),
       tile('Returning', String(t.returning), t.visitors ? `${Math.round((t.returning / t.visitors) * 100)}% came back another day` : '',
         'Visited on 2+ different days, or also before this range'),
@@ -73,21 +107,31 @@
     renderBreakdown(d.breakdown, t.views);
     renderRecent(d.recent);
     renderSignins(d);
-    $('vis-since').textContent = d.trackingSince ? `Tracking since ${new Date(d.trackingSince).toLocaleDateString()} · kept for 90 days` : 'No visits recorded yet';
+    $('vis-since').textContent = d.trackingSince ? `Tracking since ${new Date(d.trackingSince).toLocaleDateString()} · full history` : 'No visits recorded yet';
   }
 
   // One series (page views, or sign-ins), so no legend; the unique count is in each bar's tooltip.
   function renderChart(d, el, [unit, uniq], s = d.series) {
     const max = Math.max(1, ...s.map((p) => p.views));
     const narrow = window.matchMedia('(max-width: 760px)').matches;
-    const every = d.hourly ? (narrow ? 8 : 6) : s.length <= 10 ? (narrow ? 2 : 1) : s.length <= 31 ? 7 : narrow ? 30 : 14;
-    const label = (p) => (d.hourly
+    const bucket = d.bucket || (d.hourly ? 'hour' : 'day');
+    const every = bucket === 'hour' ? (narrow ? 8 : 6)
+      : bucket === 'month' ? (narrow ? 6 : 3)
+        : bucket === 'week' ? (narrow ? 8 : 4)
+          : s.length <= 10 ? (narrow ? 2 : 1) : s.length <= 31 ? 7 : narrow ? 30 : 14;
+    const label = (p) => (bucket === 'hour'
       ? new Date(p.t).toLocaleTimeString([], { hour: 'numeric' })
-      : new Date(p.t).toLocaleDateString([], { month: 'short', day: 'numeric' }));
+      : bucket === 'month'
+        ? new Date(p.t).toLocaleDateString([], { month: 'short', year: 'numeric', timeZone: 'UTC' })
+        : new Date(p.t).toLocaleDateString([], { month: 'short', day: 'numeric' }));
     const tipFor = (p) => {
-      const when = d.hourly
+      const when = bucket === 'hour'
         ? `${new Date(p.t).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}–${new Date(p.t + HOUR).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
-        : new Date(p.t).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+        : bucket === 'week'
+          ? `${new Date(p.t).toLocaleDateString([], { month: 'short', day: 'numeric' })}–${new Date(p.t + 7 * 24 * HOUR).toLocaleDateString([], { month: 'short', day: 'numeric' })}`
+          : bucket === 'month'
+            ? new Date(p.t).toLocaleDateString([], { month: 'long', year: 'numeric', timeZone: 'UTC' })
+            : new Date(p.t).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
       return `${when}: ${plural(p.views, unit)} · ${plural(p.visitors, uniq)}`;
     };
     el.replaceChildren(
@@ -146,7 +190,7 @@
     const t = si.totals;
     const tile = (label, value, sub, title) => h('div.status-item', { title: title || null },
       h('span.label', label), h('span.value.vis-big', value), sub ? h('span.vis-sub', sub) : null);
-    const span = d.hourly ? 'last 24 hours' : `last ${d.range.replace('d', ' days')}`;
+    const span = rangeLabel(d);
     $('si-tiles').replaceChildren(
       tile('Sign-ins', String(t.signIns), `${span}${t.failed ? ` · ${t.failed} not completed` : ''}`),
       tile('Accounts', String(t.accounts), `signed in · ${t.newAccounts} new`, 'Unique Battle.net accounts that signed in in this range'),
