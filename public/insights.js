@@ -4,7 +4,7 @@
 (() => {
   const { h, ago, fullDate, api, prefetch, feedItem, condenseFeed, nameTag, classColor, MAX_LEVEL } = window.WF;
   const $ = (id) => document.getElementById(id);
-  const VIEWS = ['roster', 'activity', 'stats', 'gear', 'planning', 'shame', 'milestones'];
+  const VIEWS = ['roster', 'activity', 'stats', 'gear', 'planning', 'shame', 'milestones', 'profile']; // profile: no tab, opened from the sign-in button
   // Shame and Milestones are tabs only where their header cards are hidden (see styles.css).
   const WIDE = window.matchMedia('(min-width: 1500px) and (min-aspect-ratio: 4/3)');
   const NARROW_ONLY = ['shame', 'milestones'];

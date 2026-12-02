@@ -310,6 +310,14 @@
     }));
   }
 
+  // Battle.net sign-in (account.js): your own characters are highlighted; claimed ones get a tag.
+  const isMine = (p) => Boolean(window.WF.account?.isMine(p.slug));
+  function claimTag(p) {
+    if (isMine(p)) return h('span.claim-tag.you', { title: p.alt ? 'Your character (alt)' : 'Your character' }, p.alt ? 'You · alt' : 'You');
+    if (!p.claimed) return null;
+    return h('span.claim-tag', { title: p.alt ? 'Claimed by its player (an alt)' : 'Claimed by its player through Battle.net sign-in' }, p.alt ? '✓ Alt' : '✓');
+  }
+
   function row(p, i, medals) {
     const d = p.data || {};
     const color = classColor(d);
@@ -319,6 +327,7 @@
       h('div.char-text',
         h('a.char-name', { href: `#c/${encodeURIComponent(p.slug)}`, style: color ? { color } : null }, displayName(p)),
         h('span.char-sub',
+          claimTag(p),
           p.nickname ? h('span.nick', p.nickname) : null,
           p.inGuild ? h('span.rank-name', p.rankName) : d.guild ? h('span.guild', `<${d.guild}>`) : null,
           p.note ? h('span.note', p.note) : null,
@@ -327,7 +336,7 @@
       ),
     );
 
-    return h('div.row', { role: 'row', dataset: { status: p.status, profile: p.hasProfile ? '1' : '0', slug: p.slug } },
+    return h(`div.row${isMine(p) ? '.mine' : ''}`, { role: 'row', dataset: { status: p.status, profile: p.hasProfile ? '1' : '0', slug: p.slug } },
       h('span.rank', String(i + 1)),
       charCell,
       h('span.c-level', { 'data-label': 'Level' }, levelCell(p)),
@@ -558,6 +567,9 @@
 
   loadSite();
   load();
+  // Signing in or out changes which rows are yours; saving your profile changes nicknames and roles.
+  window.WF.account?.onChange(() => { if (state.players.length) renderRows(); });
+  document.addEventListener('wf:profile-saved', () => load(true));
   // Poll only while the tab is visible (coming back to it reloads straight away, below).
   setInterval(() => { if (!document.hidden) load(true); }, 30_000);
   setInterval(renderPollStatus, 1_000);

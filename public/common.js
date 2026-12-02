@@ -169,7 +169,7 @@ window.WF = (() => {
   function roleBadge(role, opts = {}) {
     if (!role) return null;
     const parts = [role.primary, role.secondary].filter(Boolean);
-    return h(`span.role-badge.r-${parts.join('-')}`, { title: opts.title === false ? null : (role.from === 'admin' ? `${role.split || role.label} · set by an admin` : `${role.split} · guessed from talents and gear`) },
+    return h(`span.role-badge.r-${parts.join('-')}`, { title: opts.title === false ? null : (role.from === 'admin' ? `${role.split || role.label} · set by ${role.by === 'self' ? 'its player' : 'an admin'}` : `${role.split} · guessed from talents and gear`) },
       ...parts.map((r) => h(`span.role-dot.r-${r}`, { 'aria-hidden': 'true' })), role.label);
   }
 

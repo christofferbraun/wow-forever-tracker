@@ -837,7 +837,7 @@
     if (!count || saving) return;
     if (!authState.canEdit) {
       persistPendingChanges();
-      location.href = '/api/auth/bnet/login';
+      location.href = window.WF.account ? window.WF.account.loginHref('planning') : '/api/auth/bnet/login?return=planning';
       return;
     }
     saving = true;
@@ -867,18 +867,39 @@
     }
   }
 
+  // Sign-in lives in the page header (account.js); this tab follows it.
+  function setAuthState(res) {
+    authState = {
+      configured: Boolean(res.configured),
+      authenticated: Boolean(res.authenticated),
+      canEdit: Boolean(res.canEdit),
+      via: res.via || null,
+      battletag: res.battletag || null,
+      characters: Array.isArray(res.characters) ? res.characters : [],
+    };
+  }
+
   async function loadAuthState() {
     try {
-      const res = await api('/api/auth/bnet/me');
-      authState = {
-        configured: Boolean(res.configured),
-        authenticated: Boolean(res.authenticated),
-        canEdit: Boolean(res.canEdit),
-        via: res.via || null,
-        battletag: res.battletag || null,
-        characters: Array.isArray(res.characters) ? res.characters : [],
-      };
+      if (window.WF.account) { await window.WF.account.ready; setAuthState(window.WF.account.state); }
+      else setAuthState(await api('/api/auth/bnet/me'));
     } catch { /* keep defaults */ }
+  }
+  window.WF.account?.onChange((m) => {
+    setAuthState(m);
+    defaultPartyToMine();
+    if (initialized && active) renderAll();
+  });
+
+  // Signed in with an empty party: start Party Builder with your main (or first character on the
+  // roster), once per visit; "Load Party" then pins it as ★ YOU.
+  let partyDefaulted = false;
+  function defaultPartyToMine() {
+    if (partyDefaulted || gState.partyIds.length || !authState.characters.length || !gState.members.length) return;
+    const ids = new Set(gState.members.map((m) => m.id));
+    const pick = authState.characters.map((slug) => `slug:${slug}`).find((id) => ids.has(id));
+    partyDefaulted = true;
+    if (pick) { gState.partyIds = [pick]; saveGuildState(); }
   }
 
   function handleAuthReturnParam() {
@@ -1087,6 +1108,7 @@
         gState.minLevel = '10';
       }
       applyLiveMinLevelFilter();
+      defaultPartyToMine();
       syncLiveEquipmentIntoPlannerRoster();
       if (toast) showToast(`Refreshed ${allMembers.length} tracked characters (${syncedCount} with synced gear)`);
     } catch (err) {
@@ -1156,7 +1178,7 @@
     // Auth bar & Save Changes / Discard buttons
     const authBar = $('pl-auth-bar');
     if (authBar) {
-      if (authState.authenticated) {
+      if (authState.via === 'admin') {
         const tip = authState.characters.length
           ? `Signed in via Battle.net (${authState.characters.join(', ')})`
           : 'Signed in as Admin';
@@ -1175,14 +1197,6 @@
               }
             },
           }, 'Sign out') : null,
-        );
-      } else if (authState.configured) {
-        authBar.replaceChildren(
-          h('a.btn.small', {
-            href: '/api/auth/bnet/login',
-            title: 'Sign in with Battle.net (guild members can save gear check-offs)',
-            onclick: () => persistPendingChanges(),
-          }, 'Sign in with Battle.net'),
         );
       } else {
         authBar.replaceChildren();
