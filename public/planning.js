@@ -1048,15 +1048,17 @@
     }
   }
 
-  async function refreshTrackerData({ toast = false } = {}) {
+  // fresh: the timed poll and the Refresh button always ask the server; opening the tab may reuse
+  // data under 15 s old (shared cache in common.js).
+  async function refreshTrackerData({ toast = false, fresh = toast } = {}) {
     gState.loading = true;
     gState.error = '';
     if (initialized && active && state.subtab === 'guild') renderGuildView();
     try {
       const [playersRes, gearRes, planningRes] = await Promise.all([
-        api('/api/players'),
-        api('/api/gear'),
-        api('/api/planning').catch(() => ({ characters: {} })),
+        api('/api/players', { fresh }),
+        api('/api/gear', { fresh }),
+        api('/api/planning', { fresh }).catch(() => ({ characters: {} })),
       ]);
       serverPlanning = (planningRes && planningRes.characters) || {};
       const g = playersRes.guild;
@@ -2727,7 +2729,7 @@
     clearInterval(timer);
     if (active) {
       activate();
-      timer = setInterval(() => { if (!document.hidden && active) refreshTrackerData(); }, 120_000);
+      timer = setInterval(() => { if (!document.hidden && active) refreshTrackerData({ fresh: true }); }, 120_000);
     } else if (state.drawer) {
       closeAlternativesDrawer();
     }

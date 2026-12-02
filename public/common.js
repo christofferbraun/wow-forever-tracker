@@ -71,22 +71,61 @@ window.WF = (() => {
     return ts ? new Date(ts).toLocaleString() : '';
   }
 
+  // Short shared cache for the public page's read-only data. Requests already in flight are
+  // shared, and a response under 15 s old is reused (tab switches, Planning reusing the roster's
+  // data, prefetch on hover). Timed polls pass { fresh: true } so they always ask the server, and
+  // any write (non-GET) clears the cache. Admin endpoints are never cached.
+  const CACHE_MS = 15_000;
+  const CACHEABLE = /^\/(api\/(players|gear|stats|planning|activity\?[^/]*)|planner-data\.json)$/;
+  const cache = new Map(); // url -> { at, done, promise: Promise<{ ok, status, text }> }
+
+  function request(url, opts) {
+    return fetch(url, opts).then(async (res) => ({ ok: res.ok, status: res.status, text: await res.text().catch(() => '') }));
+  }
+
+  function cachedRequest(url, opts, fresh) {
+    const hit = cache.get(url);
+    if (hit && (!hit.done || (!fresh && Date.now() - hit.at < CACHE_MS))) return hit.promise;
+    const entry = { at: Date.now(), done: false, promise: null };
+    entry.promise = request(url, opts).then((r) => {
+      entry.at = Date.now();
+      entry.done = true;
+      if (!r.ok && cache.get(url) === entry) cache.delete(url);
+      return r;
+    }, (err) => {
+      if (cache.get(url) === entry) cache.delete(url);
+      throw err;
+    });
+    cache.set(url, entry);
+    return entry.promise;
+  }
+
   async function api(url, options = {}) {
-    const opts = { credentials: 'same-origin', ...options, headers: { ...(options.headers || {}) } };
-    if (opts.method && opts.method !== 'GET') opts.headers['X-Requested-With'] = 'fetch';
+    const { fresh = false, ...rest } = options;
+    const opts = { credentials: 'same-origin', ...rest, headers: { ...(rest.headers || {}) } };
+    const write = Boolean(opts.method && opts.method !== 'GET');
+    if (write) opts.headers['X-Requested-With'] = 'fetch';
     if (opts.body && typeof opts.body !== 'string') {
       opts.headers['Content-Type'] = 'application/json';
       opts.body = JSON.stringify(opts.body);
     }
-    const res = await fetch(url, opts);
+    if (write) cache.clear();
+    const useCache = !write && !opts.body && CACHEABLE.test(url);
+    const res = useCache ? await cachedRequest(url, opts, fresh) : await request(url, opts);
+    if (write) cache.clear(); // also drop anything fetched while the write was in flight
     let json = null;
-    try { json = await res.json(); } catch { /* empty */ }
+    try { json = res.text ? JSON.parse(res.text) : null; } catch { /* empty */ }
     if (!res.ok) {
       const err = new Error(json?.error || json?.reason || `Request failed (${res.status})`);
       err.status = res.status;
       throw err;
     }
     return json;
+  }
+
+  /** Warms the cache for data a tab is about to show (hover, pointerdown, touchstart). Never throws. */
+  function prefetch(...urls) {
+    for (const url of urls) if (CACHEABLE.test(url)) cachedRequest(url, { credentials: 'same-origin', headers: {} }, false).catch(() => {});
   }
 
   function displayName(p) {
@@ -206,5 +245,5 @@ window.WF = (() => {
     return v == null ? null : Number(v).toFixed(2);
   }
 
-  return { h, ago, itemLevelText, countdown, fullDate, api, classColor, displayName, avatar, factionBadge, levelCell, nameTag, roleBadge, feedItem, condenseFeed, MAX_LEVEL };
+  return { h, ago, itemLevelText, countdown, fullDate, api, prefetch, classColor, displayName, avatar, factionBadge, levelCell, nameTag, roleBadge, feedItem, condenseFeed, MAX_LEVEL };
 })();

@@ -508,9 +508,10 @@
     $('poll-status').textContent = parts.join(' · ');
   }
 
-  async function load() {
+  // fresh: the timed poll always asks the server (other loads may reuse data under 15 s old).
+  async function load(fresh = false) {
     try {
-      const data = await api('/api/players');
+      const data = await api('/api/players', { fresh });
       state.serverOffset = data.serverTime - Date.now();
       state.players = data.players;
       state.guild = data.guild;
@@ -558,7 +559,7 @@
   loadSite();
   load();
   // Poll only while the tab is visible (coming back to it reloads straight away, below).
-  setInterval(() => { if (!document.hidden) load(); }, 30_000);
+  setInterval(() => { if (!document.hidden) load(true); }, 30_000);
   setInterval(renderPollStatus, 1_000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 })();

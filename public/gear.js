@@ -20,12 +20,12 @@
     active = e.detail === 'gear';
     clearInterval(timer);
     // Paused while the tab is hidden; coming back re-sends wf:view (insights.js), which reloads.
-    if (active) { load(); timer = setInterval(() => { if (!document.hidden) load(); }, 120_000); }
+    if (active) { load(); timer = setInterval(() => { if (!document.hidden) load(true); }, 120_000); }
   });
 
-  async function load() {
+  async function load(fresh = false) {
     try {
-      data = await api('/api/gear');
+      data = await api('/api/gear', { fresh });
       render();
     } catch (err) {
       $('gear-sub').textContent = `Couldn't load gear (${err.message})`;

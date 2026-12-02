@@ -2,7 +2,7 @@
 
 /* Tabs (Roster / Activity / Stats / Gear / Planning) plus the Activity and Stats views; gear.js & planning.js draw theirs. */
 (() => {
-  const { h, ago, fullDate, api, feedItem, condenseFeed, nameTag, classColor, MAX_LEVEL } = window.WF;
+  const { h, ago, fullDate, api, prefetch, feedItem, condenseFeed, nameTag, classColor, MAX_LEVEL } = window.WF;
   const $ = (id) => document.getElementById(id);
   const VIEWS = ['roster', 'activity', 'stats', 'gear', 'planning', 'shame', 'milestones'];
   // Shame and Milestones are tabs only where their header cards are hidden (see styles.css).
@@ -29,8 +29,8 @@
     hideTip();
     clearInterval(refreshTimer);
     // Paused while the tab is hidden; coming back reloads straight away (visibilitychange below).
-    if (view === 'activity') { loadFeed(true); refreshTimer = setInterval(() => { if (!document.hidden) loadFeed(true); }, 60_000); }
-    if (view === 'stats') { loadStats(); refreshTimer = setInterval(() => { if (!document.hidden) loadStats(); }, 60_000); }
+    if (view === 'activity') { loadFeed(true); refreshTimer = setInterval(() => { if (!document.hidden) loadFeed(true, true); }, 60_000); }
+    if (view === 'stats') { loadStats(); refreshTimer = setInterval(() => { if (!document.hidden) loadStats(true); }, 60_000); }
     document.dispatchEvent(new CustomEvent('wf:view', { detail: view }));
   }
   window.addEventListener('hashchange', () => {
@@ -103,10 +103,10 @@
     $('feed-sub').textContent = 'Level-ups, milestones, joins and leaves';
   }
 
-  async function loadFeed(reset) {
+  async function loadFeed(reset, fresh = false) {
     try {
       const before = !reset && feedItems.length ? feedItems[feedItems.length - 1].at : '';
-      const data = await api(`/api/activity?limit=${PAGE}${before ? `&before=${before}` : ''}`);
+      const data = await api(feedUrl(before), { fresh });
       serverOffset = data.serverTime - Date.now();
       // On a refresh, keep however many older items were already loaded.
       if (reset) {
@@ -122,6 +122,8 @@
     }
   }
 
+  const feedUrl = (before = '') => `/api/activity?limit=${PAGE}${before ? `&before=${before}` : ''}`;
+
   function mergeFeed(fresh, old) {
     const key = (it) => `${it.type}|${it.at}|${it.name}|${it.level}`;
     const seen = new Set(fresh.map(key));
@@ -135,9 +137,9 @@
   let statsData = null;
   let paceAll = false;
 
-  async function loadStats() {
+  async function loadStats(fresh = false) {
     try {
-      statsData = await api('/api/stats');
+      statsData = await api('/api/stats', { fresh });
       serverOffset = statsData.serverTime - Date.now();
       renderStats();
     } catch (err) {
@@ -368,6 +370,23 @@
   let resizeTimer = null;
   window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => statsData && view === 'stats' && renderTrend(), 150); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && view !== 'roster') show(view); });
+
+  // Prefetch a tab's data as the pointer or finger reaches it, so the switch doesn't wait on the
+  // network. Goes through the 15 s shared cache in common.js, so repeat hovers cost nothing.
+  const TAB_DATA = {
+    activity: () => [feedUrl()],
+    stats: () => ['/api/stats'],
+    gear: () => ['/api/gear'],
+    planning: () => ['/api/players', '/api/gear', '/api/planning', '/planner-data.json'],
+  };
+  const tabIntent = (e) => {
+    const a = e.target.closest?.('nav.tabs a[data-view]');
+    const urls = a && a.dataset.view !== view && TAB_DATA[a.dataset.view];
+    if (urls) prefetch(...urls());
+  };
+  const tabs = document.querySelector('nav.tabs');
+  for (const type of ['pointerover', 'pointerdown', 'focusin']) tabs.addEventListener(type, tabIntent);
+  tabs.addEventListener('touchstart', tabIntent, { passive: true });
 
   show(location.hash.slice(1));
 })();
