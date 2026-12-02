@@ -105,6 +105,7 @@ class ItemLevels {
     this.levels = {};              // itemId -> level, or { miss: timestamp }
     this.running = null;
     this.saveTimer = null;
+    this.onLookup = null;          // optional callback(kind) for health checks: 'ok' | 'nomatch' | 'http' | 'error'
     try {
       const raw = JSON.parse(fs.readFileSync(this.file, 'utf8'));
       if (raw && typeof raw === 'object') this.levels = raw;
@@ -155,12 +156,14 @@ class ItemLevels {
         headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
         signal: AbortSignal.timeout(8000),
       });
-      if (!res.ok) { await res.arrayBuffer().catch(() => null); return null; }
+      if (!res.ok) { await res.arrayBuffer().catch(() => null); this.onLookup?.('http'); return null; }
       const json = await res.json();
       const m = /<!--ilvl-->\s*(\d+)/.exec(json?.tooltip || '');
+      this.onLookup?.(m ? 'ok' : 'nomatch');
       return m ? Number(m[1]) : null;
     } catch (err) {
       console.error(`[itemlevel] item ${id}: ${err.message}`);
+      this.onLookup?.('error');
       return null;
     }
   }

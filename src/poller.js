@@ -53,6 +53,7 @@ class Poller {
     this.nextPollAt = null;
     this.lastManualAt = 0;
     this.staticNames = {};
+    this.onCycle = null;   // optional callback after every cycle (health checks)
   }
 
   start() {
@@ -121,6 +122,7 @@ class Poller {
       // setMeta also persists the per-player updates made with persist:false
       this.store.setMeta({ lastPoll: { reason, startedAt, finishedAt: Date.now(), ...stats, error } });
       this.running = false;
+      try { this.onCycle?.(); } catch (err) { console.error(`[poller] onCycle: ${err.message}`); }
       if (this.rerun) { this.rerun = false; setImmediate(() => this.runCycle('rerun')); }
     }
   }

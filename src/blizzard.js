@@ -18,6 +18,7 @@ class BlizzardClient {
     this.token = null;
     this.tokenExpiresAt = 0;
     this.lastQuota = null;
+    this.health = null;   // optional Health: sees every response (src/health.js)
   }
 
   get configured() {
@@ -53,7 +54,19 @@ class BlizzardClient {
     return this.config.apiHostTemplate.replace('{region}', region);
   }
 
-  async request(region, pathname, { ifModifiedSince = null, namespace = 'profile' } = {}) {
+  async request(region, pathname, opts) {
+    let r;
+    try {
+      r = await this.fetchJson(region, pathname, opts);
+    } catch (err) {
+      this.health?.observeError(pathname, err);
+      throw err;
+    }
+    this.health?.observe(pathname, r.status, r.data);
+    return r;
+  }
+
+  async fetchJson(region, pathname, { ifModifiedSince = null, namespace = 'profile' } = {}) {
     const url = new URL(pathname, this.host(region));
     url.searchParams.set('namespace', `${namespace}-forever-${region}`);
     url.searchParams.set('locale', this.config.localeFor(region));

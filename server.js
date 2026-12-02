@@ -26,6 +26,7 @@ const gear = require('./src/gear');
 const createBnetAuth = require('./src/bnet-auth');
 const { PlanningStore } = require('./src/planning');
 const { gzipResponses, staticGzip } = require('./src/compress');
+const { Health } = require('./src/health');
 
 const store = new Store(config.dataDir);
 const client = new BlizzardClient(config);
@@ -282,9 +283,61 @@ function removeGuildMembers(g) {
   return removed;
 }
 
+// --- health ---------------------------------------------------------------------
+// Self-checks (src/health.js): fed by the responses the poller, refresher and character panel
+// already fetch and evaluated after each poll cycle; GET /api/health only reads the cached report.
+
+function healthSnapshot() {
+  const now = Date.now();
+  const g = store.meta.guild;
+  const entries = statEntries(g);
+  const players = store.list().filter((p) => !p.hidden).map((p) => {
+    const pub = publicPlayer(p, g, now);
+    return {
+      status: pub.status, hasProfile: pub.hasProfile, data: pub.data, role: pub.role, attunements: pub.attunements,
+      specPoints: (p.talentInfo?.trees || []).reduce((n, t) => n + (t.points || 0), 0),
+    };
+  });
+  return {
+    lastPoll: store.meta.lastPoll || null,
+    guild: g ? { status: g.status, lastSyncAt: g.lastSyncAt || null, memberCount: g.memberCount ?? null } : null,
+    guildPlayers: g ? store.list().filter((p) => p.source === 'guild' && !p.missingSince).length : null,
+    players,
+    hordeSixties: players.filter((p) => (p.data?.level ?? 0) >= 60 && (p.data?.factionType == null || p.data.factionType === 'HORDE')).length,
+    stats: statsBody(now),
+    activityItems: stats.activity(entries, store.events, { limit: 5 }).length,
+    hasHistory: store.events.length > 0 || entries.some((e) => (e.levelHistory || []).length > 1),
+  };
+}
+
+const health = new Health({
+  dataDir: config.dataDir,
+  levelOf: (slug) => {
+    let s = slug;
+    try { s = decodeURIComponent(slug); } catch { /* keep as is */ }
+    const p = store.list().find((x) => x.slug === s);
+    return p ? mergedLevel(p.data, p.roster) : null;
+  },
+  snapshot: healthSnapshot,
+  clientInfo: () => ({ configured: client.configured, quota: client.lastQuota }),
+  probe: (id) => itemLevels.lookup(id),
+});
+client.health = health;
+itemLevels.onLookup = (kind) => health.wowhead(kind);
+poller.onCycle = () => {
+  health.afterPoll();
+  talentTrees.index(store.meta.guild?.region || config.defaultRegion).catch(() => {}); // cached for a day; shows a new static data build
+};
+
 // --- public API ---------------------------------------------------------------
 
 app.get('/healthz', (req, res) => res.json({ ok: true }));
+
+// { status: 'ok' | 'warn' | 'fail', lastCheckedAt, failing: [{ name, level, source, value }] }; counts and paths only.
+app.get('/api/health', (req, res) => {
+  res.set({ 'Cache-Control': 'public, max-age=60', 'Content-Type': 'application/json; charset=utf-8' });
+  res.send(health.report());
+});
 
 app.get('/api/site', (req, res) => {
   const region = store.meta.guild?.region || config.defaultRegion;
@@ -371,16 +424,14 @@ app.get('/api/activity', (req, res) => {
   res.json({ items: stats.activity(statEntries(), store.events, { limit, before }), serverTime: Date.now() });
 });
 
-app.get('/api/stats', (req, res) => {
-  track(() => visits.ping(req, auth.isAdmin(req), 'stats'));
-  const now = Date.now();
+/** Everything the Stats tab shows (also read by the health checks). */
+function statsBody(now = Date.now()) {
   const entries = statEntries();
   const extras = store.list().filter((p) => !p.hidden).map((p) => {
     const data = mergedData(p, store.meta.guild);
     return { p, data, who: stats.who({ ...p, data }), level: data?.level ?? null };
   });
-  res.set('Cache-Control', 'no-store');
-  res.json({
+  return {
     pace: stats.pace(entries, now),
     trend: stats.trend(entries, now),
     distribution: stats.distribution(entries),
@@ -389,7 +440,13 @@ app.get('/api/stats', (req, res) => {
     leaderboards: leaderboards.build(extras.map(({ who, level, p }) => ({ who, level, s: p.funStats?.s || null, books: bookCount(p.libraryInfo?.q) }))),
     attunements: attunement.build(extras.map(({ who, level, p, data }) => ({ who, level, faction: data?.factionType ?? null, ids: p.libraryInfo?.a ?? null }))),
     serverTime: now,
-  });
+  };
+}
+
+app.get('/api/stats', (req, res) => {
+  track(() => visits.ping(req, auth.isAdmin(req), 'stats'));
+  res.set('Cache-Control', 'no-store');
+  res.json(statsBody());
 });
 
 // Gear tab: worn gear vs the pre-raid BiS list of each level 50+ character's spec (src/gear.js).
@@ -751,6 +808,7 @@ function shutdown() {
   visits.save();
   characters.save();
   talentTrees.save();
+  health.save();
   server.close(() => process.exit(0));
   setTimeout(() => process.exit(0), 3000).unref();
 }
