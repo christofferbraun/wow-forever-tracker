@@ -401,4 +401,40 @@ async function rosterMedals({ requireFixtures } = {}) {
   return out;
 }
 
-module.exports = { overlaps, horizontalOverflow, rosterAlignment, textOverflow, sidePanelScroll, talentsPanel, rosterMedals };
+/**
+ * Battle.net sign-in state. Signed out: a "Sign in" link at the top of the page. Signed in: the
+ * account button instead, exactly the owned characters highlighted as yours on the roster, and one
+ * profile row per owned character on the Profile view.
+ */
+function signInState({ signedIn, owned = [], view = 'roster' }) {
+  const out = [];
+  const visible = (el) => el && el.getBoundingClientRect().width > 0 && !el.closest('[hidden]');
+  const hero = document.querySelector('.hero');
+  const btn = document.querySelector('#acct .acct-btn');
+  if (!visible(btn)) out.push({ check: 'sign-in', msg: 'no sign-in / account button at the top of the page' });
+  else {
+    const b = btn.getBoundingClientRect(); const hr = hero.getBoundingClientRect();
+    if (b.top < hr.top - 1 || b.bottom > hr.bottom + 1 || b.left < hr.left - 1 || b.right > hr.right + 1) out.push({ check: 'sign-in', msg: 'account button sits outside the page header' });
+    const status = document.getElementById('poll-status').getBoundingClientRect();
+    if (b.top < status.bottom && Math.abs((b.top + b.bottom) / 2 - (status.top + status.bottom) / 2) > 2) out.push({ check: 'sign-in', msg: 'account button is not centred on the "Updated" pill' });
+  }
+  if (!signedIn) {
+    if (btn && !/^\/api\/auth\/bnet\/login/.test(btn.getAttribute('href') || '')) out.push({ check: 'sign-in', msg: 'signed out, but the button is not "Sign in with Battle.net"' });
+    if (document.querySelector('#rows .row.mine')) out.push({ check: 'sign-in', msg: 'signed out, but roster rows are marked as yours' });
+    return out;
+  }
+  if (!btn || !btn.classList.contains('signed-in')) out.push({ check: 'sign-in', msg: 'signed in, but the header still offers "Sign in"' });
+  if (view === 'roster') {
+    const mine = [...document.querySelectorAll('#rows .row.mine')].map((r) => r.dataset.slug).sort();
+    const shown = owned.filter((s) => document.querySelector(`#rows .row[data-slug="${s}"]`)).sort();
+    if (mine.join() !== shown.join()) out.push({ check: 'sign-in', msg: `rows marked as yours: ${mine.join(', ') || 'none'}; expected ${shown.join(', ') || 'none'}` });
+    if (!shown.length) out.push({ check: 'sign-in', msg: 'none of your characters are on the first roster page' });
+    for (const r of document.querySelectorAll('#rows .row.mine')) if (!r.querySelector('.claim-tag.you')) out.push({ check: 'sign-in', msg: `${r.dataset.slug}: no "You" tag` });
+  } else {
+    const rows = document.querySelectorAll('#view-profile:not([hidden]) .pf-row');
+    if (rows.length !== owned.length) out.push({ check: 'sign-in', msg: `profile shows ${rows.length} characters, expected ${owned.length}` });
+  }
+  return out;
+}
+
+module.exports = { overlaps, horizontalOverflow, rosterAlignment, textOverflow, sidePanelScroll, talentsPanel, rosterMedals, signInState };

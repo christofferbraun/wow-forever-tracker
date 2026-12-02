@@ -5,8 +5,9 @@
  * Layout tests: starts the real server on a free port with synthetic stress data, opens every
  * tab in a headless browser at a range of window sizes and fails on layout mistakes (overlaps,
  * sideways page scroll, misaligned roster columns, clipped text, scrolling side panels,
- * console errors, and gold/silver/bronze portrait medals on the top item levels). See
- * "Layout tests" in the README.
+ * console errors, and gold/silver/bronze portrait medals on the top item levels). Then signs in
+ * through a mocked Battle.net (tests/mock-bnet.js) and checks the header button, your highlighted
+ * roster rows and the Profile view. See "Layout tests" in the README.
  *
  *   npm run test:layout
  *   npm run test:layout -- --widths 390,1500 --tabs roster,gear
@@ -23,6 +24,7 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 const checks = require('./page-checks');
 const { writeFixtures } = require('./fixtures');
+const { startMockBnet, bnetCharacter } = require('../mock-bnet');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const FAIL_DIR = path.join(__dirname, 'failures');
@@ -38,7 +40,7 @@ const ROW_TOLERANCE = 2;
 
 const PUBLIC_GROUPS = [
   ['page title', '#site-title'], ['guild banner', '#guild-banner'], ['poll status', '#poll-status'],
-  ['tab bar', 'nav.tabs'], ['tab', 'nav.tabs a'], ['GitHub card', '#gh-card'], ['raid card', '#raid-card'],
+  ['tab bar', 'nav.tabs'], ['tab', 'nav.tabs a'], ['GitHub card', '#gh-card'], ['raid card', '#raid-card'], ['sign-in button', '#acct'],
   ['hall of shame card', '.top-left > .card'], ['milestones card', '.top-right > .card'],
   ['summary tiles', '#view-roster #stats'], ['class chips', '#class-mix'], ['role chips', '#role-mix'],
   ['filter bar', '#view-roster .toolbar'], ['roster table', '#view-roster .roster'],
@@ -77,13 +79,19 @@ function freePort() {
 async function startServer() {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wf-layout-'));
   const info = writeFixtures(dataDir);
+  // Signed-in pages: a Battle.net account owning three guild members (one with the longest names).
+  const { players } = JSON.parse(fs.readFileSync(path.join(dataDir, 'players.json'), 'utf8'));
+  const guild = players.filter((p) => p.roster && p.data && !p.hidden);
+  const owned = [guild.find((p) => p.firstName.length >= 12) || guild[0], guild[3], guild[guild.length - 1]];
+  const mock = await startMockBnet({ clientId: 'layout-test', clientSecret: 'layout-test' });
+  mock.state.account = { id: 4242, battletag: 'Layouttester#1234', characters: owned.map((p) => bnetCharacter(mock.base, { id: p.data.id, name: p.firstName, surname: p.surname })) };
   const port = await freePort();
   const env = {
     PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: 'test',
     HOST: '127.0.0.1', PORT: String(port), DATA_DIR: dataDir, ADMIN_PASSWORD, SESSION_SECRET: 'layout-test-session-secret',
-    BLIZZARD_CLIENT_ID: 'layout-test', BLIZZARD_CLIENT_SECRET: 'layout-test',
-    // Nothing may reach Blizzard: polling is switched off (no-poll.js) and these point at a closed port anyway.
-    BLIZZARD_API_HOST_TEMPLATE: 'http://127.0.0.1:9', BLIZZARD_OAUTH_URL: 'http://127.0.0.1:9/token',
+    // Nothing may reach Blizzard: polling is switched off (no-poll.js), and the API and OAuth URLs
+    // point at the local Battle.net mock (sign-in) instead.
+    ...mock.env,
     POLL_INTERVAL_SECONDS: '3600',
   };
   const child = spawn(process.execPath, ['-r', path.join(__dirname, 'no-poll.js'), 'server.js'], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -102,7 +110,9 @@ async function startServer() {
   }
   return {
     base, dataDir, members: info.players, dualSlug: info.dualSlug, singleSlug: info.singleSlug, log: () => log,
+    mockBase: mock.base, owned: owned.map((p) => p.slug),
     stop: async (keep) => {
+      await mock.stop();
       child.kill('SIGTERM');
       await new Promise((r) => { if (exited) r(); else { child.on('exit', r); setTimeout(r, 4000); } });
       if (!keep) fs.rmSync(dataDir, { recursive: true, force: true });
@@ -199,7 +209,8 @@ async function main() {
     context.__page = page;
     let errors = [];
     const origin = new URL(base).origin;
-    const external = (u) => { try { return new URL(u).origin !== origin; } catch { return false; } };
+    const mockOrigin = server.mockBase ? new URL(server.mockBase).origin : null;
+    const external = (u) => { try { const o = new URL(u).origin; return o !== origin && o !== mockOrigin; } catch { return false; } };
     page.on('pageerror', (err) => errors.push({ check: 'console-error', msg: `uncaught exception: ${err.message.split('\n')[0]}` }));
     page.on('console', (m) => {
       if (m.type() !== 'error') return;
@@ -239,6 +250,7 @@ async function main() {
         issues.push(...await pg.evaluate(checks.horizontalOverflow));
         if (tab === 'roster') issues.push(...await pg.evaluate(checks.rosterAlignment, { tol: ROW_TOLERANCE }));
         if (tab === 'roster') issues.push(...await pg.evaluate(checks.rosterMedals, { requireFixtures: !opts.url }));
+        if (tab === 'roster' && !opts.url) issues.push(...await pg.evaluate(checks.signInState, { signedIn: false }));
         issues.push(...await pg.evaluate(checks.textOverflow));
         if (tab === 'roster' && NO_SCROLL.has(tag(w, h))) issues.push(...await pg.evaluate(checks.sidePanelScroll));
         issues.push(...errors);
@@ -266,6 +278,46 @@ async function main() {
       }
     }
 
+    // Signed in (mocked Battle.net): header button, your roster rows, the Profile view.
+    if (!opts.url && !opts.tabs) {
+      const signed = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+      const sp = await signed.newPage();
+      signed.__page = sp;
+      sp.on('pageerror', (err) => errors.push({ check: 'console-error', msg: `uncaught exception: ${err.message.split('\n')[0]}` }));
+      sp.on('console', (m) => { if (m.type() === 'error' && !external(m.location().url || '')) errors.push({ check: 'console-error', msg: `console.error: ${m.text().slice(0, 200)}` }); });
+      sp.on('response', (r) => { if (!external(r.url()) && r.status() >= 400) errors.push({ check: 'console-error', msg: `HTTP ${r.status()} for ${r.url().replace(origin, '')}` }); });
+      await sp.route('**/*', async (route) => {
+        const req = route.request();
+        if (!external(req.url())) return route.continue();
+        if (req.resourceType() === 'image') return route.fulfill({ status: 200, contentType: 'image/png', body: PNG_1X1 });
+        if (useFonts && /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(req.url())) return route.continue().catch(() => {});
+        return route.abort();
+      });
+      for (const [name, view] of [['signed-in-roster', 'roster'], ['signed-in-profile', 'profile']]) {
+        await runPage(signed, name, vp, async (pg, issues) => {
+          errors = [];
+          if (view === 'roster') {
+            await pg.goto(`${base}/api/auth/bnet/login?return=roster`, { waitUntil: 'domcontentloaded' });
+            await pg.waitForURL(/#roster/, { timeout: 10_000 });
+          } else {
+            await pg.evaluate(() => { location.hash = '#profile'; });
+            await pg.waitForSelector('#profile-card .pf-row', { timeout: 10_000 });
+          }
+          await settle(pg, view);
+          await pg.waitForSelector('#acct .acct-btn.signed-in', { timeout: 10_000 }).catch(() => {});
+          issues.push(...await pg.evaluate(checks.signInState, { signedIn: true, owned: server.owned, view }));
+          issues.push(...await pg.evaluate(checks.overlaps, { groups: [...PUBLIC_GROUPS, ['profile row', '.pf-row'], ['profile control', '.pf-controls > *']] }));
+          issues.push(...await pg.evaluate(checks.horizontalOverflow));
+          issues.push(...await pg.evaluate(checks.textOverflow));
+          if (view === 'roster') issues.push(...await pg.evaluate(checks.rosterAlignment, { tol: ROW_TOLERANCE }));
+          if (view === 'roster' && NO_SCROLL.has(tag(w, h))) issues.push(...await pg.evaluate(checks.sidePanelScroll));
+          issues.push(...errors);
+          errors = [];
+        });
+      }
+      await signed.close();
+    }
+
     if (!opts.url && opts.admin) {
       await runPage(context, 'admin', vp, async (pg, issues) => {
         errors = [];
@@ -286,7 +338,7 @@ async function main() {
   await browser.close();
   await server.stop(opts.keep);
 
-  report(results, viewports, [...tabs, ...(!opts.url && !opts.tabs ? ['talents-dual', 'talents-single'] : []), ...(!opts.url && opts.admin ? ['admin'] : [])], fontsLoaded, Date.now() - started, opts, server);
+  report(results, viewports, [...tabs, ...(!opts.url && !opts.tabs ? ['talents-dual', 'talents-single', 'signed-in-roster', 'signed-in-profile'] : []), ...(!opts.url && opts.admin ? ['admin'] : [])], fontsLoaded, Date.now() - started, opts, server);
 }
 
 function report(results, viewports, pages, fontsLoaded, ms, opts, server) {
@@ -306,13 +358,14 @@ function report(results, viewports, pages, fontsLoaded, ms, opts, server) {
   // Matrix: pages down, window sizes across.
   const cols = viewports.map(([w, h]) => tag(w, h));
   const pad = (s, n) => String(s).padEnd(n);
-  console.log(`${pad('', 15)}${cols.map((c) => pad(c, 10)).join('')}`);
+  const nameW = Math.max(15, ...pages.map((p) => p.length + 2));
+  console.log(`${pad('', nameW)}${cols.map((c) => pad(c, 10)).join('')}`);
   for (const p of pages) {
     const cells = cols.map((c) => {
       const r = results.find((x) => x.page === p && x.vp === c);
       return pad(!r || r.skipped ? '-' : r.issues.length ? `FAIL (${r.issues.length})` : 'ok', 10);
     });
-    console.log(`${pad(p, 15)}${cells.join('')}`);
+    console.log(`${pad(p, nameW)}${cells.join('')}`);
   }
   const byCheck = {};
   for (const r of failed) for (const i of r.issues) byCheck[i.check] = (byCheck[i.check] || 0) + 1;

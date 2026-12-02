@@ -8,7 +8,8 @@
   "scripts": {
     "start": "node server.js",
     "test:layout": "node tests/layout/run.js",
-    "test:health": "node tests/health.js"
+    "test:health": "node tests/health.js",
+    "test:signin": "node tests/signin.js"
   },
   "engines": {
     "node": ">=20.12.0"

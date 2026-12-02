@@ -22,6 +22,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run test:signin
       # The runner ships Google Chrome, which the tests use. No browser download needed.
       - run: npm run test:layout
       - name: Upload failure screenshots
