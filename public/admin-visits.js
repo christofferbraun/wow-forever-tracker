@@ -68,16 +68,16 @@
     ] : []));
     $('vis-online').hidden = !d.online.length;
 
-    renderChart(d);
+    renderChart(d, $('vis-chart'), ['view', 'visitor']);
     renderWho(d.visitors);
     renderBreakdown(d.breakdown, t.views);
     renderRecent(d.recent);
+    renderSignins(d);
     $('vis-since').textContent = d.trackingSince ? `Tracking since ${new Date(d.trackingSince).toLocaleDateString()} · kept for 90 days` : 'No visits recorded yet';
   }
 
-  // One series (page views), so no legend; unique visitors are in each bar's tooltip.
-  function renderChart(d) {
-    const s = d.series;
+  // One series (page views, or sign-ins), so no legend; the unique count is in each bar's tooltip.
+  function renderChart(d, el, [unit, uniq], s = d.series) {
     const max = Math.max(1, ...s.map((p) => p.views));
     const narrow = window.matchMedia('(max-width: 760px)').matches;
     const every = d.hourly ? (narrow ? 8 : 6) : s.length <= 10 ? (narrow ? 2 : 1) : s.length <= 31 ? 7 : narrow ? 30 : 14;
@@ -88,9 +88,9 @@
       const when = d.hourly
         ? `${new Date(p.t).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}–${new Date(p.t + HOUR).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
         : new Date(p.t).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
-      return `${when}: ${plural(p.views, 'view')} · ${plural(p.visitors, 'visitor')}`;
+      return `${when}: ${plural(p.views, unit)} · ${plural(p.visitors, uniq)}`;
     };
-    $('vis-chart').replaceChildren(
+    el.replaceChildren(
       h('div.vis-axis', h('span', String(max)), h('span', '0')),
       h('div.vis-plot',
         h('div.vis-bars', ...s.map((p) => h('div.vis-col', { 'data-tip': tipFor(p) },
@@ -112,7 +112,8 @@
       });
       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); });
       return h('tr', { class: v.mine ? 'vis-mine' : null },
-        h('td.vis-who', input, h('span.vis-ip', v.ip, v.mine ? h('span.pill.src', 'you') : null, v.returning ? null : h('span.pill.new', 'new'))),
+        h('td.vis-who', input, h('span.vis-ip', v.ip, v.mine ? h('span.pill.src', 'you') : null, v.returning ? null : h('span.pill.new', 'new'),
+          v.account ? h('span.pill.src', { title: 'Signed in with Battle.net' }, v.account) : null)),
         h('td', { title: v.country || '' }, countryName(v.country)),
         h('td', deviceText(v)),
         h('td.num', String(v.views)),
@@ -128,13 +129,39 @@
     const head = h('tr', ...['When', 'Visitor', 'Country', 'Device', 'From', 'Time', 'Tabs'].map((x) => h('th', x)));
     const rows = list.map((v) => h('tr', { class: v.mine ? 'vis-mine' : null },
       h('td', { title: fullDate(v.t) }, ago(v.t)),
-      h('td', v.label ? h('span', v.label, h('span.vis-ip.inline', ` ${v.ip}`)) : h('span.vis-ip', v.ip)),
+      h('td', v.label ? h('span', v.label, h('span.vis-ip.inline', ` ${v.ip}`)) : h('span.vis-ip', v.ip),
+        v.account ? h('span.pill.src', { title: 'Signed in with Battle.net' }, v.account) : null),
       h('td', countryName(v.country)),
       h('td', deviceText(v)),
       h('td', v.referrer || h('span.muted', 'direct')),
       h('td.num', fmtDur(v.dur)),
       h('td.muted', tabsText(v.tabs) || '—')));
     $('vis-recent').replaceChildren(h('thead', head), h('tbody', ...(rows.length ? rows : [h('tr', h('td.muted', { colSpan: 7 }, 'No visits in this range.'))])));
+  }
+
+  const RESULT = { ok: 'Signed in', not_in_guild: 'No roster character', denied: 'Cancelled', error: 'Failed' };
+  function renderSignins(d) {
+    const si = d.signins;
+    if (!si) return;
+    const t = si.totals;
+    const tile = (label, value, sub, title) => h('div.status-item', { title: title || null },
+      h('span.label', label), h('span.value.vis-big', value), sub ? h('span.vis-sub', sub) : null);
+    const span = d.hourly ? 'last 24 hours' : `last ${d.range.replace('d', ' days')}`;
+    $('si-tiles').replaceChildren(
+      tile('Sign-ins', String(t.signIns), `${span}${t.failed ? ` · ${t.failed} not completed` : ''}`),
+      tile('Accounts', String(t.accounts), `signed in · ${t.newAccounts} new`, 'Unique Battle.net accounts that signed in in this range'),
+      tile('Linked accounts', String(t.allAccounts), 'all time'),
+      tile('Roster claimed', t.roster ? `${Math.round((t.claimed / t.roster) * 100)}%` : '—', `${t.claimed} of ${t.roster} characters`, 'Guild roster characters linked to a Battle.net account'),
+      tile('Signed-in visitors', String(d.totals.signedIn || 0), `of ${d.totals.visitors} visitors`, 'Visitors (by IP) who were signed in with Battle.net'),
+    );
+    renderChart(d, $('si-chart'), ['sign-in', 'account'], si.series);
+    const head = h('tr', ...['When', 'Account', 'Result', 'Characters'].map((x) => h('th', x)));
+    const rows = si.recent.map((r) => h('tr',
+      h('td', { title: fullDate(r.t) }, ago(r.t)),
+      h('td', r.battletag || h('span.muted', '—')),
+      h('td', r.result === 'ok' ? `${RESULT.ok} · ${plural(r.claimed, 'character')}` : h('span.muted', RESULT[r.result] || r.result)),
+      h('td.muted', r.characters.join(', ') || '—')));
+    $('si-recent').replaceChildren(h('thead', head), h('tbody', ...(rows.length ? rows : [h('tr', h('td.muted', { colSpan: 4 }, 'No sign-ins in this range.'))])));
   }
 
   function renderBreakdown(b, total) {

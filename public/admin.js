@@ -200,7 +200,9 @@
     const d = p.data || {};
     const color = classColor(d);
     const fromGuild = p.source === 'guild';
-    const nickInput = h('input.nick-input', { value: p.nickname || '', maxlength: 32, placeholder: 'Nickname', 'aria-label': `Nickname for ${displayName(p)}` });
+    // Fields the character's owner set on their profile; anything changed here locks it for them.
+    const bySelf = (f) => (p.setBy?.[f] === 'self' ? 'Set by the player on their profile. Changing it here locks it.' : null);
+    const nickInput = h('input.nick-input', { value: p.nickname || '', maxlength: 32, placeholder: 'Nickname', 'aria-label': `Nickname for ${displayName(p)}`, title: bySelf('nickname') });
     nickInput.addEventListener('change', async () => {
       try { await api(`/api/admin/players/${p.id}`, { method: 'PATCH', body: { nickname: nickInput.value } }); p.nickname = nickInput.value.trim(); }
       catch (err) { alertInline(err.message); }
@@ -213,7 +215,7 @@
     });
 
     // Roster role: Auto uses talents and gear; a picked role always wins.
-    const roleCtl = h('select.role-select', { 'aria-label': `Role for ${displayName(p)}`, title: 'Role on the roster (Auto = from talents and gear)' },
+    const roleCtl = h('select.role-select', { 'aria-label': `Role for ${displayName(p)}`, title: bySelf('roleOverride') || 'Role on the roster (Auto = from talents and gear)' },
       h('option', { value: '' }, 'Role: Auto'),
       (p.roleOptions || []).map((o) => h('option', { value: o.key, selected: o.key === p.roleOverride ? true : null }, `Role: ${o.label}`)));
     roleCtl.addEventListener('change', async () => {
@@ -224,7 +226,7 @@
     // Gear tab: which BiS list this character is scored against (Auto = from talents).
     let specCtl = null;
     if (p.specOptions?.length) {
-      specCtl = h('select.spec-select', { 'aria-label': `BiS spec for ${displayName(p)}`, title: 'BiS list on the Gear tab (Auto = from talents)' },
+      specCtl = h('select.spec-select', { 'aria-label': `BiS spec for ${displayName(p)}`, title: bySelf('specOverride') || 'BiS list on the Gear tab (Auto = from talents)' },
         h('option', { value: '' }, 'Spec: Auto'),
         p.specOptions.map((o) => h('option', { value: o.key, selected: o.key === p.specOverride ? true : null }, `Spec: ${o.name}`)));
       specCtl.addEventListener('change', async () => {
@@ -281,6 +283,7 @@
           ' ',
           h(`span.pill.src`, fromGuild ? (p.rankName || 'Guild') : 'Added'),
           p.hidden ? h('span.pill.hidden-pill', 'Hidden') : null,
+          p.claimedBy ? h('span.pill.src', { title: `Claimed by ${p.claimedBy} (Battle.net sign-in)` }, 'Claimed') : null,
           d.level != null ? ` Lvl ${d.level} ${d.raceName || ''} ${d.className || ''}` : '',
           h('span.muted', { title: fullDate(p.lastCheckedAt) }, p.lastCheckedAt ? ` · profile checked ${ago(p.lastCheckedAt)}` : ''),
         ),
