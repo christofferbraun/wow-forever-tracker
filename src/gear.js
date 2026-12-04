@@ -48,9 +48,15 @@ const rankIn = (list, id) => (list ? list.findIndex((o) => o[0] === id) : -1);
 /** Worn items by Blizzard slot. */
 const wornBySlot = (gear) => Object.fromEntries((gear || []).map((i) => [i.s, i]));
 
+/** Normalized character faction ('HORDE' | 'ALLIANCE' | null). */
+function factionTypeOf(p) {
+  const raw = String(p?.data?.factionType || p?.data?.faction || '').trim().toUpperCase();
+  return raw === 'HORDE' || raw === 'ALLIANCE' ? raw : null;
+}
+
 /** How well worn gear fits a spec's lists: 3 per BiS piece, 1 per ranked alternative. */
-function fit(specKey, gear) {
-  const slots = LISTS.specs[specKey]?.slots || {};
+function fit(specKey, gear, factionType = null) {
+  const slots = usableLists(specKey, factionType);
   const worn = wornBySlot(gear);
   let score = 0;
   for (const [lists, bliz] of GROUPS) {
@@ -90,12 +96,12 @@ function roleOverrideOf(p) {
 }
 
 /** Best of `names` (spec suffixes) by worn-gear fit. */
-function pickSpec(cls, names, gear) {
+function pickSpec(cls, names, gear, factionType = null) {
   const candidates = names.filter((s, i, a) => a.indexOf(s) === i && LISTS.specs[`${cls}:${s}`]);
   if (!candidates.length) return null;
   let best = candidates[0];
   if (candidates.length > 1) {
-    for (const s of candidates) if (fit(`${cls}:${s}`, gear) > fit(`${cls}:${best}`, gear)) best = s;
+    for (const s of candidates) if (fit(`${cls}:${s}`, gear, factionType) > fit(`${cls}:${best}`, gear, factionType)) best = s;
   }
   return best;
 }
@@ -107,6 +113,7 @@ function specFor(p, { override = true } = {}) {
   const trees = TREES[cls];
   if (!trees) return null;
   if (override && overrideFor(p)) return { key: overrideFor(p), from: 'admin' };
+  const fac = factionTypeOf(p);
   const top = (p.talentInfo?.trees || []).filter((t) => t.points > 0).sort((a, b) => b.points - a.points)[0];
   const byTree = top && trees.find(([word]) => String(top.name).toLowerCase().includes(word));
   const treeNames = byTree ? byTree[1] : trees.flatMap((t) => t[1]);
@@ -116,11 +123,11 @@ function specFor(p, { override = true } = {}) {
       .map((k) => k.split(':')[1]);
     if (inRole.length) {
       const inTree = treeNames.filter((s) => inRole.includes(s));
-      const best = pickSpec(cls, inTree.length ? inTree : inRole, p.gearInfo?.g);
+      const best = pickSpec(cls, inTree.length ? inTree : inRole, p.gearInfo?.g, fac);
       if (best) return { key: `${cls}:${best}`, from: 'role' };
     }
   }
-  const best = pickSpec(cls, treeNames, p.gearInfo?.g);
+  const best = pickSpec(cls, treeNames, p.gearInfo?.g, fac);
   if (!best) return null;
   return { key: `${cls}:${best}`, from: byTree ? 'talents' : 'gear' };
 }
@@ -143,13 +150,22 @@ function slotResult(slot, list, item, seen, levelOf) {
 // The lists only change with a new bis-lists.json (a restart), so build each spec + faction pair once.
 const usableCache = new Map();
 function usableLists(specKey, factionType) {
-  const other = { HORDE: '(Alliance)', ALLIANCE: '(Horde)' }[factionType];
-  const cacheKey = `${specKey}|${other || ''}`;
+  const otherCode = { HORDE: 'A', ALLIANCE: 'H' }[factionType];
+  const otherTag = { HORDE: '(Alliance)', ALLIANCE: '(Horde)' }[factionType];
+  const cacheKey = `${specKey}|${otherCode || ''}`;
   let lists = usableCache.get(cacheKey);
   if (!lists) {
     lists = {};
-    for (const [s, list] of Object.entries(LISTS.specs[specKey].slots)) {
-      const usable = other ? list.filter((o) => !LISTS.items[o[0]]?.[2].includes(other)) : list;
+    for (const [s, list] of Object.entries(LISTS.specs[specKey]?.slots || {})) {
+      const usable = otherCode
+        ? list.filter((o) => {
+            const it = LISTS.items[o[0]];
+            if (!it) return true;
+            if (it[4] === otherCode) return false;
+            if (otherTag && it[2]?.includes(otherTag)) return false;
+            return true;
+          })
+        : list;
       if (usable.length) lists[s] = usable;
     }
     usableCache.set(cacheKey, lists);
@@ -162,8 +178,8 @@ function analyze(p, levelOf = () => null) {
   if ((p.data?.level ?? 0) < MIN_LEVEL || !Array.isArray(p.gearInfo?.g)) return null;
   const spec = specFor(p);
   if (!spec) return null;
-  // Quest rewards of the other faction ("Quest (Alliance) — Ironforge") are out of reach: skip them.
-  const lists = usableLists(spec.key, p.data.factionType);
+  // Filter out opposite-faction items (tagged 'A'/'H' or '(Alliance)'/'(Horde)' in bis-lists.json).
+  const lists = usableLists(spec.key, factionTypeOf(p));
   const worn = wornBySlot(p.gearInfo.g);
   const seen = new Set(p.gearSeen || []);
   const out = {};
@@ -232,13 +248,14 @@ function coverage(p, levelOf = () => null) {
 function roleFit(p) {
   const cls = String(p.data?.className || '').toLowerCase();
   const gear = p.gearInfo?.g;
+  const fac = factionTypeOf(p);
   const scores = { tank: 0, healer: 0, dps: 0 };
   for (const key of Object.keys(LISTS.specs)) {
     if (!key.startsWith(`${cls}:`)) continue;
     const spec = key.split(':')[1] || '';
     const role = (spec === 'protection' || spec === 'feral_tank') ? 'tank'
       : (spec === 'holy' || spec === 'discipline' || spec === 'restoration') ? 'healer' : 'dps';
-    const s = fit(key, gear);
+    const s = fit(key, gear, fac);
     if (s > scores[role]) scores[role] = s;
   }
   return scores;

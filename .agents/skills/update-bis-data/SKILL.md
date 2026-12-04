@@ -1,0 +1,123 @@
+---
+name: update-bis-data
+description: >-
+  Scrape, merge, faction-tag, and validate World of Warcraft: Forever Pre-Raid BiS
+  data from wowtbc.gg (primary) and wowhead.com/forever (secondary) into
+  public/planner-data.json and src/bis-lists.json. Use this skill whenever the user
+  asks to refresh, update, re-scrape, audit, or troubleshoot BiS gear lists,
+  Wowhead vs. wowtbc.gg discrepancies, or Horde/Alliance item faction filtering.
+---
+
+# Updating WoW: Forever BiS Data
+
+This project combines two public World of Warcraft: Forever BiS data sources into two synchronized static JSON catalogs using zero third-party Python dependencies (Python 3 standard library only):
+
+- **Output 1:** `public/planner-data.json` — full item stats, locations, faction tags, enchants, and ranked options for the **Planning** tab (`public/planning.js`).
+- **Output 2:** `src/bis-lists.json` — slim `[wowId, delta]` slot rankings and `[name, quality, location, droppedBy, factionCode?]` tuples for the **Gear** tab and Roster Pre-BiS column (`src/gear.js`).
+
+## Data Sources & Merge Policy
+
+1. **Primary source — `wowtbc.gg` (30 specs):**
+   - Scraped directly from Gatsby JSON endpoints:
+     `https://wowtbc.gg/page-data/warcraftforever/bis-list/<slug>/page-data.json`
+   - Supplies the primary `#1` BiS ranking, `% vs BiS` sim deltas, structured item stats, drop locations, enchants, and `paladin:shockadin` (which Wowhead lacks).
+2. **Secondary source — `wowhead.com/forever` (29 specs):**
+   - Scraped via `WH.markup.printHtml(...)` BBCode tables and `WH.Gatherer.addData(3, ...)` metadata from `https://www.wowhead.com/forever/guide/classes/<class>/<spec>/bis-gear` (parsed by `scripts/compare-wowhead-bis.py`).
+   - `hunter/survival/bis-gear` splits `[tab name="Melee Weaving"]` -> `hunter:survival` and `[tab name="Full Melee"]` -> `hunter:survival_melee`.
+3. **Item metadata fallback — Wowhead Forever XML:**
+   - Any item patched in from Wowhead that is absent from `wowtbc.gg`'s `gearData` is enriched via `https://www.wowhead.com/forever/item=<id>&xml` (extracting ilvl, quality, bind, stats, green `Equip:`/`Use:` lines, reputation requirements, and class/faction restrictions).
+4. **Combine Rules (in `scripts/update-bis-data.py`):**
+   - **Keep `wowtbc.gg` as primary `#1`:** Existing rankings and deltas are preserved.
+   - **Mirror Horde/Alliance faction twins (`FACTION_TWINS`):** On dual-faction classes (all classes except Paladin and Shaman), whenever a slot includes one side of a verified faction pair (e.g., `Theramore` <-> `Darkspear`/`Raider`, `Sageclaw` <-> `Mindfang`, `Ironbark Staff` `20069` <-> `20220`, `Premier Grand Marshal` <-> `Premier High Warlord`, `Songstone of Ironforge` <-> `Eye of Orgrimmar`), the opposite-faction twin is inserted adjacent at the exact same tier and delta.
+   - **Patch missing Wowhead BiS entries:** Items marked BiS on Wowhead that are absent from `wowtbc.gg`'s slot list (e.g., situational/AoE BiS like `Deep Jungle Rifle` on `hunter:marksmanship`, `Bloodseeker` on `hunter:beast_mastery`, plus Forever items absent from `wowtbc.gg` such as `Raider` gloves and `Signet of Brilliance` rings) are inserted immediately after `#1` (and any faction twin of `#1`) with `tier: "bis"`, `delta: 0`, `wowheadBis: true`, and a descriptive note.
+   - **Skip known bad/unmatchable Wowhead IDs:**
+     - `STALE_CLASSIC_T05_IDS`: Classic Era Tier 0.5 item IDs occasionally linked by Wowhead authors (`21995`, `22008`, `22011`, `22061`, `22077`) that duplicate WoW: Forever Tier 0.5 pieces.
+     - `RANDOM_ENCHANT_GREEN_IDS`: Random-suffix World BoE greens (`Master's ...`, `High Councillor's ...`, `Lunar Wand`) whose base IDs have no fixed stats and cannot be reliably matched against Blizzard's `/equipment` API.
+   - **Tag existing alts:** Existing `wowtbc.gg` alternatives that Wowhead considers BiS are tagged `wowheadBis: true` and annotated `· Wowhead BiS`.
+   - **Authoritative faction tagging:** Every faction-restricted item receives `"faction": "horde" | "alliance"` in `public/planner-data.json` and `"H" | "A"` as the 5th element of `items[wowId]` in `src/bis-lists.json` (omitted when neutral). Neutral shared-rep items (`Stormpike Guard / Frostwolf Clan`, `Silverwing Sentinels / Warsong Outriders`), neutral world drops (`The Lion Horn of Stormwind`, `Medallion of Grand Marshal Morris`), and dual-faction UBRS quest rewards (`Blackhand's Breadth`, `Eye of the Beast`) remain untagged.
+
+## Step-by-Step Procedure
+
+### 1. Run a Full Live Scrape, Merge, and Export
+
+Run from the repository root (requires outbound HTTPS access to `wowtbc.gg` and `www.wowhead.com`):
+
+```bash
+python3 scripts/update-bis-data.py --cache-dir /tmp/wow-forever-bis-cache
+```
+
+Useful flags:
+- `--dry-run` — run the full scrape and print the merge summary without modifying `public/planner-data.json` or `src/bis-lists.json`.
+- `--offline /tmp/wow-forever-bis-cache` — re-run the merge and export offline after tweaking `FACTION_TWINS`, `STALE_CLASSIC_T05_IDS`, or `determine_faction()` without re-fetching from the web.
+
+### 2. Optional: Audit Wowhead vs. `wowtbc.gg` Discrepancies
+
+To inspect raw differences between the two sources before or after an update:
+
+```bash
+python3 scripts/compare-wowhead-bis.py \
+  --out /tmp/wow-forever-bis-cache/wowhead-audit.json \
+  --report /tmp/wow-forever-bis-cache/bis-diff.md
+```
+
+Limit to a single spec with `--spec hunter:marksmanship`.
+
+### 3. Validate the Generated Data
+
+Always run this validation check after updating the catalogs to verify zero empty faction slots, zero missed faction tags, and 100% sync between both JSON files:
+
+```bash
+python3 - << 'EOF'
+import json, re
+
+pd = json.load(open("public/planner-data.json"))
+bl = json.load(open("src/bis-lists.json"))
+items = pd["items"]
+
+# 1. Spec & slot parity between Planning and Gear catalogs
+assert set(pd["bisLists"].keys()) == set(bl["specs"].keys()), "Spec keys out of sync!"
+for sk in pd["bisLists"]:
+    assert set(pd["bisLists"][sk].keys()) == set(bl["specs"][sk]["slots"].keys()), f"Slots differ on {sk}"
+
+# 2. Zero empty slots after Horde or Alliance filtering
+for sk, slots in pd["bisLists"].items():
+    cls = sk.split(":")[0]
+    for fac in ("horde", "alliance"):
+        if (cls == "paladin" and fac == "horde") or (cls == "shaman" and fac == "alliance"):
+            continue
+        for slot, sd in slots.items():
+            vis = [o for o in sd["options"] if items[o["itemId"]].get("faction") in (None, fac)]
+            assert vis, f"Empty slot after {fac} filtering: {sk}:{slot}"
+
+# 3. Check neutral items for any unexpected faction keywords
+kw = re.compile(r"\b(horde|alliance|theramore|darkspear|raider |high warlord|grand marshal|field marshal|warlord's|marshal's|legionnaire|knight-captain|knight-champion|outrider|sentinel's|highlander|defiler|stormpike|frostwolf|ironforge|orgrimmar|stormwind|silverwing|warsong|luminous|linkmail)\b", re.I)
+neutral_hits = [
+    (it["wowId"], it["name"], it["location"])
+    for it in items.values()
+    if not it.get("faction") and kw.search(f"{it['name']} | {it['location']} | {it.get('note','')}")
+]
+print(f"OK: {len(pd['bisLists'])} specs, {len(items)} items synced, 0 empty faction slots.")
+print(f"Neutral items matching faction keywords ({len(neutral_hits)}) — confirm all are shared/neutral:")
+for row in neutral_hits:
+    print(" ", row)
+EOF
+```
+
+### 4. Verify Application Faction Filtering & Tests
+
+If Node.js is available in the environment, verify syntax and unit tests:
+
+```bash
+node --check src/gear.js public/planning.js
+npm run test:health
+```
+
+Verify faction filtering manually or via unit script:
+- **Backend (`src/gear.js`):** `usableLists(specKey, 'HORDE')` excludes every item with `items[id][4] === 'A'` or `'(Alliance)'`; `usableLists(specKey, 'ALLIANCE')` excludes `'H'` and `'(Horde)'`.
+- **Frontend (`public/planning.js`):** `getSpecBis`, `analyzeCharacterEquipment`, `buildPartyLootMap`, `renderDrawer`, and class dropdowns filter by `activeFactionFor(char)` / `gState.guildInfo.factionType`.
+
+## Maintaining the Pipeline for Future Updates
+
+- **New WoW: Forever phase or raid tier:** Update `pre-raid` in `scrape_wowtbc_all()` (or add a `--phase` argument if `wowtbc.gg` adds Phase 2 / MC / BWL lists) and update `SPEC_URL_MAP` in `scripts/compare-wowhead-bis.py` if Wowhead adds new guide URLs.
+- **New Horde/Alliance faction twins:** Append `(alliance_wow_id, horde_wow_id)` pairs to `FACTION_TWINS` in `scripts/update-bis-data.py` and re-run with `--offline` to verify.
+- **New stale Classic IDs linked on Wowhead:** Add the Classic Era item ID to `STALE_CLASSIC_T05_IDS` in `scripts/update-bis-data.py` so it does not duplicate the reworked WoW: Forever item.

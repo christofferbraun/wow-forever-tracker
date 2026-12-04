@@ -227,8 +227,56 @@
     return m ? m[1] : '';
   }
 
-  function analyzeCharacterEquipment(classId, specId, equippedMap, seenEquipment) {
-    const bis = BIS_LISTS[`${classId}:${specId}`] || {};
+  function normalizeFaction(raw) {
+    const s = String(raw || '').trim().toLowerCase();
+    if (s === 'horde' || s === 'h') return 'horde';
+    if (s === 'alliance' || s === 'a') return 'alliance';
+    return null;
+  }
+
+  function getGuildFaction() {
+    return normalizeFaction(gState?.guildInfo?.factionType || gState?.guildInfo?.faction);
+  }
+
+  function activeFactionFor(charOrMember) {
+    const explicit = normalizeFaction(charOrMember?.faction || charOrMember?.factionType);
+    if (explicit) return explicit;
+    const cls = CLASSES[charOrMember?.classId];
+    if (cls && cls.faction && cls.faction !== 'both') return cls.faction;
+    return getGuildFaction();
+  }
+
+  function isItemAllowedForFaction(item, faction) {
+    if (!item || !item.faction || !faction) return true;
+    return item.faction === faction;
+  }
+
+  function filterBisForFaction(rawBis, faction) {
+    if (!rawBis || !faction) return rawBis || {};
+    const out = {};
+    for (const [slotId, slotDef] of Object.entries(rawBis)) {
+      if (!slotDef || !Array.isArray(slotDef.options)) continue;
+      const filteredOpts = slotDef.options.filter((opt) => isItemAllowedForFaction(ITEMS[opt.itemId], faction));
+      out[slotId] = {
+        ...slotDef,
+        options: filteredOpts.length ? filteredOpts : slotDef.options,
+      };
+    }
+    return out;
+  }
+
+  function getAllowedClasses(keepClassId = null) {
+    const gf = getGuildFaction();
+    return Object.values(CLASSES).filter(
+      (c) => !gf || c.faction === 'both' || c.faction === gf || c.id === keepClassId,
+    );
+  }
+
+  function analyzeCharacterEquipment(classId, specId, equippedMap, seenEquipment, faction = null) {
+    const effFaction = normalizeFaction(faction)
+      || (CLASSES[classId]?.faction !== 'both' ? CLASSES[classId]?.faction : null)
+      || getGuildFaction();
+    const bis = filterBisForFaction(BIS_LISTS[`${classId}:${specId}`] || {}, effFaction);
     const equippedObj = equippedMap && typeof equippedMap === 'object' ? equippedMap : {};
     const equippedList = Object.values(equippedObj).filter(Boolean);
     const seenList = mergeSeenEquipment(seenEquipment, equippedObj);
@@ -372,6 +420,7 @@
     name,
     slug = null,
     nickname = '',
+    faction = null,
     classId,
     specId,
     isYou = false,
@@ -389,6 +438,7 @@
       name: name || (isYou ? 'You' : cls.name),
       slug: slug || null,
       nickname: nickname || '',
+      faction: normalizeFaction(faction),
       classId: cls.id,
       specId: resolvedSpecId,
       isYou: Boolean(isYou),
@@ -542,7 +592,7 @@
   // DATA RESOLUTION HELPERS
   // =========================================================================
   function getSpecBis(char) {
-    return BIS_LISTS[`${char.classId}:${char.specId}`] || {};
+    return filterBisForFaction(BIS_LISTS[`${char.classId}:${char.specId}`] || {}, activeFactionFor(char));
   }
 
   function getSlotLabelForChar(slotId, classId) {
@@ -696,7 +746,7 @@
 
   function refreshMemberEquipmentAnalysis(member) {
     member.seenEquipment = mergeSeenEquipment(member.seenEquipment, member.equipped);
-    const analysis = analyzeCharacterEquipment(member.classId, member.specId, member.equipped, member.seenEquipment);
+    const analysis = analyzeCharacterEquipment(member.classId, member.specId, member.equipped, member.seenEquipment, activeFactionFor(member));
     member.autoCollected = analysis.autoCollected;
     member.slotMatchInfo = analysis.slotInfo;
     member.equippedBisItemIds = analysis.equippedBisItemIds;
@@ -712,7 +762,7 @@
   }
 
   function getMemberProgress(member) {
-    const bis = BIS_LISTS[`${member.classId}:${member.specId}`] || {};
+    const bis = getSpecBis(member);
     let total = 0;
     let done = 0;
     for (const s of SLOTS) {
@@ -727,7 +777,7 @@
   function buildPartyLootMap(partyMembers) {
     const map = new Map();
     for (const member of partyMembers) {
-      const bis = BIS_LISTS[`${member.classId}:${member.specId}`] || {};
+      const bis = getSpecBis(member);
       for (const s of SLOTS) {
         const slotDef = bis[s.id];
         if (!slotDef || !slotDef.options || slotDef.options.length === 0) continue;
@@ -1000,11 +1050,13 @@
       const seenEquipment = mergeSeenEquipment(gState.seenCache[memberId], equipped, incomingSeen);
       gState.seenCache[memberId] = seenEquipment;
 
+      const memberFaction = normalizeFaction(d.factionType || d.faction || playersRes?.guild?.factionType || playersRes?.guild?.faction);
       const member = {
         id: memberId,
         slug: p.slug,
         name: fullName,
         nickname: p.nickname || '',
+        faction: memberFaction,
         level: d.level ?? gc?.level ?? 0,
         rank: p.rank,
         rankName: p.rankName || '',
@@ -1044,12 +1096,13 @@
       if (!live) continue;
       if (!c.slug) c.slug = live.slug;
       if (!c.nickname && live.nickname) c.nickname = live.nickname;
+      if (!c.faction && live.faction) c.faction = live.faction;
       if (live.equipmentSynced) {
         c.equipped = { ...live.equipped };
         c.seenEquipment = mergeSeenEquipment(c.seenEquipment, live.equipped, live.seenEquipment);
       }
       // Merge auto-detected BiS (from worn + permanent seenIds) + server-saved manual check-offs + pending
-      const analysis = analyzeCharacterEquipment(c.classId, c.specId, c.equipped, c.seenEquipment);
+      const analysis = analyzeCharacterEquipment(c.classId, c.specId, c.equipped, c.seenEquipment, activeFactionFor(c));
       const sp = serverPlanning[c.slug];
       const merged = { ...analysis.autoCollected };
       if (sp?.manual) {
@@ -1092,6 +1145,7 @@
         name: g.name,
         region: g.region || 'us',
         faction: g.faction || '',
+        factionType: normalizeFaction(g.factionType || g.faction),
         ruleset: g.ruleset || 'WoW Forever',
         totalCount: allMembers.length,
         syncedCount,
@@ -1099,6 +1153,7 @@
         name: 'Tracked Roster',
         region: 'us',
         faction: '',
+        factionType: null,
         ruleset: 'WoW Forever',
         totalCount: allMembers.length,
         syncedCount,
@@ -1132,7 +1187,10 @@
   function renderHeaderAndBadges(masterMap) {
     if (BIS_META) {
       const when = BIS_META.scrapedAt ? ` · Updated ${new Date(BIS_META.scrapedAt).toLocaleDateString()}` : '';
-      $('pl-subtitle').textContent = `${formatPhaseLabel(BIS_META.phase)} (wowtbc.gg) · All ${BIS_META.specCount} Specs · Enchants & Group Loot Aggregator${when}`;
+      const srcLabel = BIS_META.secondarySource ? 'wowtbc.gg + Wowhead' : 'wowtbc.gg';
+      const fac = getGuildFaction();
+      const facLabel = fac ? ` · ${fac[0].toUpperCase() + fac.slice(1)}` : '';
+      $('pl-subtitle').textContent = `${formatPhaseLabel(BIS_META.phase)} (${srcLabel})${facLabel} · All ${BIS_META.specCount} Specs · Enchants & Group Loot Aggregator${when}`;
     }
 
     $('pl-badge-chars').textContent = String(state.roster.length);
@@ -1237,7 +1295,7 @@
           char.collected = {};
           renderAll();
         },
-      }, Object.values(CLASSES).map((c) => h('option', { value: c.id }, c.name)));
+      }, getAllowedClasses(char.classId).map((c) => h('option', { value: c.id }, c.name)));
       classSel.value = char.classId;
 
       const specSel = h('select.pl-select', {
@@ -1343,7 +1401,7 @@
     const { cls, spec } = getClassSpec(char.classId, char.specId);
     const role = ROLES[spec.role];
     const prog = getCharProgress(char);
-    const equipAnalysis = analyzeCharacterEquipment(char.classId, char.specId, char.equipped, char.seenEquipment);
+    const equipAnalysis = analyzeCharacterEquipment(char.classId, char.specId, char.equipped, char.seenEquipment, activeFactionFor(char));
 
     const rows = [];
     for (const s of SLOTS) {
@@ -1712,7 +1770,7 @@
             const nextVal = !e.char.collected[e.slotId];
             e.char.collected[e.slotId] = nextVal;
             if (e.char.slug) {
-              const eq = analyzeCharacterEquipment(e.char.classId, e.char.specId, e.char.equipped, e.char.seenEquipment);
+              const eq = analyzeCharacterEquipment(e.char.classId, e.char.specId, e.char.equipped, e.char.seenEquipment, activeFactionFor(e.char));
               setTrackedSlotCollected(e.char.slug, e.slotId, nextVal, eq.autoCollected);
             }
             renderAll();
@@ -2259,7 +2317,7 @@
       onchange: (e) => { gState.rosterClassFilter = e.target.value; renderGuildView(); },
     }, [
       h('option', { value: 'all' }, 'All Classes'),
-      ...Object.values(CLASSES).map((c) => h('option', { value: c.id }, c.name)),
+      ...getAllowedClasses(gState.rosterClassFilter !== 'all' ? gState.rosterClassFilter : null).map((c) => h('option', { value: c.id }, c.name)),
     ]);
     classFilterSel.value = gState.rosterClassFilter;
 
@@ -2271,6 +2329,7 @@
         name: m.name,
         slug: m.slug || null,
         nickname: m.nickname || '',
+        faction: m.faction || null,
         classId: m.classId,
         specId: m.specId,
         isYou: hasMine ? Boolean(m.slug && mySlugs.has(m.slug)) : idx === 0,
@@ -2460,7 +2519,7 @@
     $('pl-drawer-title').textContent = `${slotLabel} — BiS & Alternatives`;
 
     const { slotDef, selectedOpt, enchant } = resolved;
-    const equipAnalysis = analyzeCharacterEquipment(char.classId, char.specId, char.equipped, char.seenEquipment);
+    const equipAnalysis = analyzeCharacterEquipment(char.classId, char.specId, char.equipped, char.seenEquipment, activeFactionFor(char));
     const slotMatch = equipAnalysis.slotInfo[slotId];
 
     const nodes = [];
@@ -2640,12 +2699,13 @@
     });
 
     $('pl-add-member').addEventListener('click', () => {
-      const classKeys = Object.keys(CLASSES);
+      const classKeys = getAllowedClasses().map((c) => c.id);
       const used = new Set(state.roster.map((c) => c.classId));
       const nextClass = classKeys.find((k) => !used.has(k)) || classKeys[state.roster.length % classKeys.length];
       const nextSpec = Object.keys(CLASSES[nextClass].specs)[0];
       state.roster.push(createCharacter({
         name: state.roster.length === 0 ? 'You' : `Member ${state.roster.length + 1}`,
+        faction: getGuildFaction(),
         classId: nextClass,
         specId: nextSpec,
         isYou: state.roster.length === 0,
