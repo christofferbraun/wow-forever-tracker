@@ -34,7 +34,7 @@
 
   const item = (id) => data.items[id] || null;
   const slotName = (s) => data.slotNames[s.s] || s.s;
-  const delta = (d) => (d ? `${d > 0 ? '+' : '−'}${Math.abs(d)}%` : '±0%');
+  const delta = (d) => (d === '??' ? '??%' : (d ? `${d > 0 ? '+' : '−'}${Math.abs(d)}%` : '±0%'));
 
   /** Slot state for the progress bar and the badge. */
   function state(s) {

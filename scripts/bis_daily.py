@@ -1,0 +1,1170 @@
+"""Deeper Forever sources, stat-weight scores, and set-bonus ranking.
+
+Used by scripts/update-bis-data.py. Standard library only.
+Never reads a Classic item page to fill a Forever item's stats.
+"""
+
+import datetime
+import html as html_lib
+import json
+import re
+from urllib.parse import quote
+
+FETCH = None
+
+WEIGHTS_URL = "https://swingtimer.com/data/answers/stat-weights.json"
+ENDGAME_ROOT = "https://endgametools.com/en/wow-forever/bis"
+FOREVERDB_SETS = "https://foreverdb.net/sets"
+FOREVERDB_NEWS = "https://foreverdb.net/news"
+WIKI_API = "https://warcraft.wiki.gg/api.php"
+ICY_ROOT = "https://www.icy-veins.com/wow-forever"
+
+# One published Swing Timer variant per spec. Side variants are not mixed in.
+WEIGHT_VARIANT = {
+    "druid:balance": ("druid-balance", "balance"),
+    "druid:feral_dps": ("druid-feral-dps", "cat"),
+    "druid:feral_tank": ("druid-feral-tank", "bear"),
+    "druid:restoration": ("druid-restoration", "resto"),
+    "hunter:beast_mastery": ("hunter-beast-mastery", "bm"),
+    "hunter:marksmanship": ("hunter-marksmanship", "mm"),
+    "hunter:survival": ("hunter-survival", "weave"),
+    "hunter:survival_melee": ("hunter-survival", "sv"),
+    "mage:arcane": ("mage-arcane", "arcane"),
+    "mage:fire": ("mage-fire", "fire"),
+    "mage:frost": ("mage-frost", "frost"),
+    "paladin:holy": ("paladin-holy", "holy"),
+    "paladin:protection": ("paladin-protection", "prot"),
+    "paladin:retribution": ("paladin-retribution", "ret"),
+    "paladin:shockadin": ("paladin-retribution", "shockadin"),
+    "priest:discipline": ("priest-discipline", "disc"),
+    "priest:holy": ("priest-holy", "holy"),
+    "priest:shadow": ("priest-shadow", "shadow"),
+    "rogue:assassination": ("rogue-assassination", "mut"),
+    "rogue:combat": ("rogue-combat", "combat"),
+    "rogue:subtlety": ("rogue-subtlety", "sub"),
+    "shaman:elemental": ("shaman-elemental", "ele"),
+    "shaman:enhancement": ("shaman-enhancement", "enh"),
+    "shaman:restoration": ("shaman-restoration", "resto"),
+    "warlock:affliction": ("warlock-affliction", "aff"),
+    "warlock:demonology": ("warlock-demonology", "demo"),
+    "warlock:destruction": ("warlock-destruction", "destro"),
+    "warrior:arms": ("warrior-arms", "arms"),
+    "warrior:fury": ("warrior-fury", "fury"),
+    "warrior:protection": ("warrior-protection", "prot"),
+}
+
+ENDGAME_SLUG = {
+    "druid:balance": "druid-balance",
+    "druid:feral_dps": "druid-feral-cat",
+    "druid:feral_tank": "druid-feral-tank",
+    "druid:restoration": "druid-restoration",
+    "hunter:beast_mastery": "hunter-beast-mastery",
+    "hunter:marksmanship": "hunter-marksmanship",
+    "hunter:survival": "hunter-survival",
+    "mage:arcane": "mage-arcane",
+    "mage:fire": "mage-fire",
+    "mage:frost": "mage-frost",
+    "paladin:holy": "paladin-holy",
+    "paladin:protection": "paladin-protection",
+    "paladin:retribution": "paladin-retribution",
+    "priest:discipline": "priest-discipline",
+    "priest:holy": "priest-holy",
+    "priest:shadow": "priest-shadow",
+    "rogue:assassination": "rogue-assassination",
+    "rogue:combat": "rogue-combat",
+    "rogue:subtlety": "rogue-subtlety",
+    "shaman:elemental": "shaman-elemental",
+    "shaman:enhancement": "shaman-enhancement",
+    "shaman:restoration": "shaman-restoration",
+    "warlock:affliction": "warlock-affliction",
+    "warlock:demonology": "warlock-demonology",
+    "warlock:destruction": "warlock-destruction",
+    "warrior:arms": "warrior-arms",
+    "warrior:fury": "warrior-fury",
+    "warrior:protection": "warrior-protection",
+}
+
+# Use-effect averaging. These are fight assumptions, not stat weights, and any
+# score that uses them is marked as an estimate.
+ASSUMPTIONS = {"fight_seconds": 300, "casts_per_second": 0.5, "proc_chance": 0.02}
+
+ARMOR_SLOTS = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"]
+ENDGAME_SLOT = {
+    "head": "head", "neck": "neck", "shoulder": "shoulders", "back": "back",
+    "chest": "chest", "wrist": "wrists", "hands": "hands", "waist": "waist",
+    "legs": "legs", "feet": "feet", "finger": "rings", "trinket": "trinkets",
+}
+
+PLAIN_STATS = [
+    (r"\+(\d+(?:\.\d+)?)\s*(?:Strength|\bStr\b)", "str"),
+    (r"\+(\d+(?:\.\d+)?)\s*(?:Agility|\bAgi\b)", "agi"),
+    (r"\+(\d+(?:\.\d+)?)\s*(?:Stamina|\bSta\b)", "sta"),
+    (r"\+(\d+(?:\.\d+)?)\s*(?:Intellect|\bInt\b)", "int"),
+    (r"\+(\d+(?:\.\d+)?)\s*(?:Spirit|\bSpi\b)", "spi"),
+    (r"\+(\d+(?:\.\d+)?)\s*(?:Ranged Attack Power|Ranged AP)", "rap"),
+    (r"\+(\d+(?:\.\d+)?)\s*(?:Feral Attack Power|Feral AP)", "ap"),
+    (r"\+(\d+(?:\.\d+)?)\s*(?:Attack Power|\bAP\b)", "ap"),
+    (r"\+(\d+(?:\.\d+)?)\s*(?:Spell Healing|Healing(?: Power)?)", "heal"),
+    (r"\+(\d+(?:\.\d+)?)\s*(?:Spell Damage|Spell Power)", "sp"),
+    (r"\+(\d+(?:\.\d+)?)\s*(?:MP5|mana per 5(?: sec\.?)?)", "mp5"),
+    (r"\+(\d+(?:\.\d+)?)%\s*(?:Spell Crit)", "spellCrit"),
+    (r"\+(\d+(?:\.\d+)?)%\s*(?:Spell Hit)", "spellHit"),
+    (r"\+(\d+(?:\.\d+)?)%\s*(?:Crit)", "crit"),
+    (r"\+(\d+(?:\.\d+)?)%\s*(?:Hit)", "hit"),
+    (r"\+(\d+(?:\.\d+)?)%\s*(?:Haste)", "haste"),
+    (r"\+(\d+(?:\.\d+)?)%\s*(?:Dodge)", "dodge"),
+    (r"\+(\d+(?:\.\d+)?)%\s*(?:Parry)", "parry"),
+    (r"\+(\d+(?:\.\d+)?)\s*(?:Defense)", "defense"),
+]
+
+
+def configure(fetch):
+    global FETCH
+    FETCH = fetch
+
+
+def _get(url, cache, timeout=25):
+    if _classic_url(url):
+        return {"status": 0, "body": None, "changed": False, "entry": {}, "error": "classic url blocked"}
+    return FETCH(url, cache=cache, timeout=timeout)
+
+
+def _classic_url(url: str) -> bool:
+    low = (url or "").lower()
+    if "wowhead.com" in low and "/forever" not in low and "forever" not in low:
+        return True
+    return any(bit in low for bit in ("static-classic", "wowhead.com/classic", "wowhead.com/wotlk", "wowhead.com/tbc"))
+
+
+def _num(value):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _today_from(entry, fallback):
+    return (entry or {}).get("readOn") or fallback
+
+
+def load_weights(cache, saved):
+    """Published Swing Timer weights. Returns (by_spec, changed, meta, saved_out).
+
+    Pass cache=None to reuse `saved` without a request (offline rebuilds).
+    """
+    if cache is None:
+        result = {"status": 304, "body": None, "changed": False, "entry": {"readOn": saved.get("readOn")}}
+    else:
+        result = _get(WEIGHTS_URL, cache, timeout=40)
+    payload = None
+    changed = bool(result.get("changed"))
+    if result.get("status") == 200 and result.get("body"):
+        payload = json.loads(result["body"])
+    elif saved.get("rawBuilt"):
+        payload = saved
+        changed = False
+    else:
+        return {}, changed, {"url": WEIGHTS_URL, "readOn": None, "error": result.get("error") or result.get("status")}, saved
+    by_spec = {}
+    builds = payload.get("builds") or saved.get("builds") or []
+    for spec, (spec_id, variant) in WEIGHT_VARIANT.items():
+        match = next((b for b in builds if b.get("specId") == spec_id and b.get("variantId") == variant), None)
+        if not match or not match.get("weights"):
+            continue
+        weights = {}
+        for row in match["weights"]:
+            if row.get("key") and row.get("relative") is not None:
+                weights[row["key"]] = _num(row["relative"])
+        if not weights:
+            continue
+        by_spec[spec] = {
+            "weights": weights,
+            "reference": match.get("reference") or "",
+            "engine": match.get("engine") or "",
+            "variant": variant,
+            "build": match.get("build") or "",
+        }
+    meta = {
+        "url": WEIGHTS_URL,
+        "readOn": _today_from(result.get("entry"), saved.get("readOn")),
+        "computed": (payload.get("meta") or {}).get("computed") or saved.get("computed"),
+        "specCount": len(by_spec),
+    }
+    saved_out = {
+        "rawBuilt": True,
+        "readOn": meta["readOn"],
+        "computed": meta["computed"],
+        "builds": [
+            {
+                "specId": b.get("specId"),
+                "variantId": b.get("variantId"),
+                "reference": b.get("reference"),
+                "engine": b.get("engine"),
+                "build": b.get("build"),
+                "weights": b.get("weights"),
+            }
+            for b in builds
+            if (b.get("specId"), b.get("variantId")) in {(s, v) for s, v in WEIGHT_VARIANT.values()}
+        ],
+    }
+    return by_spec, changed, meta, saved_out
+
+
+def price_line(text, weights, reference, assumptions=None):
+    """Price one effect or set-bonus sentence.
+
+    Returns (value, estimate, recognized). recognized is False when the line
+    has an effect this model cannot price. Resist, armor, movement, energy
+    and rage are recognized and worth 0 — they are not Classic stand-ins.
+    """
+    assumptions = assumptions or ASSUMPTIONS
+    line = re.sub(r"^\(\d+\)\s*", "", (text or "").strip())
+    if not line:
+        return 0.0, False, True
+    low = line.lower()
+    if re.search(r"once per|\bcooldown\b", low) and re.search(r"spirit", low):
+        return 0.0, False, False
+    estimate = False
+    value = 0.0
+    priced = False
+
+    def add(stat, amount, est=False):
+        nonlocal value, priced, estimate
+        if stat in weights and amount:
+            value += amount * weights[stat]
+            priced = True
+            estimate = estimate or est
+
+    heal_key = "heal" if "heal" in weights else None
+    spell_key = "sp" if "sp" in weights else ("heal" if reference == "heal" and "heal" in weights else None)
+    crit_key = "spellCrit" if reference in ("sp", "heal") and "spellCrit" in weights else "crit"
+    hit_key = "spellHit" if reference in ("sp", "heal") and "spellHit" in weights else "hit"
+
+    m = re.search(r"(\d+(?:\.\d+)?)%\s*chance\s+on\s+(?:successful\s+)?spell\s*cast\s+to\s+increase\s+(?:your\s+)?spirit\s+by\s+(\d+)\s+for\s+(\d+)\s+sec", line, re.I)
+    if m:
+        if not (assumptions["casts_per_second"] > 0):
+            return 0.0, False, False
+        chance = _num(m.group(1)) / 100
+        uptime = 1 - pow(2.718281828, -assumptions["casts_per_second"] * chance * _num(m.group(3)))
+        add("spi", _num(m.group(2)) * uptime, est=True)
+        return value, True, True
+
+    if re.search(r"\bresist", low) or re.search(r"\barmor\b", low) or "movement speed" in low:
+        # Still pick up a real stat printed beside it.
+        pass_through = True
+    else:
+        pass_through = False
+
+    if re.match(r"\s*use:", line, re.I):
+        estimate = True
+        used = False
+        fight = assumptions["fight_seconds"] or 300
+        casts = assumptions["casts_per_second"] or 0
+        for rx, stat, scale in (
+            (r"increases spirit by (\d+) for (\d+) sec", "spi", "window"),
+            (r"increases attack power by (\d+) for (\d+) sec", "ap", "window"),
+            (r"(?:increase|increases) your agility by (\d+) for (\d+) sec", "agi", "window"),
+            (r"healing done[^.]*?by up to (\d+) for (\d+) sec", "heal", "window"),
+            (r"(?:spell power|spell damage|damage and healing)[^.]*?by (?:up to )?(\d+) for (\d+) sec", spell_key, "window"),
+            (r"spell hit chance by (\d+(?:\.\d+)?)% for (\d+) sec", "spellHit", "window"),
+            (r"critical strike chance.*?by (\d+(?:\.\d+)?)% for (\d+) sec", crit_key, "window"),
+            (r"chance to dodge by (\d+(?:\.\d+)?)% for (\d+) sec", "dodge", "window"),
+        ):
+            mm = re.search(rx, line, re.I)
+            if mm and stat:
+                amount = _num(mm.group(1)) * _num(mm.group(2)) / fight
+                add(stat, amount, est=True)
+                used = True
+        mm = re.search(r"restores (\d+) mana every (\d+) sec for (\d+) sec", line, re.I)
+        if mm:
+            mana = _num(mm.group(1)) * (_num(mm.group(3)) / max(1, _num(mm.group(2))))
+            add("mp5", mana / (fight / 5), est=True)
+            used = True
+        mm = re.search(r"restoring (\d+) mana over", line, re.I)
+        if mm:
+            add("mp5", _num(mm.group(1)) / (fight / 5), est=True)
+            used = True
+        if not used and not pass_through:
+            return 0.0, True, False
+        return value, estimate, True
+
+    mm = re.search(r"(\d+)\s*mana per 5", line, re.I)
+    if mm:
+        add("mp5", _num(mm.group(1)))
+        priced = True
+    mm = re.search(r"critical strike[^.%]*?by (\d+(?:\.\d+)?)%", line, re.I)
+    if mm:
+        add(crit_key, _num(mm.group(1)))
+    mm = re.search(r"\+(\d+(?:\.\d+)?)\s*spirit\b", line, re.I)
+    if mm:
+        add("spi", _num(mm.group(1)))
+    mm = re.search(r"\+(\d+(?:\.\d+)?)\s*intellect\b", line, re.I)
+    if mm:
+        add("int", _num(mm.group(1)))
+    mm = re.search(r"\+(\d+(?:\.\d+)?)\s*attack power\b", line, re.I)
+    if mm:
+        add("ap", _num(mm.group(1)))
+    mm = re.search(r"\+(\d+(?:\.\d+)?)\s*(?:ranged attack power)\b", line, re.I)
+    if mm:
+        add("rap", _num(mm.group(1)))
+    mm = re.search(r"(?:damage and )?healing[^0-9%]*?(?:by up to |\+)(\d+)", line, re.I)
+    if mm and "spirit" not in low:
+        amount = _num(mm.group(1))
+        # "damage and healing ... by up to N" is spell power. Healers price it as healing.
+        if reference == "heal" and "heal" in weights:
+            add("heal", amount)
+        elif "sp" in weights:
+            add("sp", amount)
+        elif "heal" in weights:
+            add("heal", amount)
+        priced = True
+    mm = re.search(r"spell damage[^0-9]*(\d+)", line, re.I)
+    if mm and spell_key:
+        add(spell_key, _num(mm.group(1)))
+    mm = re.search(r"(\d+(?:\.\d+)?)%\s*(spell )?hit", line, re.I)
+    if mm:
+        add("spellHit" if mm.group(2) else hit_key, _num(mm.group(1)))
+    mm = re.search(r"chance (?:on spell ?cast )?to restore (\d+) mana", line, re.I)
+    if mm and "mp5" in weights:
+        printed = re.search(r"(\d+(?:\.\d+)?)%\s*chance", line, re.I)
+        chance = _num(printed.group(1)) / 100 if printed else assumptions["proc_chance"]
+        if chance:
+            mana = _num(mm.group(1))
+            add("mp5", chance * mana * assumptions["casts_per_second"] * 5, est=not printed)
+            estimate = estimate or not printed
+    if priced or pass_through or re.search(r"\b(energy|rage)\b", low):
+        return value, estimate, True
+    if re.search(r"\b(equip|use|chance)\b", low):
+        return 0.0, False, False
+    # A bonus line we could not read at all.
+    if re.search(r"\d", line):
+        return 0.0, False, False
+    return 0.0, False, True
+
+
+def score_stats(text, weights, reference, assumptions=None):
+    """Return (score or None, estimate, unpriced snippets)."""
+    raw = (text or "").strip()
+    if not raw:
+        return None, False, ["no Forever stats"]
+    if reference in ("ap", "rap") and re.search(r"\bDPS\b", raw):
+        return None, False, ["weapon damage"]
+    effects = re.findall(
+        r"(?:Equip|Use|Chance on hit|On Hit):.*?(?=(?:Equip|Use|Chance on hit|On Hit):|$)",
+        raw,
+    )
+    body = raw
+    unpriced = []
+    estimate = False
+    total = 0.0
+    for eff in effects:
+        body = body.replace(eff, " ")
+        val, est, ok = price_line(eff, weights, reference, assumptions)
+        if not ok:
+            unpriced.append(re.sub(r"\s+", " ", eff).strip())
+        else:
+            total += val
+            estimate = estimate or est
+    if unpriced:
+        return None, estimate, unpriced
+    crit_key = "spellCrit" if reference in ("sp", "heal") else "crit"
+    hit_key = "spellHit" if reference in ("sp", "heal") else "hit"
+    for rx, key in PLAIN_STATS:
+        stat_key = {"crit": crit_key, "hit": hit_key}.get(key, key)
+        if reference == "heal" and key == "sp" and "heal" in weights and "sp" not in weights:
+            stat_key = "heal"
+        for m in re.finditer(rx, body, re.I):
+            if stat_key in weights:
+                total += _num(m.group(1)) * weights[stat_key]
+    return total, estimate, []
+
+
+def pct_text(pct, estimate, unpriced):
+    if unpriced or pct is None:
+        return "??% of BiS"
+    number = f"{pct:.1f}".rstrip("0").rstrip(".")
+    return f"{'≈' if estimate else ''}{number}% of BiS"
+
+
+def delta_from_pct(pct, unpriced):
+    if unpriced or pct is None:
+        return "??"
+    value = round(pct - 100, 1)
+    if value == int(value):
+        return int(value)
+    return value
+
+
+def _set_name(item):
+    note = item.get("note") or ""
+    m = re.search(r"(?:Part of |Set: )([^·]+)", note)
+    if m:
+        return m.group(1).strip()
+    return item.get("set") or None
+
+
+def _add_source(item, name, url, read_on):
+    if not url or not read_on:
+        return
+    sources = item.setdefault("sources", [])
+    for row in sources:
+        if row.get("url") == url:
+            row["readOn"] = read_on
+            return
+    sources.append({"name": name, "url": url, "readOn": read_on})
+
+
+def parse_endgame(html):
+    if not html or 'id="pve"' not in html:
+        return {}
+    pve = html.split('id="pve"', 1)[1].split('id="pvp"', 1)[0]
+    parts = re.split(r'id="p-pve-([^"]+)"', pve)
+    out = {}
+    for i in range(1, len(parts), 2):
+        slot = ENDGAME_SLOT.get(parts[i])
+        if not slot:
+            continue
+        chunk = parts[i + 1]
+        rows = []
+        pick = re.search(r'href="/en/wow-forever/items/(\d+)"[^>]*data-place="0"', chunk)
+        if pick:
+            tail = chunk[pick.start():pick.start() + 900]
+            name_m = re.search(r'font-semibold[^>]*>([^<]+)', tail)
+            stat_m = re.search(r'text-xs">([^<]+)', tail)
+            rows.append({
+                "wowId": int(pick.group(1)),
+                "name": html_lib.unescape(name_m.group(1)).strip() if name_m else "",
+                "stats": (stat_m.group(1).replace("·", ",") if stat_m else "").strip(),
+                "place": 0,
+            })
+        for alt in re.finditer(
+            r'href="/en/wow-forever/items/(\d+)"[^>]*data-item-name[^>]*>([^<]+)</a>(.{0,400}?)text-chalk[^>]*>([^<]*)',
+            chunk,
+            re.S,
+        ):
+            rows.append({
+                "wowId": int(alt.group(1)),
+                "name": html_lib.unescape(alt.group(2)).strip(),
+                "stats": alt.group(4).replace("·", ",").strip(),
+                "place": len(rows),
+            })
+        if rows:
+            out[slot] = rows
+    return out
+
+
+def parse_set_html(html):
+    if not html or "Set bonuses in Forever" not in html:
+        return [], []
+    head = html.split("Set bonuses in Forever", 1)[0]
+    pieces = [int(x) for x in re.findall(r'href="/item/(\d+)', head)]
+    block = re.search(r"Set bonuses in Forever</h2>\s*<ul[^>]*>(.*?)</ul>", html, re.S)
+    bonuses = []
+    if block:
+        for li in re.findall(r"<li>(.*?)</li>", block.group(1), re.S):
+            text = html_lib.unescape(re.sub(r"<[^>]+>", "", li))
+            text = re.sub(r"\s+", " ", text).strip()
+            m = re.match(r"\((\d+)\)\s*(.*)", text)
+            if m:
+                bonuses.append({"count": int(m.group(1)), "text": m.group(2).strip()})
+    return pieces, bonuses
+
+
+def parse_foreverdb_item_stats(html):
+    """Stats printed for the Forever client, stopping before the Classic comparison."""
+    if not html:
+        return ""
+    text = re.sub(r"<script[\s\S]*?</script>", " ", html, flags=re.I)
+    text = re.sub(r"<[^>]+>", "\n", text)
+    text = html_lib.unescape(text)
+    low = text.lower()
+    start = low.find("item level")
+    if start < 0:
+        return ""
+    stop = len(text)
+    for marker in ("changes from classic", "where to get it", "disenchanting"):
+        at = low.find(marker, start)
+        if at > start:
+            stop = min(stop, at)
+    block = text[start:stop]
+    lines = []
+    for line in block.splitlines():
+        line = re.sub(r"\s+", " ", line).strip()
+        if line.startswith("+") or line.lower().startswith(("equip:", "use:", "chance")):
+            lines.append(line)
+    return ", ".join(lines)
+
+
+def parse_hotfix_item_ids(html):
+    if not html:
+        return []
+    ids = [int(x) for x in re.findall(r'href="(?:https://foreverdb.net)?/item/(\d+)', html)]
+    return list(dict.fromkeys(ids))
+
+
+def icy_url(spec):
+    cls, name = spec.split(":")
+    role = {
+        "restoration": "healer", "holy": "healer", "discipline": "healer",
+        "protection": "tank", "feral_tank": "tank",
+        "survival": "melee-dps", "survival_melee": "melee-dps",
+    }.get(name)
+    if role is None:
+        role = "ranged-dps" if cls in ("mage", "warlock", "hunter", "priest", "druid", "shaman") and name in (
+            "arcane", "fire", "frost", "affliction", "demonology", "destruction",
+            "beast_mastery", "marksmanship", "shadow", "balance", "elemental",
+        ) else "melee-dps"
+    return f"{ICY_ROOT}/{name.replace('_', '-')}-{cls}-{role}-pve-gear-best-in-slot"
+
+
+def _capped(opts):
+    priced = [o for o in opts if o.get("score") is not None]
+    priced.sort(key=lambda o: -o["score"])
+    chosen = []
+    seen = set()
+    for opt in priced[:8]:
+        chosen.append(opt)
+        seen.add(opt["key"])
+    best_set = {}
+    for opt in priced:
+        if opt.get("set") and opt["set"] not in best_set:
+            best_set[opt["set"]] = opt
+    for opt in best_set.values():
+        if opt["key"] not in seen:
+            chosen.append(opt)
+    return chosen
+
+
+def _combination(choices, bonuses, weights, reference):
+    total = 0.0
+    estimate = False
+    unpriced = False
+    counts = {}
+    for opt in choices.values():
+        if opt.get("score") is None:
+            unpriced = True
+        else:
+            total += opt["score"]
+            estimate = estimate or opt.get("estimate")
+        if opt.get("set"):
+            counts[opt["set"]] = counts.get(opt["set"], 0) + 1
+    for name, count in counts.items():
+        for bonus in bonuses.get(name) or []:
+            if bonus["count"] <= count:
+                val, est, ok = price_line(bonus["text"], weights, reference)
+                if not ok:
+                    unpriced = True
+                else:
+                    total += val
+                    estimate = estimate or est
+    return total, estimate, unpriced
+
+
+def _plan_sets(slot_opts, bonuses, weights, reference):
+    names = sorted({o["set"] for opts in slot_opts.values() for o in opts if o.get("set") in bonuses})
+    if not names:
+        return None
+    order = [s for s in ARMOR_SLOTS if any(o.get("set") in bonuses for o in slot_opts.get(s) or [])]
+    if not order:
+        return None
+    index = {name: i for i, name in enumerate(names)}
+    start = tuple(0 for _ in names)
+    dp = {start: (0.0, False, False, {})}
+    for slot in order:
+        nxt = {}
+        for state, (score, est, unpriced, choices) in dp.items():
+            for opt in _capped(slot_opts.get(slot) or []):
+                ns = list(state)
+                gained = 0.0
+                g_est = est or opt.get("estimate")
+                g_un = unpriced
+                if opt.get("set") in index:
+                    i = index[opt["set"]]
+                    old = ns[i]
+                    ns[i] = old + 1
+                    for bonus in bonuses[opt["set"]]:
+                        if old < bonus["count"] <= ns[i]:
+                            val, est2, ok = price_line(bonus["text"], weights, reference)
+                            if not ok:
+                                g_un = True
+                            else:
+                                gained += val
+                                g_est = g_est or est2
+                nstate = tuple(ns)
+                nscore = score + (opt["score"] or 0) + gained
+                prev = nxt.get(nstate)
+                better = prev is None or ((not g_un) and prev[2]) or (g_un == prev[2] and nscore > prev[0])
+                if better:
+                    picked = dict(choices)
+                    picked[slot] = opt
+                    nxt[nstate] = (nscore, g_est, g_un, picked)
+        dp = nxt or dp
+    if not dp:
+        return None
+    _state, (score, est, unpriced, choices) = max(dp.items(), key=lambda kv: ((not kv[1][2]), kv[1][0]))
+    if unpriced:
+        return None
+    return {"score": score, "estimate": est, "choices": choices, "slots": order}
+
+
+def _rebuild_note(entry, label):
+    parts = [label]
+    note = entry.get("note") or ""
+    if entry.get("wowheadBis") or "Wowhead BiS" in note:
+        parts.append("Wowhead BiS")
+    if "Endgame Tools" in note:
+        parts.append("Endgame Tools")
+    set_name = _set_name(entry["item"])
+    if set_name:
+        parts.append(f"Set: {set_name}")
+    equiv = re.search(r"((?:Alliance|Horde) equivalent of .+)$", note)
+    if equiv:
+        parts.append(equiv.group(1).split(" · ")[0])
+    if entry["item"].get("bind") == "boe" or "BoE" in note:
+        parts.append("BoE")
+    return " · ".join(dict.fromkeys(parts))
+
+
+def _group_with_twins(entries, twin_of):
+    by_wid = {}
+    for entry in entries:
+        if entry.get("wid"):
+            by_wid[entry["wid"]] = entry
+    used = set()
+    groups = []
+    for entry in entries:
+        if id(entry) in used:
+            continue
+        used.add(id(entry))
+        twin = None
+        other = twin_of.get(entry.get("wid"))
+        if other and other in by_wid and id(by_wid[other]) not in used:
+            twin = by_wid[other]
+            used.add(id(twin))
+        groups.append((entry, twin))
+    return groups
+
+
+def rank_spec(planner_slots, items, weight_row, bonuses, twin_of, infer_tier):
+    """Reorder one spec's slots by score, counting partial set bonuses.
+
+    Returns (slots, slim_slots, unpriceable, ranked) .
+    When weight_row is missing, the source order is kept and noted.
+    """
+    unpriceable = []
+    ranked = []
+    if not weight_row:
+        for slot, sdef in planner_slots.items():
+            for opt in sdef.get("options") or []:
+                if "source ranking" not in (opt.get("note") or ""):
+                    opt["note"] = ((opt.get("note") or "").rstrip(" ·") + " · source ranking (no stat weights)").strip(" ·")
+        return planner_slots, None, unpriceable, ranked
+
+    weights = weight_row["weights"]
+    reference = weight_row["reference"]
+    prepared = {}
+    for slot, sdef in planner_slots.items():
+        prepared[slot] = []
+        for index, opt in enumerate(sdef.get("options") or []):
+            item = items.get(opt["itemId"]) or {}
+            score, estimate, why = score_stats(item.get("stats") or "", weights, reference)
+            row = {
+                "key": opt["itemId"],
+                "opt": opt,
+                "item": item,
+                "wid": item.get("wowId"),
+                "score": score,
+                "estimate": estimate,
+                "why": why,
+                "set": _set_name(item),
+                "index": index,
+                "wowheadBis": opt.get("wowheadBis"),
+                "note": opt.get("note") or "",
+            }
+            prepared[slot].append(row)
+            if score is None and why:
+                unpriceable.append({"slot": slot, "item": item.get("name"), "effect": why[0]})
+
+    plan = _plan_sets(prepared, bonuses, weights, reference)
+    plan_score = plan["score"] if plan else None
+
+    new_slots = {}
+    slim = {}
+    for slot, rows in prepared.items():
+        if not rows:
+            continue
+        deduped = []
+        seen_keys = set()
+        for row in rows:
+            key = row.get("wid") or row["key"]
+            if key in seen_keys:
+                continue
+            seen_keys.add(key)
+            deduped.append(row)
+        rows = deduped
+        def sort_key(row, slot=slot):
+            if row["score"] is None:
+                return (1, row["index"], 0)
+            if plan and slot in plan["slots"] and plan_score:
+                choices = dict(plan["choices"])
+                choices[slot] = row
+                total, _est, unpriced = _combination(choices, bonuses, weights, reference)
+                if unpriced:
+                    return (1, row["index"], 0)
+                return (0, -total, row["index"])
+            return (0, -(row["score"] or 0), row["index"])
+
+        groups = _group_with_twins(rows, twin_of)
+        groups.sort(key=lambda pair: sort_key(pair[0]))
+        ordered = []
+        priced_totals = []
+        for primary, twin in groups:
+            ordered.append(primary)
+            if twin:
+                ordered.append(twin)
+        for row in ordered:
+            if row["score"] is None:
+                priced_totals.append(None)
+                continue
+            if plan and slot in plan["slots"]:
+                choices = dict(plan["choices"])
+                choices[slot] = row
+                total, est, unpriced = _combination(choices, bonuses, weights, reference)
+                priced_totals.append(None if unpriced else (total, est or row["estimate"]))
+            else:
+                priced_totals.append((row["score"], row["estimate"]))
+        best = next((p[0] for p in priced_totals if p), None)
+        if best is None or best <= 0:
+            for opt in planner_slots[slot]["options"]:
+                if "??% of BiS" not in (opt.get("note") or ""):
+                    opt["note"] = ((opt.get("note") or "").rstrip(" ·") + " · ??% of BiS · source ranking (effect not priced)").strip(" ·")
+            new_slots[slot] = planner_slots[slot]
+            slim[slot] = [[(r["wid"] if r.get("wid") else f"n:{r['key']}"), "??"] for r in rows]
+            continue
+        source_ids = [r["key"] for r in rows]
+        options = []
+        slim_rows = []
+        changed = False
+        previous_row = None
+        for pos, (row, priced) in enumerate(zip(ordered, priced_totals)):
+            if priced is None:
+                label = "??% of BiS"
+                delta = "??"
+            else:
+                pct = 100.0 * priced[0] / best
+                label = pct_text(pct, priced[1], False)
+                delta = delta_from_pct(pct, False)
+            tier = infer_tier(pos, float(delta) if isinstance(delta, (int, float)) else -5)
+            if previous_row and twin_of.get(previous_row.get("wid")) == row.get("wid") and options:
+                label = options[-1]["note"].split(" · ")[0]
+                delta = slim_rows[-1][1]
+                tier = options[-1]["tier"]
+            note = _rebuild_note(row, label)
+            opt = {"itemId": row["key"], "tier": tier, "note": note}
+            if row.get("wowheadBis"):
+                opt["wowheadBis"] = True
+            options.append(opt)
+            key = row["wid"] if row.get("wid") else f"n:{row['key']}"
+            slim_rows.append([key, delta])
+            previous_row = row
+            if pos >= len(source_ids) or row["key"] != source_ids[pos]:
+                changed = True
+        if [o["itemId"] for o in options] != source_ids:
+            changed = True
+            ranked.append(slot)
+        new_slots[slot] = {
+            "options": options,
+            "enchantId": planner_slots[slot].get("enchantId"),
+            "altEnchantIds": planner_slots[slot].get("altEnchantIds") or [],
+        }
+        slim[slot] = slim_rows
+        if not changed:
+            pass
+    # Slots that fell through the "best is None" path have no slim override.
+    return new_slots, slim, unpriceable, ranked
+
+
+def _item_by_wowid(items):
+    found = {}
+    for item in items.values():
+        if item.get("wowId"):
+            found[int(item["wowId"])] = item
+    return found
+
+
+def _ensure_listed_item(items, unique, row, source_name, source_url, read_on, stale_ids):
+    """Return an item record for a Forever source row. Classic ids in the stale set stay nameless."""
+    wid = row.get("wowId")
+    name = (row.get("name") or "").strip()
+    by_id = _item_by_wowid(items)
+    if wid and wid not in stale_ids and wid in by_id:
+        item = by_id[wid]
+    elif wid and wid not in stale_ids:
+        slug = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_") or f"item_{wid}"
+        item_id = slug if slug not in items else f"{slug}_{wid}"
+        item = {
+            "id": item_id,
+            "wowId": wid,
+            "name": name or f"Item #{wid}",
+            "quality": "rare",
+            "slot": "",
+            "armorType": "Item",
+            "ilvl": None,
+            "bind": "",
+            "stats": "",
+            "sourceType": "dungeon",
+            "location": "WoW: Forever",
+            "droppedBy": source_name,
+        }
+        items[item_id] = item
+        unique[item_id] = wid
+    else:
+        slug = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_") or "forever_item"
+        existing = next((it for it in items.values() if it["name"].strip().lower() == name.lower()), None)
+        if existing:
+            item = existing
+        else:
+            item_id = slug if slug not in items else f"{slug}_forever"
+            item = {
+                "id": item_id,
+                "wowId": None,
+                "name": name or slug,
+                "quality": "rare",
+                "slot": "",
+                "armorType": "Item",
+                "ilvl": None,
+                "bind": "",
+                "stats": "",
+                "sourceType": "dungeon",
+                "location": "WoW: Forever",
+                "droppedBy": "Forever item (no fixed id yet)",
+                "note": "Forever item; no fixed item id. Stats are not taken from Classic.",
+            }
+            items[item_id] = item
+    if row.get("stats") and not (item.get("stats") or "").strip():
+        item["stats"] = row["stats"]
+    elif row.get("stats") and (item.get("stats") or "").strip():
+        # Filled only when ours is empty. A numeric disagreement is a conflict, not an overwrite.
+        pass
+    _add_source(item, source_name, source_url, read_on)
+    return item
+
+
+def _stats_conflict(item, other_stats):
+    if not other_stats or not item.get("stats"):
+        return None
+    ours = score_stats  # noqa: keep linters calm if unused
+    del ours
+    for label, rx in (("Intellect", r"(\d+)\s*(?:Intellect|\bInt\b)"), ("Spirit", r"(\d+)\s*(?:Spirit|\bSpi\b)"), ("Healing", r"(\d+)\s*Healing")):
+        a = re.search(rx, item["stats"], re.I)
+        b = re.search(rx, other_stats, re.I)
+        if a and b and int(a.group(1)) != int(b.group(1)):
+            return f"{label} {a.group(1)} vs {b.group(1)} on {item['name']}"
+    return None
+
+
+def fetch_deep(specs, cache, state, day):
+    """Conditional fetches for the deep window. Returns per-spec parsed extras and a changed set."""
+    changed = set()
+    parsed = {spec: {"endgame": {}, "icy": None, "items": []} for spec in specs}
+    sources = []
+    if not specs:
+        return parsed, changed, sources
+
+    # Set index, once.
+    index_result = _get(FOREVERDB_SETS, cache, timeout=40)
+    if index_result.get("body"):
+        pairs = re.findall(r'href="/set/(\d+)(?:-[^"]*)?"[^>]*>([^<]+)', index_result["body"])
+        index = {}
+        for sid, name in pairs:
+            index.setdefault(html_lib.unescape(name).strip(), []).append(int(sid))
+        for name in index:
+            index[name] = sorted(set(index[name]))
+        if index != (state.get("setIndex") or {}):
+            changed.update(specs)
+        state["setIndex"] = index
+    elif not state.get("setIndex"):
+        state["setIndex"] = {}
+    sources.append({
+        "name": "ForeverDB sets",
+        "url": FOREVERDB_SETS,
+        "readOn": _today_from(index_result.get("entry"), day if index_result.get("body") else None),
+    })
+
+    news = _get(FOREVERDB_NEWS, cache, timeout=40)
+    article_urls = []
+    if news.get("body"):
+        for href in re.findall(r'href="(/article/[^"]+)"', news["body"]):
+            if re.search(r"hotfix|class-tuning|set-bonus", href):
+                url = "https://foreverdb.net" + href
+                if url not in article_urls:
+                    article_urls.append(url)
+    article_urls = article_urls[:3]
+    hotfix_ids = []
+    for url in article_urls:
+        article = _get(url, cache, timeout=30)
+        hotfix_ids.extend(parse_hotfix_item_ids(article.get("body") or ""))
+        sources.append({"name": "ForeverDB article", "url": url, "readOn": _today_from(article.get("entry"), day if article.get("body") else None)})
+    sources.append({"name": "ForeverDB news", "url": FOREVERDB_NEWS, "readOn": _today_from(news.get("entry"), day if news.get("body") else None)})
+    hotfix_ids = sorted(set(hotfix_ids))
+    prev_ids = (state.get("parsed") or {}).get("hotfixIds") or []
+    if hotfix_ids != prev_ids:
+        state.setdefault("parsed", {})["hotfixIds"] = hotfix_ids
+        changed.update(specs)
+
+    for spec in specs:
+        slug = ENDGAME_SLUG.get(spec)
+        if slug:
+            url = f"{ENDGAME_ROOT}/{slug}"
+            result = _get(url, cache, timeout=40)
+            rows = parse_endgame(result["body"]) if result.get("body") else None
+            saved_rows = state.setdefault("parsed", {}).setdefault("endgame", {}).get(spec)
+            if rows is not None:
+                parsed[spec]["endgame"] = rows
+                if rows != saved_rows:
+                    changed.add(spec)
+                    state["parsed"]["endgame"][spec] = rows
+            sources.append({"name": "Endgame Tools", "url": url, "readOn": _today_from(result.get("entry"), day if result.get("body") else None)})
+        icy = icy_url(spec)
+        result = _get(icy, cache, timeout=20)
+        readable = result.get("status") == 200 and result.get("body") and "Just a moment" not in result["body"][:800]
+        parsed[spec]["icy"] = {"url": icy, "readable": bool(readable), "status": result.get("status")}
+        if result.get("changed") and readable:
+            changed.add(spec)
+        sources.append({
+            "name": "Icy Veins Forever",
+            "url": icy,
+            "readOn": _today_from(result.get("entry"), day if readable else None),
+            "readable": bool(readable),
+        })
+        parsed[spec]["hotfixIds"] = hotfix_ids
+    return parsed, changed, sources
+
+
+def sets_for_items(items, names, cache, state, day):
+    """Forever set bonuses for the named sets, preferring the page whose pieces overlap these items.
+
+    Returns (bonuses_by_name, changed). changed is True when a set page body changed.
+    """
+    index = state.get("setIndex") or {}
+    saved = state.setdefault("sets", {})
+    wanted = {}
+    changed = False
+    item_ids = {int(it["wowId"]) for it in items.values() if it.get("wowId")}
+    for name in names:
+        ids = index.get(name) or []
+        best = None
+        best_overlap = -1
+        for sid in ids:
+            key = str(sid)
+            url = f"https://foreverdb.net/set/{sid}"
+            result = _get(url, cache, timeout=30)
+            if result.get("body"):
+                pieces, bonuses = parse_set_html(result["body"])
+                prev = saved.get(key) or {}
+                if prev.get("pieces") != pieces or prev.get("bonuses") != bonuses:
+                    changed = True
+                saved[key] = {
+                    "id": sid,
+                    "name": name,
+                    "url": url,
+                    "readOn": _today_from(result.get("entry"), day),
+                    "pieces": pieces,
+                    "bonuses": bonuses,
+                }
+            row = saved.get(key)
+            if not row or not row.get("bonuses"):
+                continue
+            overlap = len(item_ids.intersection(row.get("pieces") or []))
+            if overlap > best_overlap:
+                best_overlap = overlap
+                best = row
+        if best:
+            wanted[name] = best["bonuses"]
+        else:
+            # Warcraft Wiki only when ForeverDB has no Forever bonus list, and never a Classic-only page.
+            url = f"{WIKI_API}?action=parse&page={quote(name.replace(' ', '_'))}&prop=wikitext&format=json"
+            result = _get(url, cache, timeout=25)
+            wikitext = ""
+            if result.get("body"):
+                try:
+                    wikitext = json.loads(result["body"]).get("parse", {}).get("wikitext", {}).get("*", "")
+                except Exception:
+                    wikitext = ""
+            if wikitext and "Classic only" not in wikitext and re.search(r"forever", wikitext, re.I):
+                bonuses = []
+                for count, text in re.findall(r"\((\d+)\)\s*Set:\s*([^<\n]+)", wikitext):
+                    bonuses.append({"count": int(count), "text": text.strip()})
+                if bonuses:
+                    wanted[name] = bonuses
+                    changed = changed or bool(result.get("changed"))
+    return wanted, changed
+
+
+def apply_deep_and_rank(planner, bis, work, deep_parsed, weights, bonuses_by_spec, stale_ids, twin_of, infer_tier, day, source_rows):
+    """Gap-fill deep sources, then rank work specs. Returns summary pieces."""
+    items = planner["items"]
+    conflicts = []
+    unpriceable = []
+    reranked = []
+    for spec in work:
+        extra = (deep_parsed or {}).get(spec) or {}
+        endgame_url = f"{ENDGAME_ROOT}/{ENDGAME_SLUG[spec]}" if spec in ENDGAME_SLUG else ""
+        read_on = day
+        for row in source_rows:
+            if row.get("url") == endgame_url and row.get("readOn"):
+                read_on = row["readOn"]
+        slot_alias = {"rings": ("ring1", "ring2"), "trinkets": ("trinket1", "trinket2")}
+        for slot, rows in (extra.get("endgame") or {}).items():
+            targets = slot_alias.get(slot, (slot,))
+            for row in rows:
+                if not row.get("name") and not row.get("wowId"):
+                    continue
+                if row.get("wowId") in stale_ids:
+                    row = dict(row)
+                    row["wowId"] = None
+                item = _ensure_listed_item(items, {}, row, "Endgame Tools", endgame_url or ENDGAME_ROOT, read_on, stale_ids)
+                conflict = _stats_conflict(item, row.get("stats") or "")
+                if conflict:
+                    conflicts.append({"spec": spec, "slot": slot, "reason": conflict})
+                if row.get("place") != 0:
+                    continue
+                placed = False
+                for target in targets:
+                    sdef = planner["bisLists"].get(spec, {}).get(target)
+                    if not sdef:
+                        continue
+                    have = set()
+                    for opt in sdef["options"]:
+                        it = items.get(opt["itemId"]) or {}
+                        have.add(it.get("wowId"))
+                        have.add((it.get("name") or "").lower())
+                    if item.get("wowId") in have or item["name"].lower() in have:
+                        placed = True
+                        break
+                    if not placed:
+                        sdef["options"].insert(min(1, len(sdef["options"])), {
+                            "itemId": item["id"],
+                            "tier": "bis",
+                            "note": "Endgame Tools BiS",
+                        })
+                        placed = True
+                        break
+        # Empty-stat Forever items on this spec: ForeverDB item page, never Classic.
+        filled = 0
+        seen = set()
+        for slot, sdef in (planner["bisLists"].get(spec) or {}).items():
+            for opt in sdef.get("options") or []:
+                item = items.get(opt["itemId"])
+                if not item or not item.get("wowId") or (item.get("stats") or "").strip():
+                    continue
+                if item["wowId"] in seen:
+                    continue
+                seen.add(item["wowId"])
+                if filled >= 8 and item["wowId"] not in (extra.get("hotfixIds") or []):
+                    continue
+                url = f"https://foreverdb.net/item/{item['wowId']}"
+                # The caller passes cache via FETCH's closure; item pages use the shared cache
+                # through a side channel set on the module.
+                result = _get(url, ITEM_CACHE, timeout=25)
+                stats = parse_foreverdb_item_stats(result.get("body") or "")
+                if stats and not (item.get("stats") or "").strip():
+                    item["stats"] = stats
+                    _add_source(item, "ForeverDB", url, _today_from(result.get("entry"), day))
+                    filled += 1
+                elif stats:
+                    conflict = _stats_conflict(item, stats)
+                    if conflict:
+                        conflicts.append({"spec": spec, "slot": slot, "reason": conflict})
+
+        bonuses = bonuses_by_spec.get(spec) or {}
+        new_slots, slim, ups, ranks = rank_spec(
+            planner["bisLists"][spec], items, weights.get(spec), bonuses, twin_of, infer_tier,
+        )
+        if slim is None:
+            # Source ranking kept. Still mirror the note onto nothing else.
+            pass
+        else:
+            for slot, sdef in new_slots.items():
+                planner["bisLists"][spec][slot] = sdef
+                if slot in (slim or {}):
+                    bis["specs"][spec]["slots"][slot] = slim[slot]
+        for row in ups:
+            row["spec"] = spec
+            unpriceable.append(row)
+        for slot in ranks:
+            reranked.append({"spec": spec, "slot": slot})
+    return conflicts, unpriceable, reranked
+
+
+ITEM_CACHE = None
+
+
+def set_item_cache(cache):
+    global ITEM_CACHE
+    ITEM_CACHE = cache
+
+
+def validate_catalogs(planner, bis):
+    errors = []
+    if set(planner["bisLists"]) != set(bis["specs"]):
+        errors.append("spec keys differ")
+    items = planner["items"]
+    for spec, slots in planner["bisLists"].items():
+        bis_slots = bis["specs"].get(spec, {}).get("slots") or {}
+        if set(slots) != set(bis_slots):
+            errors.append(f"slots differ on {spec}")
+        cls = spec.split(":")[0]
+        for faction in ("horde", "alliance"):
+            if (cls == "paladin" and faction == "horde") or (cls == "shaman" and faction == "alliance"):
+                continue
+            for slot, sdef in slots.items():
+                visible = []
+                for opt in sdef.get("options") or []:
+                    item = items.get(opt["itemId"])
+                    if item is None:
+                        errors.append(f"missing item {opt['itemId']} on {spec}:{slot}")
+                        continue
+                    if item.get("faction") in (None, faction):
+                        visible.append(opt)
+                if not visible:
+                    errors.append(f"empty slot after {faction} filtering: {spec}:{slot}")
+        for slot, rows in bis_slots.items():
+            for row in rows:
+                if str(row[0]) not in bis["items"] and not str(row[0]).isdigit():
+                    errors.append(f"slim item missing {row[0]}")
+                if str(row[0]).isdigit() and str(row[0]) not in bis["items"]:
+                    errors.append(f"slim item missing {row[0]}")
+    return {
+        "ok": not errors,
+        "errors": errors[:12],
+        "specs": len(planner["bisLists"]),
+        "items": len(items),
+    }
+
+
+def self_check():
+    weights = {"heal": 1, "spi": 2.94, "int": 2.29, "mp5": 1.09, "spellCrit": 12.8}
+    score, est, why = score_stats("+18 Intellect, +14 Spirit, +33 Healing Power", weights, "heal")
+    assert why == [], why
+    assert not est
+    assert abs(score - (18 * 2.29 + 14 * 2.94 + 33)) < 0.01
+    val, est, ok = price_line("(3) Restores 8 mana per 5 sec.", weights, "heal")
+    assert ok and abs(val - 8 * 1.09) < 0.01
+    val, est, ok = price_line("(2) +8 All Resistances.", weights, "heal")
+    assert ok and val == 0
+    _val, _est, ok = price_line("Equip: You have a chance to dance.", weights, "heal")
+    assert not ok
+    blocked = score_stats("Use: Something undescribed happens.", weights, "heal")
+    assert blocked[0] is None
+    weapon = score_stats("12 - 20 (2.00 Spd, 8 DPS), +10 Strength", {"ap": 1, "str": 2}, "ap")
+    assert weapon[0] is None and weapon[2] == ["weapon damage"]
+    assert _classic_url("https://www.wowhead.com/item=123")
+    assert not _classic_url("https://www.wowhead.com/forever/item=123&xml")
+    assert pct_text(None, False, True) == "??% of BiS"
+    assert pct_text(92.5, True, False) == "≈92.5% of BiS"
+    print("bis_daily self-check ok")
+
+
+if __name__ == "__main__":
+    self_check()

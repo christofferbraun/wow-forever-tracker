@@ -49,6 +49,10 @@ python3 scripts/update-bis-data.py --cache-dir /tmp/wow-forever-bis-cache
 Useful flags:
 - `--dry-run` — run the full scrape and print the merge summary without modifying `public/planner-data.json` or `src/bis-lists.json`.
 - `--offline /tmp/wow-forever-bis-cache` — re-run the merge and export offline after tweaking `FACTION_TWINS`, `STALE_CLASSIC_T05_IDS`, or `determine_faction()` without re-fetching from the web.
+- `--changed-only` — re-merge only specs whose sources changed. See **Daily automated refresh**.
+- `--deep-rotation N` — extra sources and a set-bonus recompute for N specs today (default 4).
+
+Deeper sources (Endgame Tools, ForeverDB, Warcraft Wiki, Icy Veins Forever, and Swing Timer stat weights) are read by the same script. Each source records a read date. Each item records which source it came from. Forever items stay in the list with no item id when a guide names them but has no fixed id. Their stats are never filled from a Classic page. Where a spec has a published Swing Timer weight variant, options are ranked by score and the note shows `% of BiS` (or `??% of BiS` when an effect cannot be priced). Specs with no published variant keep the source ranking and say so. Partial set bonuses count on a deep pass. Icy Veins often answers with a bot check; that is recorded and does not fail the run.
 
 ### 2. Optional: Audit Wowhead vs. `wowtbc.gg` Discrepancies
 
@@ -115,6 +119,26 @@ npm run test:health
 Verify faction filtering manually or via unit script:
 - **Backend (`src/gear.js`):** `usableLists(specKey, 'HORDE')` excludes every item with `items[id][4] === 'A'` or `'(Alliance)'`; `usableLists(specKey, 'ALLIANCE')` excludes `'H'` and `'(Horde)'`.
 - **Frontend (`public/planning.js`):** `getSpecBis`, `analyzeCharacterEquipment`, `buildPartyLootMap`, `renderDrawer`, and class dropdowns filter by `activeFactionFor(char)` / `gState.guildInfo.factionType`.
+
+## Daily automated refresh
+
+A cheap run checks every spec. It re-downloads a page only when the saved ETag, Last-Modified, or body hash in `data/bis-source-state.json` says the page changed. Unchanged pages are not re-parsed and their specs are not re-merged.
+
+```bash
+python3 scripts/update-bis-data.py --changed-only
+```
+
+That is the command a daily routine should run. `--deep-rotation` defaults to 4, so about four specs a day also get Endgame Tools, ForeverDB set bonuses, hotfix articles, and an Icy Veins attempt. The rotation is `order[(date ordinal * N + i) % len(order)]` (UTC), stored in the state file, so every spec gets a deep pass about weekly. Seed once with `--changed-only --deep-rotation 30` so the committed catalogs already include a deep pass for every spec.
+
+The script prints one JSON object on stdout and logs on stderr. Read `changed`, `specsTouched`, `itemsAdded`, `itemsRemoved`, `reranked`, `unpriceable`, `conflicts`, `validation`, `httpRequests`, `seconds`, and `deep`.
+
+- Exit `0` — catalogs (and the state file) were written.
+- Exit `3` — nothing material changed. The script writes nothing. Do not commit.
+- Exit `1` — validation failed. Catalogs were not written. A person should look at `validation.errors` before the next run.
+
+A person or an agent needs to judge a result only when `conflicts` is non-empty (two Forever sources disagree on a stat number; the script keeps the current stats) or when `unpriceable` lists a new effect that should be priced. Do not invent stat weights for a spec Swing Timer does not publish.
+
+Commit the two catalogs and `data/bis-source-state.json` together when exit is 0. Author and committer are `Christoffer Braun <chrisbraun99@gmail.com>`, with no `Co-authored-by` trailer. Never commit secrets, `.env`, a server hostname, or personal data. Rebase onto the latest `main` before pushing. After a refresh, run the validation snippet above, then `node --check src/gear.js`, `node --check public/planning.js`, and `npm run test:health`.
 
 ## Maintaining the Pipeline for Future Updates
 

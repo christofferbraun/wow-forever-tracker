@@ -223,7 +223,10 @@
 
   function extractShortDelta(note) {
     if (!note) return '';
-    const m = String(note).match(/([+-]?\d+(?:\.\d+)?%)\s+vs\s+BiS/i);
+    const text = String(note);
+    const ofBis = text.match(/(≈?\?\?%|≈?-?\d+(?:\.\d+)?%)\s+of\s+BiS/i);
+    if (ofBis) return ofBis[1].includes('??') ? '??% of BiS' : `${ofBis[1]} of BiS`;
+    const m = text.match(/([+-]?\d+(?:\.\d+)?%)\s+vs\s+BiS/i);
     return m ? m[1] : '';
   }
 
@@ -2024,7 +2027,8 @@
             const delta = extractShortDelta(mi.matchedOption?.note);
             const verb = mi.status === 'alt_equipped' ? 'Wearing' : 'Seen';
             tag = h('span.pl-chip-alt', `${mi.status === 'alt_seen' ? 'Seen ' : ''}Alt #${mi.altRank}${delta ? ` ${delta}` : ''}`);
-            tip = `${verb} Alt #${mi.altRank}: ${mi.matchedItem.name}${delta ? ` (${delta} vs BiS)` : ''} — click to mark collected`;
+            const vs = delta && /BiS/i.test(delta) ? delta : (delta ? `${delta} vs BiS` : '');
+            tip = `${verb} Alt #${mi.altRank}: ${mi.matchedItem.name}${vs ? ` (${vs})` : ''} — click to mark collected`;
           } else if (!e.collected && mi?.status === 'other_equipped' && mi.currentSlotEntry?.name) {
             tip = `Currently wearing: ${mi.currentSlotEntry.name} — click to mark collected`;
           }

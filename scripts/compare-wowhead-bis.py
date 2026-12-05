@@ -14,10 +14,13 @@ Usage:
 
 import argparse
 import datetime
+import hashlib
 import json
 import pathlib
 import re
 import sys
+import threading
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -86,15 +89,118 @@ SLOT_LABELS = {
 }
 
 
+_HTTP_LOCK = threading.Lock()
+HTTP_REQUESTS = 0
+
+
+def reset_http_count():
+    global HTTP_REQUESTS
+    with _HTTP_LOCK:
+        HTTP_REQUESTS = 0
+
+
+def http_count():
+    with _HTTP_LOCK:
+        return HTTP_REQUESTS
+
+
+def fetch_conditional(url: str, cache=None, timeout=25, accept=None) -> dict:
+    """GET with ETag / Last-Modified. `cache` maps URL -> validator entry.
+
+    Returns {status, body, changed, entry, error}. body is None on 304.
+    changed is False when the body hash matches the cached entry (or on 304).
+    A missing cache still returns the body and changed=True.
+    """
+    global HTTP_REQUESTS
+    entry = {}
+    if cache is not None:
+        with _HTTP_LOCK:
+            entry = dict(cache.get(url) or {})
+    headers = {"User-Agent": USER_AGENT, "Accept": accept or "*/*"}
+    if entry.get("etag"):
+        headers["If-None-Match"] = entry["etag"]
+    if entry.get("lastModified"):
+        headers["If-Modified-Since"] = entry["lastModified"]
+    req = urllib.request.Request(url, headers=headers)
+    with _HTTP_LOCK:
+        HTTP_REQUESTS += 1
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read()
+            status = getattr(resp, "status", 200) or 200
+            etag = resp.headers.get("ETag")
+            last_mod = resp.headers.get("Last-Modified")
+    except urllib.error.HTTPError as err:
+        status = err.code
+        if status == 304:
+            kept = dict(entry)
+            kept["status"] = 304
+            if cache is not None:
+                with _HTTP_LOCK:
+                    cache[url] = kept
+            return {"status": 304, "body": None, "changed": False, "entry": kept, "error": None}
+        detail = ""
+        try:
+            detail = err.read(180).decode("utf-8", "replace")
+        except Exception:
+            detail = ""
+        kept = dict(entry)
+        kept["status"] = status
+        if cache is not None and status:
+            with _HTTP_LOCK:
+                cache[url] = kept
+        return {"status": status, "body": None, "changed": False, "entry": kept, "error": detail or str(err)}
+    except Exception as err:
+        return {"status": 0, "body": None, "changed": False, "entry": entry, "error": str(err)}
+
+    # 202/204 and empty bodies are not a new version of the page. Keep the
+    # previous validator so a rate-limit response cannot replace a real hash.
+    if status != 200 or not raw:
+        return {"status": status, "body": None, "changed": False, "entry": entry, "error": f"HTTP {status} with no body"}
+
+    digest = hashlib.sha256(raw).hexdigest()
+    changed = digest != entry.get("sha256")
+    today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    new_entry = {
+        "etag": etag or entry.get("etag"),
+        "lastModified": last_mod or entry.get("lastModified"),
+        "sha256": digest,
+        "readOn": today if changed or not entry.get("readOn") else entry.get("readOn"),
+        "status": status,
+    }
+    if cache is not None:
+        with _HTTP_LOCK:
+            cache[url] = new_entry
+    body = raw.decode("utf-8", "replace")
+    return {"status": status, "body": body, "changed": changed, "entry": new_entry, "error": None}
+
+
 def fetch_text(url: str) -> str:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        return resp.read().decode("utf-8", "replace")
+    result = fetch_conditional(url, cache=None, timeout=20)
+    if result["status"] != 200 or result["body"] is None:
+        raise RuntimeError(result["error"] or f"GET {url} failed ({result['status']})")
+    return result["body"]
 
 
 def strip_bbcode(s: str) -> str:
     s = re.sub(r"\[/?[^\]]+\]", " ", s or "")
     return re.sub(r"\s+", " ", s).strip()
+
+
+def _looks_like_item_name(name: str) -> bool:
+    """A gear-table cell with no item id, kept only when it reads as an item name."""
+    text = (name or "").strip()
+    if not text or len(text) > 60 or len(text) < 3:
+        return False
+    low = text.lower()
+    if any(word in low for word in ("enchant", "http", "drop", "boss", "quest", "source", "rank", "bis", "greens")):
+        return False
+    if '"' in text or re.search(r"\blevel\s+\d", low):
+        return False
+    words = text.split()
+    if not 1 <= len(words) <= 8:
+        return False
+    return bool(re.search(r"[A-Za-z]", text))
 
 
 def classify_slot(heading_text: str):
@@ -250,10 +356,17 @@ def parse_tables_in_block(block: str, default_slot: str) -> dict:
                         continue
                     item_cell = cells[item_idx]
                     item_ids = [int(x) for x in re.findall(r"\[item=(\d+)", item_cell)]
-                    if not item_ids:
-                        continue
                     # Preserve order while deduplicating within a single cell
                     item_ids = list(dict.fromkeys(item_ids))
+                    # A Forever piece sometimes has no fixed id. Keep the printed name;
+                    # never look that name up on a Classic page to invent stats.
+                    names = []
+                    if not item_ids:
+                        named = strip_bbcode(item_cell)
+                        if _looks_like_item_name(named):
+                            names = [named]
+                        else:
+                            continue
                     rank_text = strip_bbcode(cells[rank_idx]) if (rank_idx is not None and rank_idx < len(cells)) else ("Other" if in_toggler else "Option")
                     src_text = strip_bbcode(cells[src_idx]) if (src_idx is not None and src_idx < len(cells)) else ""
                     entries.append({
@@ -261,6 +374,7 @@ def parse_tables_in_block(block: str, default_slot: str) -> dict:
                         "isBis": (not in_toggler) and is_bis_rank(rank_text),
                         "fromOtherToggle": in_toggler,
                         "itemIds": item_ids,
+                        "names": names,
                         "source": src_text,
                     })
     return out
@@ -309,8 +423,13 @@ def parse_guide_markup(markup: str, tab_filter=None) -> dict:
     return slots
 
 
-def scrape_all(spec_filter=None) -> dict:
-    """Scrape all Wowhead Forever BiS guides (or a single spec) in parallel."""
+def scrape_all(spec_filter=None, cache=None, extracts=None) -> dict:
+    """Scrape all Wowhead Forever BiS guides (or a single spec) in parallel.
+
+    `cache` is the conditional-GET map (URL -> etag/hash). `extracts` is the
+    last parsed spec payload, reused when a guide is unchanged so the body
+    is not parsed again. Unchanged guides set changed=False.
+    """
     jobs = []
     for rel_path, spec_defs in SPEC_URL_MAP.items():
         if spec_filter:
@@ -323,27 +442,76 @@ def scrape_all(spec_filter=None) -> dict:
 
     all_items = {}
     specs_out = {}
+    changed_specs = set()
+    saved = extracts if isinstance(extracts, dict) else {}
 
     def fetch_one(job):
         url, spec_defs = job
-        html = fetch_text(url)
-        items = extract_gatherer_items(html)
-        markup = extract_markup(html)
+        result = fetch_conditional(url, cache=cache, timeout=25)
+        if result["status"] == 200 and result["body"] and result["changed"]:
+            html = result["body"]
+            items = extract_gatherer_items(html)
+            markup = extract_markup(html)
+            parsed_specs = {}
+            changed = set()
+            for spec_key, tab_filter in spec_defs:
+                slots = parse_guide_markup(markup, tab_filter=tab_filter)
+                parsed_specs[spec_key] = {
+                    "specKey": spec_key,
+                    "url": url,
+                    "tab": tab_filter,
+                    "slots": slots,
+                }
+                # A guide page can change around the tables (ads, clocks). Only
+                # the parsed slots decide whether this spec is re-merged.
+                if parsed_specs[spec_key] != saved.get(spec_key):
+                    changed.add(spec_key)
+            return items, parsed_specs, changed
+        if result["status"] not in (200, 304) or not result.get("body"):
+            if not any(saved.get(spec_key) for spec_key, _tab in spec_defs):
+                raise RuntimeError(f"Wowhead guide failed {url}: {result['status']} {result.get('error')}")
+            result = {"status": 304, "body": None, "changed": False, "entry": result.get("entry")}
+        # Unchanged (304 or same hash). Replay the saved extract. A same-hash
+        # 200 still has a body; prefer the saved extract so we don't reparse.
         parsed_specs = {}
+        items = {}
+        if result["status"] == 200 and result["body"] and not saved:
+            html = result["body"]
+            items = extract_gatherer_items(html)
+            markup = extract_markup(html)
+            for spec_key, tab_filter in spec_defs:
+                slots = parse_guide_markup(markup, tab_filter=tab_filter)
+                parsed_specs[spec_key] = {
+                    "specKey": spec_key,
+                    "url": url,
+                    "tab": tab_filter,
+                    "slots": slots,
+                }
+            return items, parsed_specs, set()
         for spec_key, tab_filter in spec_defs:
-            slots = parse_guide_markup(markup, tab_filter=tab_filter)
-            parsed_specs[spec_key] = {
-                "specKey": spec_key,
-                "url": url,
-                "tab": tab_filter,
-                "slots": slots,
-            }
-        return items, parsed_specs
+            prev = saved.get(spec_key)
+            if not prev:
+                if result["body"]:
+                    html = result["body"]
+                    items = extract_gatherer_items(html)
+                    markup = extract_markup(html)
+                    slots = parse_guide_markup(markup, tab_filter=tab_filter)
+                    parsed_specs[spec_key] = {
+                        "specKey": spec_key,
+                        "url": url,
+                        "tab": tab_filter,
+                        "slots": slots,
+                    }
+                    continue
+                raise RuntimeError(f"Wowhead guide unchanged but no saved extract: {spec_key}")
+            parsed_specs[spec_key] = prev
+        return items, parsed_specs, set()
 
     with ThreadPoolExecutor(max_workers=8) as ex:
-        for items, parsed_specs in ex.map(fetch_one, jobs):
+        for items, parsed_specs, changed in ex.map(fetch_one, jobs):
             all_items.update(items)
             specs_out.update(parsed_specs)
+            changed_specs |= changed
 
     return {
         "source": "https://www.wowhead.com/forever/guides/classes",
@@ -352,6 +520,7 @@ def scrape_all(spec_filter=None) -> dict:
         "itemCount": len(all_items),
         "items": {str(k): v for k, v in sorted(all_items.items())},
         "specs": dict(sorted(specs_out.items())),
+        "changedSpecs": sorted(changed_specs),
     }
 
 

@@ -32,6 +32,7 @@ Usage:
 """
 
 import argparse
+import copy
 import datetime
 import html as html_lib
 import importlib.util
@@ -39,8 +40,8 @@ import json
 import pathlib
 import re
 import sys
+import time
 sys.dont_write_bytecode = True
-import urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 
@@ -48,12 +49,18 @@ SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
 ROOT = SCRIPT_DIR.parent
 PLANNER_OUT = ROOT / "public" / "planner-data.json"
 BIS_LISTS_OUT = ROOT / "src" / "bis-lists.json"
+STATE_PATH = ROOT / "data" / "bis-source-state.json"
 USER_AGENT = "Mozilla/5.0 (compatible; WoWForeverBisUpdater/1.0)"
+# Distinct status for ` --changed-only` when every checked source is unchanged.
+EXIT_UNCHANGED = 3
 
 # Load reusable Wowhead parser from scripts/compare-wowhead-bis.py
 _spec = importlib.util.spec_from_file_location("compare_wowhead_bis", SCRIPT_DIR / "compare-wowhead-bis.py")
 _wh_mod = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_wh_mod)
+
+import bis_daily
+bis_daily.configure(_wh_mod.fetch_conditional)
 
 # All 30 canonical wowtbc.gg WoW: Forever specs: specKey -> (url_slug, display_name)
 WOWTBC_SPECS = {
@@ -289,10 +296,50 @@ def slugify(name: str) -> str:
     return s or "item"
 
 
-def fetch_text(url: str) -> str:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=25) as resp:
-        return resp.read().decode("utf-8", "replace")
+def fetch_text(url: str, cache=None, timeout=25) -> str:
+    result = _wh_mod.fetch_conditional(url, cache=cache, timeout=timeout)
+    if result["status"] != 200 or not result["body"]:
+        raise RuntimeError(result.get("error") or f"GET {url} failed ({result['status']})")
+    return result["body"]
+
+
+def utc_now():
+    return datetime.datetime.now(datetime.timezone.utc)
+
+
+def utc_day(moment=None):
+    return (moment or utc_now()).strftime("%Y-%m-%d")
+
+
+def load_state(path: pathlib.Path) -> dict:
+    if not path.exists():
+        return {"version": 1, "urls": {}, "extracts": {"wowtbc": {}, "wowhead": {}}, "sets": {}, "weights": {}, "rotation": {}}
+    data = json.loads(path.read_text("utf-8"))
+    data.setdefault("version", 1)
+    data.setdefault("urls", {})
+    data.setdefault("extracts", {})
+    data["extracts"].setdefault("wowtbc", {})
+    data["extracts"].setdefault("wowhead", {})
+    data.setdefault("sets", {})
+    data.setdefault("weights", {})
+    data.setdefault("rotation", {})
+    return data
+
+
+def rotation_window(state: dict, spec_keys, n: int, day: str) -> list:
+    """Stable daily window. Spec i of the day is order[(ordinal * n + i) % len]."""
+    order = list(state.get("rotation", {}).get("order") or [])
+    if order != list(spec_keys):
+        # Keep a saved order once it matches the spec set; otherwise pin sorted keys.
+        if sorted(order) != sorted(spec_keys):
+            order = sorted(spec_keys)
+    state.setdefault("rotation", {})["order"] = order
+    state["rotation"]["rule"] = "order[(YYYY-MM-DD ordinal * N + i) % len(order)] for i in 0..N-1, UTC"
+    if n <= 0 or not order:
+        return []
+    ordinal = datetime.date.fromisoformat(day).toordinal()
+    start = (ordinal * n) % len(order)
+    return [order[(start + i) % len(order)] for i in range(min(n, len(order)))]
 
 
 # =============================================================================
@@ -442,79 +489,105 @@ def normalize_wowtbc_slot(raw_slot: str) -> str:
     return s
 
 
-def scrape_wowtbc_all() -> dict:
-    """Fetch all 30 specs from wowtbc.gg Gatsby page-data.json endpoints."""
+def _wowtbc_spec_from_page(spec_key, slug, display_name, pc):
+    bl = pc.get("bisList") or {}
+    pre = bl.get("pre-raid") or {}
+    gear_map = pre.get("gear") or {}
+    ench_map = pre.get("enchants") or {}
+    gear = {}
+    enchants = {}
+    for g in pc.get("gearData") or []:
+        if isinstance(g, dict) and g.get("id"):
+            gear[int(g["id"])] = g
+    for e in pc.get("enchantsData") or []:
+        if isinstance(e, dict) and e.get("id"):
+            enchants[int(e["id"])] = e
+    norm_slots = {}
+    for raw_slot, entries in gear_map.items():
+        slot_id = normalize_wowtbc_slot(raw_slot)
+        if slot_id not in SLOT_ORDER or not isinstance(entries, list):
+            continue
+        opts = []
+        for idx, entry in enumerate(entries):
+            if not isinstance(entry, dict) or not entry.get("id"):
+                continue
+            wid = int(entry["id"])
+            delta = entry.get("delta")
+            delta_num = float(delta) if delta is not None else 0.0
+            if delta_num == int(delta_num):
+                delta_num = int(delta_num)
+            opts.append({
+                "wowId": wid,
+                "name": entry.get("name") or "",
+                "isBis": (idx == 0 and not entry.get("alternative")),
+                "delta": delta_num,
+            })
+        if opts:
+            norm_slots[slot_id] = {"options": opts, "enchantWowId": None}
+    for raw_slot, e_obj in ench_map.items():
+        slot_id = normalize_wowtbc_slot(raw_slot)
+        if slot_id in norm_slots and isinstance(e_obj, dict) and e_obj.get("id"):
+            norm_slots[slot_id]["enchantWowId"] = int(e_obj["id"])
+    spec = {
+        "specKey": spec_key,
+        "name": display_name,
+        "url": f"https://wowtbc.gg/warcraftforever/bis-list/{slug}/",
+        "slots": norm_slots,
+    }
+    return spec, gear, enchants
+
+
+def scrape_wowtbc_all(cache=None, extracts=None) -> dict:
+    """Fetch all 30 specs from wowtbc.gg Gatsby page-data.json endpoints.
+
+    Unchanged pages (304 or the same body hash) replay `extracts` and do not
+    refresh gear rows. Changed pages replace that spec's extract.
+    """
     specs_out = {}
     gear_by_wowid = {}
     enchants_by_wowid = {}
+    changed = set()
+    saved = extracts if isinstance(extracts, dict) else {}
 
     def fetch_spec(item):
         spec_key, (slug, display_name) = item
         url = f"https://wowtbc.gg/page-data/warcraftforever/bis-list/{slug}/page-data.json"
-        data = json.loads(fetch_text(url))
-        pc = data["result"]["pageContext"]
-        return spec_key, slug, display_name, pc
+        result = _wh_mod.fetch_conditional(url, cache=cache, timeout=40)
+        if result["status"] == 200 and result["body"] and (result["changed"] or spec_key not in saved):
+            pc = json.loads(result["body"])["result"]["pageContext"]
+            spec, gear, enchants = _wowtbc_spec_from_page(spec_key, slug, display_name, pc)
+            return spec_key, spec, gear, enchants, True
+        if result["status"] not in (200, 304) or not result.get("body"):
+            prev = saved.get(spec_key)
+            if not prev:
+                raise RuntimeError(f"wowtbc.gg failed {url}: {result['status']} {result.get('error')}")
+            return spec_key, prev, {}, {}, False
+        prev = saved.get(spec_key)
+        if not prev:
+            if not result["body"]:
+                raise RuntimeError(f"wowtbc.gg unchanged but no saved extract: {spec_key}")
+            pc = json.loads(result["body"])["result"]["pageContext"]
+            spec, gear, enchants = _wowtbc_spec_from_page(spec_key, slug, display_name, pc)
+            return spec_key, spec, gear, enchants, True
+        return spec_key, prev, {}, {}, False
 
     with ThreadPoolExecutor(max_workers=8) as ex:
-        for spec_key, slug, display_name, pc in ex.map(fetch_spec, WOWTBC_SPECS.items()):
-            bl = pc.get("bisList") or {}
-            pre = bl.get("pre-raid") or {}
-            gear_map = pre.get("gear") or {}
-            ench_map = pre.get("enchants") or {}
-
-            for g in pc.get("gearData") or []:
-                if isinstance(g, dict) and g.get("id"):
-                    gear_by_wowid[int(g["id"])] = g
-
-            for e in pc.get("enchantsData") or []:
-                if isinstance(e, dict) and e.get("id"):
-                    enchants_by_wowid[int(e["id"])] = e
-
-            norm_slots = {}
-            for raw_slot, entries in gear_map.items():
-                slot_id = normalize_wowtbc_slot(raw_slot)
-                if slot_id not in SLOT_ORDER or not isinstance(entries, list):
-                    continue
-                opts = []
-                for idx, entry in enumerate(entries):
-                    if not isinstance(entry, dict) or not entry.get("id"):
-                        continue
-                    wid = int(entry["id"])
-                    delta = entry.get("delta")
-                    delta_num = float(delta) if delta is not None else 0.0
-                    if delta_num == int(delta_num):
-                        delta_num = int(delta_num)
-                    opts.append({
-                        "wowId": wid,
-                        "name": entry.get("name") or "",
-                        "isBis": (idx == 0 and not entry.get("alternative")),
-                        "delta": delta_num,
-                    })
-                if opts:
-                    norm_slots[slot_id] = {
-                        "options": opts,
-                        "enchantWowId": None,
-                    }
-
-            for raw_slot, e_obj in ench_map.items():
-                slot_id = normalize_wowtbc_slot(raw_slot)
-                if slot_id in norm_slots and isinstance(e_obj, dict) and e_obj.get("id"):
-                    norm_slots[slot_id]["enchantWowId"] = int(e_obj["id"])
-
-            specs_out[spec_key] = {
-                "specKey": spec_key,
-                "name": display_name,
-                "url": f"https://wowtbc.gg/warcraftforever/bis-list/{slug}/",
-                "slots": norm_slots,
-            }
+        for spec_key, spec, gear, enchants, did_change in ex.map(fetch_spec, WOWTBC_SPECS.items()):
+            specs_out[spec_key] = spec
+            gear_by_wowid.update(gear)
+            enchants_by_wowid.update(enchants)
+            if did_change:
+                changed.add(spec_key)
+                saved[spec_key] = spec
 
     return {
         "source": "https://wowtbc.gg/warcraftforever/bis-list/",
-        "scrapedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "scrapedAt": utc_now().strftime("%Y-%m-%dT%H:%M:%SZ"),
         "phase": "pre-raid",
         "specs": dict(sorted(specs_out.items())),
         "gearData": {str(k): v for k, v in sorted(gear_by_wowid.items())},
         "enchantsData": {str(k): v for k, v in sorted(enchants_by_wowid.items())},
+        "changedSpecs": sorted(changed),
     }
 
 
@@ -621,18 +694,22 @@ def parse_wowhead_item_xml(wid: int, xml_str: str) -> dict:
     }
 
 
-def fetch_missing_xml_items(wow_ids: list, xml_cache: dict) -> dict:
+def fetch_missing_xml_items(wow_ids: list, xml_cache: dict, url_cache=None) -> dict:
     to_fetch = [wid for wid in sorted(set(wow_ids)) if str(wid) not in xml_cache]
     if not to_fetch:
         return xml_cache
 
     def fetch_one(wid):
+        # Forever tooltip only. A Classic Wowhead page is never a stat source.
         url = f"https://www.wowhead.com/forever/item={wid}&xml"
         try:
-            raw = fetch_text(url)
-            return wid, parse_wowhead_item_xml(wid, raw)
+            raw = fetch_text(url, cache=url_cache)
+            parsed = parse_wowhead_item_xml(wid, raw)
+            if parsed:
+                parsed["statsSource"] = url
+            return wid, parsed
         except Exception as e:
-            print(f"  Warning: failed to fetch Wowhead XML for {wid}: {e}", file=sys.stderr)
+            print(f"  Warning: failed to fetch Wowhead Forever XML for {wid}: {e}", file=sys.stderr)
             return wid, {}
 
     with ThreadPoolExecutor(max_workers=8) as ex:
@@ -859,7 +936,7 @@ def make_item_from_xml(wid: int, xml_meta: dict, wh_item_meta: dict, wh_source_h
     return obj
 
 
-def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict, fetch_missing_xml: bool = True):
+def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict, fetch_missing_xml: bool = True, previous_items=None, previous_enchants=None, url_cache=None):
     """
     Build combined items, enchants, and bisLists from wowtbc.gg (primary) + Wowhead (gap patches).
     Returns (planner_data_dict, bis_lists_dict, stats_summary).
@@ -877,6 +954,9 @@ def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict,
 
     # Collect Wowhead BiS per (specKey, slot_bucket) -> [(wid, rank_text, source_text)]
     wh_bis_by_spec_bucket = {}
+    wh_names_by_spec_bucket = {}
+    # Classic Tier 0.5 ids Wowhead still links. Kept by name, never by that id, and never with Classic stats.
+    stale_names_by_spec_bucket = {}
     for spec_key, wh_sp in (wowhead_raw.get("specs") or {}).items():
         wh_slots = wh_sp.get("slots") or {}
         for bucket in ("head", "neck", "shoulders", "back", "chest", "wrists", "hands",
@@ -893,59 +973,110 @@ def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict,
                 bis_rows = [rows[0]]
 
             entries = []
+            name_entries = []
             seen_wids = set()
             for r in bis_rows:
-                for wid in r.get("itemIds") or []:
-                    wid = int(wid)
+                ids = [int(w) for w in (r.get("itemIds") or [])]
+                if not ids:
+                    for name in r.get("names") or []:
+                        name_entries.append((name, r.get("rank") or "BiS", r.get("source") or ""))
+                    continue
+                for wid in ids:
                     if wid in seen_wids:
                         continue
                     seen_wids.add(wid)
-                    entries.append((wid, r.get("rank") or "BiS", r.get("source") or ""))
+                    named = ((wh_items_meta.get(wid) or {}).get("name")) or ""
+                    entries.append((wid, r.get("rank") or "BiS", r.get("source") or "", named))
                     if r.get("source") and wid not in wh_source_hints:
                         wh_source_hints[wid] = r.get("source")
             if entries:
                 wh_bis_by_spec_bucket[(spec_key, bucket)] = entries
+            if name_entries:
+                wh_names_by_spec_bucket[(spec_key, bucket)] = name_entries
 
-    # Scan what wowIds aren't in wt_gear so we can batch-fetch their Wowhead XML once
+    # Scan what wowIds aren't in wt_gear so we can batch-fetch their Wowhead XML once.
+    # Items already in the previous catalog keep their Forever stats; a 304 page must not
+    # turn into a Classic-or-XML refetch.
+    def already_have(wid: int) -> bool:
+        return wid in wt_gear or bool(previous_items and wid in previous_items)
+
     for spec_key, sp in (wowtbc_raw.get("specs") or {}).items():
         cls = spec_key.split(":")[0]
         for slot_id, sdef in (sp.get("slots") or {}).items():
             for opt in sdef.get("options") or []:
                 wid = int(opt["wowId"])
-                if wid not in wt_gear:
+                if not already_have(wid):
                     needed_xml_ids.add(wid)
                 if cls not in CLASS_FACTION_LOCK and wid in TWIN_OF:
                     tw = TWIN_OF[wid]
-                    if tw not in wt_gear:
+                    if not already_have(tw):
                         needed_xml_ids.add(tw)
 
     for (spec_key, bucket), entries in wh_bis_by_spec_bucket.items():
         cls = spec_key.split(":")[0]
         locked = CLASS_FACTION_LOCK.get(cls)
-        for wid, _, _ in entries:
+        for wid, _, _, _ in entries:
             if wid in STALE_CLASSIC_T05_IDS or wid in RANDOM_ENCHANT_GREEN_IDS:
                 continue
             if locked and EXPLICIT_FACTION.get(wid) and EXPLICIT_FACTION[wid] != locked:
                 continue
-            if wid not in wt_gear:
+            if not already_have(wid):
                 needed_xml_ids.add(wid)
-            if not locked and wid in TWIN_OF and TWIN_OF[wid] not in wt_gear:
+            if not locked and wid in TWIN_OF and not already_have(TWIN_OF[wid]):
                 needed_xml_ids.add(TWIN_OF[wid])
 
     if fetch_missing_xml and needed_xml_ids:
-        print(f"Fetching Wowhead XML metadata for {len([w for w in needed_xml_ids if str(w) not in xml_cache])} items not in wowtbc.gg...", file=sys.stderr)
-        fetch_missing_xml_items(list(needed_xml_ids), xml_cache)
+        missing_n = len([w for w in needed_xml_ids if str(w) not in xml_cache])
+        print(f"Fetching Wowhead Forever XML metadata for {missing_n} items not in wowtbc.gg...", file=sys.stderr)
+        fetch_missing_xml_items(list(needed_xml_ids), xml_cache, url_cache=url_cache)
 
     # 2. Helper to register any item by wowId into `items_by_id`
     items_by_id = {}
     wowid_to_itemid = {}
     unique_ids_by_slug = {}
+    if previous_items:
+        for prev_wid, prev_it in previous_items.items():
+            if prev_it.get("id"):
+                unique_ids_by_slug.setdefault(prev_it["id"], prev_wid)
+
+    def ensure_nameless(name: str, note: str) -> dict:
+        """A Forever item kept with no fixed id. Stats stay empty until a Forever source fills them."""
+        key = slugify(name)
+        for existing in items_by_id.values():
+            if existing.get("wowId") is None and existing["name"].strip().lower() == name.strip().lower():
+                return existing
+            if existing["name"].strip().lower() == name.strip().lower() and existing.get("wowId"):
+                return existing
+        item_id = key
+        if item_id in unique_ids_by_slug:
+            item_id = f"{key}_forever"
+        unique_ids_by_slug[item_id] = None
+        obj = {
+            "id": item_id,
+            "wowId": None,
+            "name": name.strip(),
+            "quality": "rare",
+            "slot": "",
+            "armorType": "Item",
+            "ilvl": None,
+            "bind": "",
+            "stats": "",
+            "sourceType": "dungeon",
+            "location": "WoW: Forever",
+            "droppedBy": "Forever item (no fixed id yet)",
+            "note": note,
+        }
+        items_by_id[obj["id"]] = obj
+        return obj
 
     def ensure_item(wid: int) -> dict:
         if wid in wowid_to_itemid:
             return items_by_id[wowid_to_itemid[wid]]
         if wid in wt_gear:
             obj = make_item_from_wowtbc(wt_gear[wid], unique_ids_by_slug)
+        elif previous_items and wid in previous_items:
+            obj = copy.deepcopy(previous_items[wid])
+            obj.pop("_set", None)
         else:
             obj = make_item_from_xml(wid, xml_cache.get(str(wid)) or {}, wh_items_meta.get(wid), wh_source_hints.get(wid, ""), unique_ids_by_slug)
         fac = determine_faction(obj, xml_cache.get(str(wid)))
@@ -964,9 +1095,17 @@ def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict,
         for sdef in (sp.get("slots") or {}).values()
         if sdef.get("enchantWowId")
     }
-    for ewid in sorted(used_enchant_wids):
+    for ewid in sorted(x for x in used_enchant_wids if x):
         e = wt_enchants.get(ewid)
         if not e:
+            reused = None
+            for pe in (previous_enchants or {}).values():
+                if pe.get("wowId") == ewid:
+                    reused = copy.deepcopy(pe)
+                    break
+            if reused:
+                enchants_by_id[reused["id"]] = reused
+                ench_wowid_to_id[ewid] = reused["id"]
             continue
         ename = (e.get("name") or f"Enchant #{ewid}").strip()
         eid = slugify(ename)
@@ -1044,7 +1183,7 @@ def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict,
                 for entry in slot_entries:
                     mirrored.append(entry)
                     wid = entry["wid"]
-                    if wid in TWIN_OF and TWIN_OF[wid] not in present_wids:
+                    if wid and wid in TWIN_OF and TWIN_OF[wid] not in present_wids:
                         tw_id = TWIN_OF[wid]
                         tw_item = ensure_item(tw_id)
                         tw_fac = (tw_item.get("faction") or "").title()
@@ -1076,8 +1215,18 @@ def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict,
 
             # For paired slots (ring2/trinket2), avoid duplicating the exact #1 of ring1/trinket1 unless needed
             wh_to_insert = []
-            for wid, rank_text, _ in wh_bis_entries:
-                if wid in STALE_CLASSIC_T05_IDS or wid in RANDOM_ENCHANT_GREEN_IDS:
+            for wid, rank_text, _, named in wh_bis_entries:
+                if wid in present_wids and wid not in existing_by_wid:
+                    # Already added on this pass as the twin of another Wowhead BiS row.
+                    continue
+                if wid in STALE_CLASSIC_T05_IDS:
+                    meta_name = named or (wh_items_meta.get(wid) or {}).get("name")
+                    if meta_name:
+                        stale_names_by_spec_bucket.setdefault((spec_key, wh_bucket), []).append(
+                            (meta_name, rank_text, "classic id skipped")
+                        )
+                    continue
+                if wid in RANDOM_ENCHANT_GREEN_IDS:
                     continue
                 if wid in existing_by_wid:
                     e = existing_by_wid[wid]
@@ -1114,7 +1263,7 @@ def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict,
                 stats["wowheadBisAdded"] += 1
 
                 # Mirror opposite-faction twin of any newly added Wowhead BiS item too!
-                if not locked_faction and wid in TWIN_OF and TWIN_OF[wid] not in present_wids:
+                if not locked_faction and wid and wid in TWIN_OF and TWIN_OF[wid] not in present_wids:
                     tw_id = TWIN_OF[wid]
                     tw_item = ensure_item(tw_id)
                     tw_fac = (tw_item.get("faction") or "").title()
@@ -1139,6 +1288,25 @@ def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict,
             elif wh_to_insert:
                 slot_entries = wh_to_insert
 
+            # Forever names with no fixed id, including reworked Tier 0.5 linked by a stale Classic id.
+            for name, rank_text, _why in (wh_names_by_spec_bucket.get((spec_key, wh_bucket)) or []) + (
+                stale_names_by_spec_bucket.get((spec_key, wh_bucket)) or []
+            ):
+                if name.strip().lower() in {e["item"]["name"].strip().lower() for e in slot_entries}:
+                    continue
+                it = ensure_nameless(name, "Forever item; no fixed item id. Stats are not taken from Classic.")
+                cond_m = re.search(r"\(([^)]+)\)", rank_text or "")
+                wh_label = f"Wowhead BiS ({cond_m.group(1).strip()})" if cond_m else "Wowhead BiS"
+                slot_entries.append({
+                    "wid": None,
+                    "item": it,
+                    "tier": "bis",
+                    "delta": 0,
+                    "note": wh_label,
+                    "wowheadBis": True,
+                })
+                stats["wowheadBisAdded"] += 1
+
             ewid = sdef.get("enchantWowId")
             planner_slots[slot_id] = {
                 "options": [
@@ -1155,7 +1323,9 @@ def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict,
                 "enchantId": ench_wowid_to_id.get(ewid) if ewid else None,
                 "altEnchantIds": [],
             }
-            slim_slots[slot_id] = [[e["wid"], e["delta"]] for e in slot_entries]
+            slim_slots[slot_id] = [
+                [e["wid"] if e["wid"] else f"n:{e['item']['id']}", e["delta"]] for e in slot_entries
+            ]
 
         bis_lists_planner[spec_key] = planner_slots
         bis_lists_slim[spec_key] = {
@@ -1178,7 +1348,7 @@ def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict,
         else:
             stats["neutralItems"] += 1
 
-        wid_str = str(clean["wowId"])
+        wid_str = str(clean["wowId"]) if clean.get("wowId") else f"n:{clean['id']}"
         tup = [clean["name"], clean.get("quality") or "common", clean.get("location") or "", clean.get("droppedBy") or ""]
         if fac == "horde":
             tup.append("H")
@@ -1213,7 +1383,7 @@ def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict,
         "wowheadScrapedAt": wowhead_raw.get("scrapedAt") or now_iso,
         "phase": "pre-raid",
         "specs": bis_lists_slim,
-        "items": dict(sorted(clean_items_slim.items(), key=lambda kv: int(kv[0]))),
+        "items": dict(sorted(clean_items_slim.items(), key=lambda kv: (0, int(kv[0])) if str(kv[0]).isdigit() else (1, kv[0]))),
     }
 
     return planner_data, bis_lists_data, stats
@@ -1222,6 +1392,11 @@ def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict,
 def format_bis_lists_json(out: dict) -> str:
     """Format src/bis-lists.json one slot/item per line for readable git diffs."""
     J = json.dumps
+    extra = ""
+    if out.get("sources"):
+        extra += f'  "sources": {J(out["sources"])},\n'
+    if out.get("scoring"):
+        extra += f'  "scoring": {J(out["scoring"])},\n'
     spec_lines = []
     for key, s in out["specs"].items():
         slot_lines = [f'      {J(slot)}: {J(opts)}' for slot, opts in s["slots"].items()]
@@ -1238,10 +1413,56 @@ def format_bis_lists_json(out: dict) -> str:
         f'  "scrapedAt": {J(out["scrapedAt"])},\n'
         f'  "wowheadScrapedAt": {J(out["wowheadScrapedAt"])},\n'
         f'  "phase": {J(out["phase"])},\n'
+        f'{extra}'
         '  "specs": {\n' + ",\n".join(spec_lines) + "\n  },\n"
         '  "items": {\n' + ",\n".join(item_lines) + "\n  }\n"
         "}\n"
     )
+
+
+def _load_json(path):
+    if not path.exists():
+        return None
+    return json.loads(path.read_text("utf-8"))
+
+
+def _set_names(planner, spec):
+    names = set()
+    items = planner.get("items") or {}
+    for slot in (planner.get("bisLists") or {}).get(spec, {}).values():
+        for opt in slot.get("options") or []:
+            item = items.get(opt.get("itemId"))
+            if not item:
+                continue
+            name = bis_daily._set_name(item)
+            if name:
+                names.add(name)
+    return names
+
+
+def _sync_slim_items(planner, bis):
+    clean = {}
+    for item in planner["items"].values():
+        key = str(item["wowId"]) if item.get("wowId") else f"n:{item['id']}"
+        tup = [item["name"], item.get("quality") or "common", item.get("location") or "", item.get("droppedBy") or ""]
+        if item.get("faction") == "horde":
+            tup.append("H")
+        elif item.get("faction") == "alliance":
+            tup.append("A")
+        clean[key] = tup
+    bis["items"] = dict(sorted(clean.items(), key=lambda kv: (0, int(kv[0])) if str(kv[0]).isdigit() else (1, kv[0])))
+
+
+def _fingerprint(planner, bis):
+    meta = {k: v for k, v in planner.get("meta", {}).items() if k not in ("mergedAt", "scrapedAt", "wowheadScrapedAt")}
+    return json.dumps(
+        {"meta": meta, "items": planner["items"], "bis": planner["bisLists"], "enchants": planner["enchants"], "slim": bis["specs"], "slimItems": bis["items"]},
+        sort_keys=True,
+    )
+
+
+def _emit(summary):
+    print(json.dumps(summary, ensure_ascii=False))
 
 
 def main():
@@ -1249,60 +1470,254 @@ def main():
     ap.add_argument("--cache-dir", help="Directory to write raw scrape caches (wowtbc.json, wowhead.json, wowhead-xml.json)")
     ap.add_argument("--offline", help="Rebuild outputs offline using caches previously saved in this directory")
     ap.add_argument("--dry-run", action="store_true", help="Run scrape & merge and print summary without writing project files")
+    ap.add_argument("--changed-only", action="store_true", help="Re-merge only specs whose sources changed. Exit 3 and write nothing when nothing changed.")
+    ap.add_argument("--deep-rotation", type=int, default=4, help="How many specs get the extra sources and a set-bonus recompute today (default 4).")
     args = ap.parse_args()
+
+    started = time.time()
+    _wh_mod.reset_http_count()
+    day = utc_day()
+    state = load_state(STATE_PATH)
+    url_cache = state["urls"]
+    bis_daily.set_item_cache(url_cache)
+    prev_planner = _load_json(PLANNER_OUT)
+    prev_bis = _load_json(BIS_LISTS_OUT)
 
     cache_dir = pathlib.Path(args.offline or args.cache_dir) if (args.offline or args.cache_dir) else None
     if cache_dir:
         cache_dir.mkdir(parents=True, exist_ok=True)
-
     xml_cache = {}
     if cache_dir and (cache_dir / "wowhead-xml.json").exists():
         xml_cache = json.loads((cache_dir / "wowhead-xml.json").read_text("utf-8"))
 
+    deep = []
+    source_rows = []
+    weights = {}
+    weight_meta = {}
+    deep_parsed = {}
     if args.offline:
         wowtbc_raw = json.loads((cache_dir / "wowtbc.json").read_text("utf-8"))
         wowhead_raw = json.loads((cache_dir / "wowhead.json").read_text("utf-8"))
         print(f"Loaded offline caches from {cache_dir}", file=sys.stderr)
+        work = set(WOWTBC_SPECS)
+        saved_weights = state.get("weights") or {}
+        if saved_weights.get("builds"):
+            weights, _changed, weight_meta, _saved = bis_daily.load_weights(None, saved_weights)
+        deep = sorted(work)
     else:
-        print("1/3 Scraping wowtbc.gg (30 WoW: Forever specs)...", file=sys.stderr)
-        wowtbc_raw = scrape_wowtbc_all()
-        print(f"    Got {len(wowtbc_raw['specs'])} specs, {len(wowtbc_raw['gearData'])} gear items, {len(wowtbc_raw['enchantsData'])} enchants.", file=sys.stderr)
-
-        print("2/3 Scraping wowhead.com/forever (29 specs)...", file=sys.stderr)
-        wowhead_raw = _wh_mod.scrape_all()
-        print(f"    Got {wowhead_raw['specCount']} specs, {wowhead_raw['itemCount']} items.", file=sys.stderr)
-
+        print("Fetching stat weights...", file=sys.stderr)
+        weights, weights_changed, weight_meta, weights_saved = bis_daily.load_weights(url_cache, state.get("weights") or {})
+        state["weights"] = weights_saved
+        print(f"1/4 wowtbc.gg ({len(WOWTBC_SPECS)} specs)...", file=sys.stderr)
+        wowtbc_raw = scrape_wowtbc_all(cache=url_cache, extracts=state["extracts"]["wowtbc"])
+        state["extracts"]["wowtbc"] = wowtbc_raw["specs"]
+        print(f"    {len(wowtbc_raw['specs'])} specs, {len(wowtbc_raw.get('changedSpecs') or [])} changed.", file=sys.stderr)
+        print("2/4 Wowhead Forever...", file=sys.stderr)
+        wowhead_raw = _wh_mod.scrape_all(cache=url_cache, extracts=state["extracts"]["wowhead"])
+        state["extracts"]["wowhead"] = wowhead_raw["specs"]
+        print(f"    {wowhead_raw['specCount']} specs, {len(wowhead_raw.get('changedSpecs') or [])} changed.", file=sys.stderr)
+        deep = rotation_window(state, sorted(WOWTBC_SPECS), args.deep_rotation, day)
+        print(f"3/4 Deep rotation ({len(deep)}): {', '.join(deep) if deep else 'none'}", file=sys.stderr)
+        deep_parsed, deep_changed, source_rows = bis_daily.fetch_deep(deep, url_cache, state, day)
+        # A spec re-merged because its primary page changed still needs the
+        # endgame rows from its last deep pass, or those picks disappear.
+        for spec, rows in ((state.get("parsed") or {}).get("endgame") or {}).items():
+            slot = deep_parsed.setdefault(spec, {})
+            slot.setdefault("endgame", rows)
+        set_changed = set()
+        if prev_planner:
+            for spec in deep:
+                _bonuses, changed = bis_daily.sets_for_items(prev_planner["items"], _set_names(prev_planner, spec), url_cache, state, day)
+                if changed:
+                    set_changed.add(spec)
+        work = set(wowtbc_raw.get("changedSpecs") or []) | set(wowhead_raw.get("changedSpecs") or []) | set(deep_changed) | set_changed
+        if weights_changed:
+            work |= set(WOWTBC_SPECS)
+        if not state.get("seeded"):
+            work = set(WOWTBC_SPECS)
         if cache_dir:
             (cache_dir / "wowtbc.json").write_text(json.dumps(wowtbc_raw), "utf-8")
-            (cache_dir / "wowhead.json").write_text(json.dumps(wowhead_raw), "utf-8")
+            (cache_dir / "wowhead.json").write_text(json.dumps({k: v for k, v in wowhead_raw.items() if k != "changedSpecs"}), "utf-8")
+        if args.changed_only and not work:
+            summary = {
+                "changed": False,
+                "exit": EXIT_UNCHANGED,
+                "specsTouched": [],
+                "itemsAdded": [],
+                "itemsRemoved": [],
+                "reranked": [],
+                "unpriceable": [],
+                "conflicts": [],
+                "validation": None,
+                "httpRequests": _wh_mod.http_count(),
+                "seconds": round(time.time() - started, 2),
+                "deep": deep,
+            }
+            print("No source changed. Writing nothing.", file=sys.stderr)
+            _emit(summary)
+            return EXIT_UNCHANGED
 
-    print("3/3 Merging gaps, mirroring faction twins, and tagging factions...", file=sys.stderr)
+    print("4/4 Merging, scoring, and validating...", file=sys.stderr)
+    previous_items = {}
+    if prev_planner:
+        for item in prev_planner.get("items", {}).values():
+            if item.get("wowId"):
+                previous_items[int(item["wowId"])] = item
     planner_data, bis_lists_data, stats = build_combined_dataset(
-        wowtbc_raw, wowhead_raw, xml_cache, fetch_missing_xml=not bool(args.offline)
+        wowtbc_raw, wowhead_raw, xml_cache,
+        fetch_missing_xml=not bool(args.offline),
+        previous_items=previous_items,
+        previous_enchants=(prev_planner or {}).get("enchants"),
+        url_cache=None if args.offline else url_cache,
     )
-
     if cache_dir and not args.offline:
-        (cache_dir / "wowhead-xml.json").write_text(json.dumps(xml_cache, indent=2), "utf-8")
+        (cache_dir / "wowhead-xml.json").write_text(json.dumps(xml_cache), "utf-8")
 
-    print("\nMerge Summary:")
-    print(f"  Specs:                         {planner_data['meta']['specCount']}")
-    print(f"  Unique items:                  {planner_data['meta']['itemCount']} (Horde: {stats['hordeItems']}, Alliance: {stats['allianceItems']}, Neutral: {stats['neutralItems']})")
-    print(f"  Enchants:                      {planner_data['meta']['enchantCount']}")
-    print(f"  Faction twins mirrored:        {stats['twinsAdded']} slot entries")
-    print(f"  Wowhead BiS patched in:        {stats['wowheadBisAdded']} slot entries")
-    print(f"  Existing alts tagged WH BiS:   {stats['wowheadBisTaggedExisting']} slot entries")
+    bonuses_by_spec = {}
+    if not args.offline:
+        for spec in sorted(work):
+            bonuses, _changed = bis_daily.sets_for_items(
+                planner_data["items"], _set_names(planner_data, spec), url_cache, state, day,
+            )
+            bonuses_by_spec[spec] = bonuses
+    def latest_read(pred, fallback):
+        dates = [entry["readOn"] for url, entry in url_cache.items() if entry.get("readOn") and pred(url)]
+        return max(dates) if dates else fallback
 
+    wt_read = latest_read(lambda url: "wowtbc.gg" in url, day)
+    wh_read = latest_read(lambda url: "wowhead.com/forever" in url, (wowhead_raw.get("scrapedAt") or "")[:10] or day)
+    wt_ids = set()
+    for sp in (wowtbc_raw.get("specs") or {}).values():
+        for sdef in (sp.get("slots") or {}).values():
+            for opt in sdef.get("options") or []:
+                if opt.get("wowId"):
+                    wt_ids.add(int(opt["wowId"]))
+    for item in planner_data["items"].values():
+        if item.get("sources"):
+            continue
+        if item.get("wowId") in wt_ids:
+            bis_daily._add_source(item, "wowtbc.gg", "https://wowtbc.gg/warcraftforever/bis-list/", wt_read)
+        else:
+            bis_daily._add_source(item, "Wowhead Forever", "https://www.wowhead.com/forever/guides/classes", wh_read)
+
+    conflicts, unpriceable, reranked = bis_daily.apply_deep_and_rank(
+        planner_data, bis_lists_data, sorted(work), deep_parsed, weights, bonuses_by_spec,
+        STALE_CLASSIC_T05_IDS, TWIN_OF, infer_tier, day, source_rows,
+    )
+    if prev_planner and work != set(WOWTBC_SPECS):
+        for spec in WOWTBC_SPECS:
+            if spec in work or spec not in prev_planner.get("bisLists", {}):
+                continue
+            planner_data["bisLists"][spec] = prev_planner["bisLists"][spec]
+            if prev_bis and spec in prev_bis.get("specs", {}):
+                bis_lists_data["specs"][spec] = prev_bis["specs"][spec]
+            for slot in prev_planner["bisLists"][spec].values():
+                for opt in slot.get("options") or []:
+                    iid = opt.get("itemId")
+                    if iid and iid not in planner_data["items"] and iid in prev_planner["items"]:
+                        planner_data["items"][iid] = prev_planner["items"][iid]
+    used_ids = {
+        opt["itemId"]
+        for slots in planner_data["bisLists"].values()
+        for sdef in slots.values()
+        for opt in (sdef.get("options") or [])
+        if opt.get("itemId")
+    }
+    planner_data["items"] = {iid: item for iid, item in planner_data["items"].items() if iid in used_ids}
+    _sync_slim_items(planner_data, bis_lists_data)
+
+    family = [
+        {"name": "wowtbc.gg", "url": "https://wowtbc.gg/warcraftforever/bis-list/", "readOn": wt_read},
+        {"name": "Wowhead Forever", "url": "https://www.wowhead.com/forever/guides/classes", "readOn": wh_read},
+        {"name": "Swing Timer stat weights", "url": bis_daily.WEIGHTS_URL, "readOn": weight_meta.get("readOn"), "computed": weight_meta.get("computed")},
+    ]
+    extra_roots = (
+        ("Endgame Tools", bis_daily.ENDGAME_ROOT, lambda url: "endgametools.com" in url),
+        ("ForeverDB sets", bis_daily.FOREVERDB_SETS, lambda url: "foreverdb.net/set" in url),
+        ("ForeverDB news", bis_daily.FOREVERDB_NEWS, lambda url: "foreverdb.net/news" in url or "foreverdb.net/article" in url),
+        ("Icy Veins Forever", bis_daily.ICY_ROOT, lambda url: "icy-veins.com" in url),
+        ("Warcraft Wiki", bis_daily.WIKI_API, lambda url: "warcraft.wiki" in url),
+    )
+    for name, url, pred in extra_roots:
+        if any(pred(u) for u in url_cache):
+            row = {"name": name, "url": url, "readOn": latest_read(pred, day)}
+            if name == "Icy Veins Forever":
+                row["readable"] = any(
+                    entry.get("status") == 200 and "icy-veins.com" in u for u, entry in url_cache.items()
+                )
+            family.append(row)
+    planner_data["meta"]["sources"] = family
+    planner_data["meta"]["scoring"] = {
+        "weightsUrl": bis_daily.WEIGHTS_URL,
+        "weightsComputed": weight_meta.get("computed"),
+        "assumptions": bis_daily.ASSUMPTIONS,
+        "note": "Options are ranked by published Swing Timer weights where that spec has a variant. Partial set bonuses are included on a deep pass. ??% of BiS means an effect could not be priced. Specs with no weights keep the source ranking.",
+    }
+    planner_data["meta"]["conflicts"] = conflicts[:40]
+    planner_data["meta"]["itemCount"] = len(planner_data["items"])
+    planner_data["meta"]["specCount"] = len(planner_data["bisLists"])
+    bis_lists_data["sources"] = family
+    bis_lists_data["scoring"] = "stat-weights where published; otherwise source ranking"
+    validation = bis_daily.validate_catalogs(planner_data, bis_lists_data)
+
+    added, removed = [], []
+    if prev_planner:
+        for spec in sorted(work):
+            for slot, sdef in planner_data["bisLists"].get(spec, {}).items():
+                old_ids = [o["itemId"] for o in (prev_planner["bisLists"].get(spec, {}).get(slot, {}).get("options") or [])]
+                new_ids = [o["itemId"] for o in sdef.get("options") or []]
+                for iid in new_ids:
+                    if iid not in old_ids:
+                        added.append({"spec": spec, "slot": slot, "item": planner_data["items"].get(iid, {}).get("name") or iid})
+                for iid in old_ids:
+                    if iid not in new_ids:
+                        removed.append({"spec": spec, "slot": slot, "item": (prev_planner["items"].get(iid) or {}).get("name") or iid})
+    summary = {
+        "changed": True,
+        "exit": 0 if validation["ok"] else 1,
+        "specsTouched": sorted(work),
+        "itemsAdded": added[:40],
+        "itemsRemoved": removed[:40],
+        "reranked": reranked[:40],
+        "unpriceable": unpriceable[:40],
+        "conflicts": conflicts[:40],
+        "validation": validation,
+        "httpRequests": _wh_mod.http_count(),
+        "seconds": round(time.time() - started, 2),
+        "deep": deep,
+        "weights": {spec: {"variant": row["variant"], "engine": row["engine"], "reference": row["reference"]} for spec, row in weights.items()},
+    }
+    print(
+        f"Specs {planner_data['meta']['specCount']}, items {planner_data['meta']['itemCount']} "
+        f"(H {stats['hordeItems']} / A {stats['allianceItems']} / N {stats['neutralItems']}), "
+        f"twins {stats['twinsAdded']}, wowhead patched {stats['wowheadBisAdded']}.",
+        file=sys.stderr,
+    )
+    if not validation["ok"]:
+        print("Validation failed; catalogs not written.", file=sys.stderr)
+        _emit(summary)
+        return 1
+    unchanged = bool(prev_planner and prev_bis and _fingerprint(planner_data, bis_lists_data) == _fingerprint(prev_planner, prev_bis))
+    if unchanged:
+        summary["changed"] = False
+        summary["exit"] = EXIT_UNCHANGED
+        summary["specsTouched"] = []
+        print("Catalogs match the current files. Writing nothing.", file=sys.stderr)
+        _emit(summary)
+        return EXIT_UNCHANGED if args.changed_only else 0
     if args.dry_run:
-        print("\nDry run complete (no files written).")
-        return
-
+        print("Dry run: no files written.", file=sys.stderr)
+        _emit(summary)
+        return 0
+    state["seeded"] = True
+    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    STATE_PATH.write_text(json.dumps(state, indent=2) + "\n", "utf-8")
     PLANNER_OUT.write_text(json.dumps(planner_data), "utf-8")
     BIS_LISTS_OUT.write_text(format_bis_lists_json(bis_lists_data), "utf-8")
-    p_kb = PLANNER_OUT.stat().st_size / 1024
-    b_kb = BIS_LISTS_OUT.stat().st_size / 1024
-    print(f"\nWrote {PLANNER_OUT} ({p_kb:.1f} KB)")
-    print(f"Wrote {BIS_LISTS_OUT} ({b_kb:.1f} KB)")
+    print(f"Wrote {PLANNER_OUT.name} and {BIS_LISTS_OUT.name}.", file=sys.stderr)
+    _emit(summary)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main() or 0)
