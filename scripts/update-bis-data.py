@@ -1507,7 +1507,10 @@ def _sync_slim_items(planner, bis):
     bis["items"] = dict(sorted(clean.items(), key=lambda kv: (0, int(kv[0])) if str(kv[0]).isdigit() else (1, kv[0])))
 
 
-_TIME_KEYS = {"mergedAt", "scrapedAt", "wowheadScrapedAt", "readOn"}
+# Timestamps and a source's readable flag are not a catalog change. Icy Veins
+# is readable from some networks and blocked from others; that must not rewrite
+# the lists or flip back and forth between machines.
+_TIME_KEYS = {"mergedAt", "scrapedAt", "wowheadScrapedAt", "readOn", "readable"}
 # A re-rank that only moves a printed delta by less than this is rounding, not a new list.
 DELTA_NOISE = 0.25
 _PCT_PHRASE = re.compile(r"(?:≈)?(?:\?\?|\d+(?:\.\d+)?)% of BiS")
@@ -1649,6 +1652,40 @@ def _emit(summary):
     print(json.dumps(summary, ensure_ascii=False))
 
 
+def _persist_validator_updates(state, urls_before):
+    """Save body hashes and validators. A 304 that only flips status is not written.
+
+    Catalogs are not touched. A hash update in the state file is local and is
+    not, by itself, a reason to exit 0.
+    """
+    urls = state.setdefault("urls", {})
+    moved = False
+    for url, entry in list(urls.items()):
+        prev = urls_before.get(url)
+        if prev is None:
+            moved = True
+            continue
+        same = (
+            entry.get("etag") == prev.get("etag")
+            and entry.get("lastModified") == prev.get("lastModified")
+            and entry.get("sha256") == prev.get("sha256")
+        )
+        if same:
+            urls[url] = prev
+        else:
+            moved = True
+    if not moved:
+        state["urls"] = urls_before
+        return False
+    text = json.dumps(state, indent=2) + "\n"
+    current = STATE_PATH.read_text("utf-8") if STATE_PATH.exists() else None
+    if current == text:
+        return False
+    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    STATE_PATH.write_text(text, "utf-8")
+    return True
+
+
 def main():
     ap = argparse.ArgumentParser(description="Scrape wowtbc.gg + Wowhead Forever BiS lists, merge gaps, tag factions, and update project JSONs.")
     ap.add_argument("--cache-dir", help="Directory to write raw scrape caches (wowtbc.json, wowhead.json, wowhead-xml.json)")
@@ -1680,6 +1717,7 @@ def main():
     weight_meta = {}
     deep_parsed = {}
     wowtbc_extract_before = copy.deepcopy((state.get("extracts") or {}).get("wowtbc") or {})
+    urls_before = copy.deepcopy(state.get("urls") or {})
     if args.offline:
         wowtbc_raw = json.loads((cache_dir / "wowtbc.json").read_text("utf-8"))
         wowhead_raw = json.loads((cache_dir / "wowhead.json").read_text("utf-8"))
@@ -1738,7 +1776,10 @@ def main():
                 "seconds": round(time.time() - started, 2),
                 "deep": deep,
             }
-            print("No source changed. Writing nothing.", file=sys.stderr)
+            if _persist_validator_updates(state, urls_before):
+                print("No source changed. Catalogs not written. State validators updated.", file=sys.stderr)
+            else:
+                print("No source changed. Writing nothing.", file=sys.stderr)
             _emit(summary)
             return EXIT_UNCHANGED
 
@@ -1843,9 +1884,17 @@ def main():
         if any(pred(u) for u in url_cache):
             row = {"name": name, "url": url, "readOn": latest_read(pred, day)}
             if name == "Icy Veins Forever":
-                row["readable"] = any(
-                    entry.get("status") == 200 and "icy-veins.com" in u for u, entry in url_cache.items()
-                )
+                # Keep the published flag. A machine that can read the site and
+                # one that cannot must not take turns rewriting it.
+                published = None
+                for prev_row in ((prev_planner or {}).get("meta") or {}).get("sources") or []:
+                    if prev_row.get("name") == name and "readable" in prev_row:
+                        published = bool(prev_row["readable"])
+                if published is None:
+                    published = any(
+                        entry.get("status") == 200 and "icy-veins.com" in u for u, entry in url_cache.items()
+                    )
+                row["readable"] = published
             family.append(row)
     planner_data["meta"]["sources"] = family
     planner_data["meta"]["scoring"] = {
@@ -1910,7 +1959,10 @@ def main():
         summary["exit"] = EXIT_UNCHANGED
         summary["specsTouched"] = []
         summary["reranked"] = []
-        print("Catalogs match the current files. Writing nothing.", file=sys.stderr)
+        if args.changed_only and _persist_validator_updates(state, urls_before):
+            print("Catalogs match the current files. Catalogs not written. State validators updated.", file=sys.stderr)
+        else:
+            print("Catalogs match the current files. Writing nothing.", file=sys.stderr)
         _emit(summary)
         return EXIT_UNCHANGED if args.changed_only else 0
     if args.dry_run:

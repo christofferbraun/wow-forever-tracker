@@ -1026,8 +1026,9 @@ def fetch_deep(specs, cache, state, day):
         result = _get(icy, cache, timeout=20)
         readable = result.get("status") == 200 and result.get("body") and "Just a moment" not in result["body"][:800]
         parsed[spec]["icy"] = {"url": icy, "readable": bool(readable), "status": result.get("status")}
-        if result.get("changed") and readable:
-            changed.add(spec)
+        # Reachability is not a list change. Icy Veins is readable from some
+        # networks and blocked from others, and the page is not parsed into
+        # items, so a new body hash must not re-merge the spec.
         sources.append({
             "name": "Icy Veins Forever",
             "url": icy,
