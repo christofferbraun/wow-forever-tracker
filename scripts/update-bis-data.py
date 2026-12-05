@@ -541,7 +541,9 @@ def scrape_wowtbc_all(cache=None, extracts=None) -> dict:
     """Fetch all 30 specs from wowtbc.gg Gatsby page-data.json endpoints.
 
     Unchanged pages (304 or the same body hash) replay `extracts` and do not
-    refresh gear rows. Changed pages replace that spec's extract.
+    refresh gear rows. A new body is a change only when the parsed slots differ
+    from the saved extract. A wrapper, ad, or clock in the JSON must not
+    re-merge the spec.
     """
     specs_out = {}
     gear_by_wowid = {}
@@ -556,7 +558,8 @@ def scrape_wowtbc_all(cache=None, extracts=None) -> dict:
         if result["status"] == 200 and result["body"] and (result["changed"] or spec_key not in saved):
             pc = json.loads(result["body"])["result"]["pageContext"]
             spec, gear, enchants = _wowtbc_spec_from_page(spec_key, slug, display_name, pc)
-            return spec_key, spec, gear, enchants, True
+            material = spec_key not in saved or spec != saved.get(spec_key)
+            return spec_key, spec, gear, enchants, material
         if result["status"] not in (200, 304) or not result.get("body"):
             prev = saved.get(spec_key)
             if not prev:
@@ -936,7 +939,7 @@ def make_item_from_xml(wid: int, xml_meta: dict, wh_item_meta: dict, wh_source_h
     return obj
 
 
-def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict, fetch_missing_xml: bool = True, previous_items=None, previous_enchants=None, url_cache=None):
+def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict, fetch_missing_xml: bool = True, previous_items=None, previous_enchants=None, url_cache=None, previous_planner=None):
     """
     Build combined items, enchants, and bisLists from wowtbc.gg (primary) + Wowhead (gap patches).
     Returns (planner_data_dict, bis_lists_dict, stats_summary).
@@ -1240,6 +1243,8 @@ def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict,
                 it = ensure_item(wid)
                 if locked_faction and it.get("faction") and it["faction"] != locked_faction:
                     continue
+                if bis_daily.slot_conflict(it, slot_id):
+                    continue
                 # Skip Classic ID duplicates of an item already present by identical name
                 if wid < 24000 and it["name"].strip().lower() in present_names:
                     continue
@@ -1266,18 +1271,21 @@ def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict,
                 if not locked_faction and wid and wid in TWIN_OF and TWIN_OF[wid] not in present_wids:
                     tw_id = TWIN_OF[wid]
                     tw_item = ensure_item(tw_id)
-                    tw_fac = (tw_item.get("faction") or "").title()
-                    wh_to_insert.append({
-                        "wid": tw_id,
-                        "item": tw_item,
-                        "tier": "bis",
-                        "delta": 0,
-                        "note": f"{wh_label} · {tw_fac} equivalent of {it['name']}" if tw_fac else wh_label,
-                        "wowheadBis": True,
-                    })
-                    present_wids.add(tw_id)
-                    present_names.add(tw_item["name"].strip().lower())
-                    stats["twinsAdded"] += 1
+                    if bis_daily.slot_conflict(tw_item, slot_id):
+                        tw_item = None
+                    tw_fac = (tw_item.get("faction") or "").title() if tw_item else ""
+                    if tw_item:
+                        wh_to_insert.append({
+                            "wid": tw_id,
+                            "item": tw_item,
+                            "tier": "bis",
+                            "delta": 0,
+                            "note": f"{wh_label} · {tw_fac} equivalent of {it['name']}" if tw_fac else wh_label,
+                            "wowheadBis": True,
+                        })
+                        present_wids.add(tw_id)
+                        present_names.add(tw_item["name"].strip().lower())
+                        stats["twinsAdded"] += 1
 
             # Insert patched Wowhead BiS items right after wowtbc.gg's #1 (and any faction twin of #1)
             if wh_to_insert and slot_entries:
@@ -1294,7 +1302,21 @@ def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict,
             ):
                 if name.strip().lower() in {e["item"]["name"].strip().lower() for e in slot_entries}:
                     continue
+                # Re-add a nameless Forever item only where the published catalog
+                # already lists that name. A stale Classic id (Boots of Heroism,
+                # Beastmaster's Boots) must not become a new empty-slot row.
+                if previous_planner is not None:
+                    prev_opts = ((previous_planner.get("bisLists") or {}).get(spec_key) or {}).get(slot_id, {}).get("options") or []
+                    prev_items = previous_planner.get("items") or {}
+                    published = {
+                        (prev_items.get(row.get("itemId")) or {}).get("name", "").strip().lower()
+                        for row in prev_opts
+                    }
+                    if name.strip().lower() not in published:
+                        continue
                 it = ensure_nameless(name, "Forever item; no fixed item id. Stats are not taken from Classic.")
+                if bis_daily.slot_conflict(it, slot_id):
+                    continue
                 cond_m = re.search(r"\(([^)]+)\)", rank_text or "")
                 wh_label = f"Wowhead BiS ({cond_m.group(1).strip()})" if cond_m else "Wowhead BiS"
                 slot_entries.append({
@@ -1441,10 +1463,12 @@ def _set_names(planner, spec):
 
 
 def _restore_published_stats(planner, prev_planner):
-    """A rebuilt item with no stats must not drop a Forever stat line already published.
+    """Keep a published stat line that is fuller than the one this pass built.
 
-    Nameless Forever items are recreated empty when their spec is not in today's
-    deep window. The published line stays until a fuller Forever line replaces it.
+    A partial re-merge recreates items from the specs in today's window, so a
+    shorter Endgame line (or an empty nameless rebuild) must not replace
+    `+20 Strength, +10 Hit, +20 Stamina` with the shorter line. Source URLs
+    gathered from specs outside the window stay too; this pass only adds.
     """
     if not prev_planner:
         return
@@ -1453,11 +1477,21 @@ def _restore_published_stats(planner, prev_planner):
         prev = previous.get(iid)
         if not prev:
             continue
-        if (cur.get("stats") or "").strip() or not (prev.get("stats") or "").strip():
+        choice, _conflict = bis_daily.stat_line_choice(cur.get("stats") or "", prev.get("stats") or "")
+        if choice == "take":
+            cur["stats"] = prev["stats"]
+        prev_rows = prev.get("sources") or []
+        if not prev_rows:
             continue
-        cur["stats"] = prev["stats"]
-        if prev.get("sources"):
-            cur["sources"] = copy.deepcopy(prev["sources"])
+        merged = []
+        seen = set()
+        for row in list(prev_rows) + list(cur.get("sources") or []):
+            url = row.get("url")
+            if not url or url in seen:
+                continue
+            seen.add(url)
+            merged.append(copy.deepcopy(row))
+        cur["sources"] = merged
 
 
 def _sync_slim_items(planner, bis):
@@ -1548,15 +1582,65 @@ def _stabilize_deltas(planner, bis, prev_planner, prev_bis):
                 new_opts[i]["note"] = _restore_pct(new_opts[i].get("note") or "", old_opts[i].get("note") or "")
 
 
-def _published_reranks(planner, prev, work):
-    """Slots whose published option order changed. A new #1 is an order change."""
+def _restore_published_flags(planner, prev, wowhead_changed, extract_before, extract_after):
+    """Keep the published enchant and Wowhead flag unless that source changed.
+
+    The saved wowtbc extract already carries head/legs enchant ids the catalog
+    never applied. Re-merging a spec must not fill those in, and must not flip
+    `wowheadBis`, unless the parsed enchant id or the Wowhead list changed.
+    """
+    if not prev:
+        return
+    wowhead_changed = set(wowhead_changed or [])
+    extract_before = extract_before or {}
+    extract_after = extract_after or {}
+    for spec, slots in (planner.get("bisLists") or {}).items():
+        prev_slots = (prev.get("bisLists") or {}).get(spec) or {}
+        before_slots = (extract_before.get(spec) or {}).get("slots") or {}
+        after_slots = (extract_after.get(spec) or {}).get("slots") or {}
+        for slot, sdef in slots.items():
+            old = prev_slots.get(slot) or {}
+            old_opts = old.get("options") or []
+            new_opts = sdef.get("options") or []
+            if [o.get("itemId") for o in old_opts] != [o.get("itemId") for o in new_opts]:
+                continue
+            old_ew = (before_slots.get(slot) or {}).get("enchantWowId")
+            new_ew = (after_slots.get(slot) or {}).get("enchantWowId")
+            if spec not in extract_before or old_ew == new_ew:
+                sdef["enchantId"] = old.get("enchantId")
+                sdef["altEnchantIds"] = list(old.get("altEnchantIds") or [])
+            if spec in wowhead_changed:
+                continue
+            old_by_id = {o.get("itemId"): o for o in old_opts}
+            for opt in new_opts:
+                published = old_by_id.get(opt.get("itemId")) or {}
+                if published.get("wowheadBis"):
+                    opt["wowheadBis"] = True
+                else:
+                    opt.pop("wowheadBis", None)
+
+
+def _published_reranks(planner, prev, work, bis=None, prev_bis=None):
+    """Slots whose option membership or #1 changed.
+
+    A reorder that keeps the same items and the same first item is not a
+    rerank. Membership is the set of option ids and the set of slim wow ids,
+    so an in-place swap (Rockfury's slug now pointing at Earthweave's id)
+    is reported even when the slug list is unchanged.
+    """
     found = []
     prev_lists = (prev or {}).get("bisLists") or {}
     for spec in sorted(work or []):
+        prev_slim = ((prev_bis or {}).get("specs") or {}).get(spec, {}).get("slots") or {}
+        new_slim = ((bis or {}).get("specs") or {}).get(spec, {}).get("slots") or {}
         for slot, sdef in (planner.get("bisLists") or {}).get(spec, {}).items():
             old_ids = [o.get("itemId") for o in ((prev_lists.get(spec) or {}).get(slot) or {}).get("options") or []]
             new_ids = [o.get("itemId") for o in sdef.get("options") or []]
-            if old_ids != new_ids:
+            old_w = [row[0] for row in prev_slim.get(slot) or []]
+            new_w = [row[0] for row in new_slim.get(slot) or []]
+            membership = set(old_ids) != set(new_ids) or set(map(str, old_w)) != set(map(str, new_w))
+            top = old_ids[:1] != new_ids[:1] or list(map(str, old_w[:1])) != list(map(str, new_w[:1]))
+            if membership or top:
                 found.append({"spec": spec, "slot": slot})
     return found
 
@@ -1595,6 +1679,7 @@ def main():
     weights = {}
     weight_meta = {}
     deep_parsed = {}
+    wowtbc_extract_before = copy.deepcopy((state.get("extracts") or {}).get("wowtbc") or {})
     if args.offline:
         wowtbc_raw = json.loads((cache_dir / "wowtbc.json").read_text("utf-8"))
         wowhead_raw = json.loads((cache_dir / "wowhead.json").read_text("utf-8"))
@@ -1669,6 +1754,7 @@ def main():
         previous_items=previous_items,
         previous_enchants=(prev_planner or {}).get("enchants"),
         url_cache=None if args.offline else url_cache,
+        previous_planner=prev_planner,
     )
     if cache_dir and not args.offline:
         (cache_dir / "wowhead-xml.json").write_text(json.dumps(xml_cache), "utf-8")
@@ -1692,8 +1778,13 @@ def main():
             for opt in sdef.get("options") or []:
                 if opt.get("wowId"):
                     wt_ids.add(int(opt["wowId"]))
+    published_items = (prev_planner or {}).get("items") or {}
     for item in planner_data["items"].values():
         if item.get("sources"):
+            continue
+        # A rebuilt row for an item we already publish keeps those sources
+        # instead of gaining a generic Wowhead line.
+        if (published_items.get(item.get("id")) or {}).get("sources"):
             continue
         if item.get("wowId") in wt_ids:
             bis_daily._add_source(item, "wowtbc.gg", "https://wowtbc.gg/warcraftforever/bis-list/", wt_read)
@@ -1725,9 +1816,16 @@ def main():
     }
     planner_data["items"] = {iid: item for iid, item in planner_data["items"].items() if iid in used_ids}
     _restore_published_stats(planner_data, prev_planner)
+    _restore_published_flags(
+        planner_data,
+        prev_planner,
+        wowhead_raw.get("changedSpecs") or [],
+        wowtbc_extract_before,
+        (state.get("extracts") or {}).get("wowtbc") or {},
+    )
     _sync_slim_items(planner_data, bis_lists_data)
     _stabilize_deltas(planner_data, bis_lists_data, prev_planner, prev_bis)
-    reranked = _published_reranks(planner_data, prev_planner, work)
+    reranked = _published_reranks(planner_data, prev_planner, work, bis_lists_data, prev_bis)
 
     family = [
         {"name": "wowtbc.gg", "url": "https://wowtbc.gg/warcraftforever/bis-list/", "readOn": wt_read},
@@ -1767,7 +1865,7 @@ def main():
     planner_data["meta"]["specCount"] = len(planner_data["bisLists"])
     bis_lists_data["sources"] = family
     bis_lists_data["scoring"] = "stat-weights where published; otherwise source ranking"
-    validation = bis_daily.validate_catalogs(planner_data, bis_lists_data)
+    validation = bis_daily.validate_catalogs(planner_data, bis_lists_data, prev_planner)
 
     added, removed = [], []
     if prev_planner:

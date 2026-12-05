@@ -122,7 +122,7 @@ Verify faction filtering manually or via unit script:
 
 ## Daily automated refresh
 
-A cheap run checks every spec. It re-downloads a page only when the saved ETag, Last-Modified, or body hash in `data/bis-source-state.json` says the page changed. Unchanged pages are not re-parsed and their specs are not re-merged.
+A cheap run checks every spec. It re-downloads a page only when the saved ETag, Last-Modified, or body hash in `data/bis-source-state.json` says the page changed. Unchanged pages are not re-parsed and their specs are not re-merged. A wowtbc.gg body whose parsed slots match the saved extract is not a change either: a wrapper or clock in `page-data.json` must not re-merge the spec. That mismatch is what made a clean checkout rewrite the catalogs for `rogue:subtlety`, `shaman:elemental`, and `shaman:enhancement` while `reranked` stayed empty.
 
 ```bash
 python3 scripts/update-bis-data.py --changed-only
@@ -132,11 +132,11 @@ That is the command a daily routine should run. `--deep-rotation` defaults to 4,
 
 The script prints one JSON object on stdout and logs on stderr. Read `changed`, `specsTouched`, `itemsAdded`, `itemsRemoved`, `reranked`, `unpriceable`, `conflicts`, `validation`, `httpRequests`, `seconds`, and `deep`.
 
-`reranked` lists only slots whose option order changed, which includes a new #1. Re-scoring a deep-pass spec is not a rerank when the order stays the same.
+`reranked` lists a slot when the set of options changed or the #1 option changed. That includes a slim wow id changing under the same slug. A reorder that keeps the same items and the same #1 is not a rerank, and re-scoring a deep-pass spec is not a rerank when membership and #1 stay put.
 
-A printed delta that moves by less than 0.25, and `scrapedAt` / `mergedAt` / `wowheadScrapedAt` / source `readOn` timestamps, are not a change. The script keeps the published delta (and the `% of BiS` phrase and tier that follow it) and does not rewrite the catalogs for those.
+A printed delta that moves by less than 0.25, and `scrapedAt` / `mergedAt` / `wowheadScrapedAt` / source `readOn` timestamps, are not a change. The script keeps the published delta (and the `% of BiS` phrase and tier that follow it) and does not rewrite the catalogs for those. A partial re-merge also keeps source URLs already published for other specs, and it does not fill `enchantId` or `wowheadBis` unless the wowtbc.gg or Wowhead parsed list for that spec changed.
 
-Endgame prints the stats that matter for that spec, so the same item can show a shorter line on a physical page than on a caster page. A shorter line must not replace a longer published line. Rockfury Bracers (`21186`) is `+27 Spell Power, +10 Hit, +7 Stamina`; the rogue page omits spell power.
+Endgame prints the stats that matter for that spec, so the same item can show a shorter line on a physical page than on a caster page. A shorter line must not replace a longer published line. Rockfury Bracers (`21186`) is `+27 Spell Power, +10 Hit, +7 Stamina`; the rogue page omits spell power. Endgame place 0 is not inserted when the item's slot (or, if the record has no slot, an unambiguous word in the name) disagrees with the list slot, so Earthweave Cloak (`21187`) cannot land in wrists. An item with no wow id and no slot is not added to a spec that does not already list it. Boots of Heroism stays on the warrior feet that already publish `n:boots_of_heroism`; validation fails the run if a cloak is in the wrong slot or a new empty-slot item was added.
 
 - Exit `0` — catalogs (and the state file) were written.
 - Exit `3` — nothing material changed. The script writes nothing. Do not commit.

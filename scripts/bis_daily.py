@@ -1132,27 +1132,36 @@ def apply_deep_and_rank(planner, bis, work, deep_parsed, weights, bonuses_by_spe
                     conflicts.append({"spec": spec, "slot": slot, "reason": conflict})
                 if row.get("place") != 0:
                     continue
-                placed = False
+                # A missing wowId is not "already in the slot". Several options
+                # can lack one, and treating None as present either blocks every
+                # nameless item or, once the id is stripped, lets Boots of
+                # Heroism land on a shaman list.
                 for target in targets:
                     sdef = planner["bisLists"].get(spec, {}).get(target)
                     if not sdef:
                         continue
                     have = set()
+                    names = set()
                     for opt in sdef["options"]:
                         it = items.get(opt["itemId"]) or {}
-                        have.add(it.get("wowId"))
-                        have.add((it.get("name") or "").lower())
-                    if item.get("wowId") in have or item["name"].lower() in have:
-                        placed = True
+                        if it.get("wowId"):
+                            have.add(it.get("wowId"))
+                        names.add((it.get("name") or "").lower())
+                    if (item.get("wowId") and item.get("wowId") in have) or item["name"].lower() in names:
                         break
-                    if not placed:
-                        sdef["options"].insert(min(1, len(sdef["options"])), {
-                            "itemId": item["id"],
-                            "tier": "bis",
-                            "note": "Endgame Tools BiS",
-                        })
-                        placed = True
-                        break
+                    # No id and no slot: do not invent a catalog row. Wowhead
+                    # re-adds a nameless Forever item only when this spec
+                    # already lists that name.
+                    if item.get("wowId") is None and not (item.get("slot") or "").strip():
+                        continue
+                    if slot_conflict(item, target):
+                        continue
+                    sdef["options"].insert(min(1, len(sdef["options"])), {
+                        "itemId": item["id"],
+                        "tier": "bis",
+                        "note": "Endgame Tools BiS",
+                    })
+                    break
         # Empty-stat Forever items on this spec: ForeverDB item page, never Classic.
         filled = 0
         seen = set()
@@ -1206,7 +1215,57 @@ def set_item_cache(cache):
     ITEM_CACHE = cache
 
 
-def validate_catalogs(planner, bis):
+# item.slot / list slot -> one family. ring1 and trinket2 stay distinct list
+# slots but share a family with the item record's slot.
+_SLOT_FAMILY = {
+    "head": "head", "neck": "neck", "shoulders": "shoulders", "back": "back",
+    "chest": "chest", "wrists": "wrists", "wrist": "wrists", "hands": "hands",
+    "waist": "waist", "legs": "legs", "feet": "feet",
+    "ring1": "ring", "ring2": "ring", "rings": "ring", "finger": "ring",
+    "trinket1": "trinket", "trinket2": "trinket", "trinkets": "trinket",
+    "mainHand": "weapon", "offHand": "weapon", "ranged": "weapon", "thrown": "weapon",
+    "weapon": "weapon", "weapons": "weapon", "weapons_1h": "weapon", "weapons_2h": "weapon",
+}
+# Unambiguous name words, used only when the item record has no slot. "Band",
+# "seal", and "shawl" are not here: those words are wrists, trinkets, and
+# shoulders in this catalog.
+_NAME_SLOT = (
+    ("wrists", re.compile(r"\b(bracers?|wristguards?|wristwraps?|bindings|armguards?|vambraces?)\b", re.I)),
+    ("back", re.compile(r"\b(cloaks?|capes?|drapes?)\b", re.I)),
+    ("feet", re.compile(r"\b(boots|treads|sabatons|footguards|footwraps)\b", re.I)),
+    ("neck", re.compile(r"\b(necklaces?|pendants?|amulets?|chokers?)\b", re.I)),
+)
+
+
+def implied_slot(name):
+    for slot, pattern in _NAME_SLOT:
+        if pattern.search(name or ""):
+            return slot
+    return ""
+
+
+def slot_conflict(item, list_slot):
+    """Why this item cannot sit in `list_slot`, or '' when it can.
+
+    A recorded slot wins. An empty slot falls back to an unambiguous word in
+    the name, so Earthweave Cloak cannot be written into wrists and Boots of
+    Heroism cannot be written onto a neck.
+    """
+    target = _SLOT_FAMILY.get(list_slot or "")
+    recorded_raw = (item.get("slot") or "").strip()
+    if recorded_raw:
+        recorded = _SLOT_FAMILY.get(recorded_raw)
+        # An unrecognized slot (nothing in this catalog uses one) is not a guess.
+        if target and recorded and recorded != target:
+            return f"{item.get('name') or item.get('id')} is {recorded_raw}, not {list_slot}"
+        return ""
+    named = implied_slot(item.get("name") or "")
+    if named and named != target:
+        return f"{item.get('name')} does not belong in {list_slot}"
+    return ""
+
+
+def validate_catalogs(planner, bis, previous=None):
     errors = []
     if set(planner["bisLists"]) != set(bis["specs"]):
         errors.append("spec keys differ")
@@ -1216,6 +1275,25 @@ def validate_catalogs(planner, bis):
         if set(slots) != set(bis_slots):
             errors.append(f"slots differ on {spec}")
         cls = spec.split(":")[0]
+        for slot, sdef in slots.items():
+            prev_ids = [
+                row.get("itemId")
+                for row in (((previous.get("bisLists") or {}).get(spec) or {}).get(slot) or {}).get("options") or []
+            ] if previous is not None else None
+            for opt in sdef.get("options") or []:
+                item = items.get(opt["itemId"])
+                if item is None:
+                    errors.append(f"missing item {opt['itemId']} on {spec}:{slot}")
+                    continue
+                conflict = slot_conflict(item, slot)
+                if conflict:
+                    errors.append(f"{spec}:{slot}: {conflict}")
+                # A new row with no wowId and no slot is not a list entry.
+                # Boots of Heroism stays on the warrior feet that already
+                # publish it; it cannot appear on a shaman slot.
+                if prev_ids is not None and item.get("wowId") is None and not (item.get("slot") or "").strip():
+                    if opt["itemId"] not in prev_ids:
+                        errors.append(f"{spec}:{slot}: rejected {item.get('name') or item['id']} (no item id, no slot)")
         for faction in ("horde", "alliance"):
             if (cls == "paladin" and faction == "horde") or (cls == "shaman" and faction == "alliance"):
                 continue
@@ -1224,7 +1302,6 @@ def validate_catalogs(planner, bis):
                 for opt in sdef.get("options") or []:
                     item = items.get(opt["itemId"])
                     if item is None:
-                        errors.append(f"missing item {opt['itemId']} on {spec}:{slot}")
                         continue
                     if item.get("faction") in (None, faction):
                         visible.append(opt)
@@ -1264,6 +1341,13 @@ def self_check():
     assert not _classic_url("https://www.wowhead.com/forever/item=123&xml")
     assert pct_text(None, False, True) == "??% of BiS"
     assert pct_text(92.5, True, False) == "≈92.5% of BiS"
+    assert slot_conflict({"name": "Earthweave Cloak", "slot": ""}, "wrists")
+    assert not slot_conflict({"name": "Earthweave Cloak", "slot": ""}, "back")
+    assert slot_conflict({"name": "Boots of Heroism", "slot": "", "wowId": None}, "neck")
+    assert not slot_conflict({"name": "Boots of Heroism", "slot": ""}, "feet")
+    assert slot_conflict({"name": "Rockfury Bracers", "slot": "back"}, "wrists")
+    assert not slot_conflict({"name": "Burial Shawl", "slot": "shoulders"}, "shoulders")
+    assert not slot_conflict({"name": "Feralheart Bands", "slot": "wrists"}, "wrists")
     print("bis_daily self-check ok")
 
 
