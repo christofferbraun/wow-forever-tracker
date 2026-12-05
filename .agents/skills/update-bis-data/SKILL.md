@@ -132,6 +132,12 @@ That is the command a daily routine should run. `--deep-rotation` defaults to 4,
 
 The script prints one JSON object on stdout and logs on stderr. Read `changed`, `specsTouched`, `itemsAdded`, `itemsRemoved`, `reranked`, `unpriceable`, `conflicts`, `validation`, `httpRequests`, `seconds`, and `deep`.
 
+`reranked` lists only slots whose option order changed, which includes a new #1. Re-scoring a deep-pass spec is not a rerank when the order stays the same.
+
+A printed delta that moves by less than 0.25, and `scrapedAt` / `mergedAt` / `wowheadScrapedAt` / source `readOn` timestamps, are not a change. The script keeps the published delta (and the `% of BiS` phrase and tier that follow it) and does not rewrite the catalogs for those.
+
+Endgame prints the stats that matter for that spec, so the same item can show a shorter line on a physical page than on a caster page. A shorter line must not replace a longer published line. Rockfury Bracers (`21186`) is `+27 Spell Power, +10 Hit, +7 Stamina`; the rogue page omits spell power.
+
 - Exit `0` — catalogs (and the state file) were written.
 - Exit `3` — nothing material changed. The script writes nothing. Do not commit.
 - Exit `1` — validation failed. Catalogs were not written. A person should look at `validation.errors` before the next run.

@@ -1440,6 +1440,26 @@ def _set_names(planner, spec):
     return names
 
 
+def _restore_published_stats(planner, prev_planner):
+    """A rebuilt item with no stats must not drop a Forever stat line already published.
+
+    Nameless Forever items are recreated empty when their spec is not in today's
+    deep window. The published line stays until a fuller Forever line replaces it.
+    """
+    if not prev_planner:
+        return
+    previous = prev_planner.get("items") or {}
+    for iid, cur in planner["items"].items():
+        prev = previous.get(iid)
+        if not prev:
+            continue
+        if (cur.get("stats") or "").strip() or not (prev.get("stats") or "").strip():
+            continue
+        cur["stats"] = prev["stats"]
+        if prev.get("sources"):
+            cur["sources"] = copy.deepcopy(prev["sources"])
+
+
 def _sync_slim_items(planner, bis):
     clean = {}
     for item in planner["items"].values():
@@ -1453,12 +1473,92 @@ def _sync_slim_items(planner, bis):
     bis["items"] = dict(sorted(clean.items(), key=lambda kv: (0, int(kv[0])) if str(kv[0]).isdigit() else (1, kv[0])))
 
 
+_TIME_KEYS = {"mergedAt", "scrapedAt", "wowheadScrapedAt", "readOn"}
+# A re-rank that only moves a printed delta by less than this is rounding, not a new list.
+DELTA_NOISE = 0.25
+_PCT_PHRASE = re.compile(r"(?:≈)?(?:\?\?|\d+(?:\.\d+)?)% of BiS")
+
+
+def _strip_times(value):
+    if isinstance(value, dict):
+        return {k: _strip_times(v) for k, v in value.items() if k not in _TIME_KEYS}
+    if isinstance(value, list):
+        return [_strip_times(v) for v in value]
+    return value
+
+
 def _fingerprint(planner, bis):
-    meta = {k: v for k, v in planner.get("meta", {}).items() if k not in ("mergedAt", "scrapedAt", "wowheadScrapedAt")}
-    return json.dumps(
-        {"meta": meta, "items": planner["items"], "bis": planner["bisLists"], "enchants": planner["enchants"], "slim": bis["specs"], "slimItems": bis["items"]},
-        sort_keys=True,
-    )
+    payload = {
+        "meta": planner.get("meta") or {},
+        "items": planner["items"],
+        "bis": planner["bisLists"],
+        "enchants": planner["enchants"],
+        "slim": bis["specs"],
+        "slimItems": bis["items"],
+    }
+    return json.dumps(_strip_times(payload), sort_keys=True)
+
+
+def _delta_close(old, new):
+    if old == new:
+        return True
+    if old == "??" or new == "??":
+        return False
+    try:
+        return abs(float(old) - float(new)) < DELTA_NOISE
+    except (TypeError, ValueError):
+        return False
+
+
+def _restore_pct(new_note, old_note):
+    old_match = _PCT_PHRASE.search(old_note or "")
+    new_match = _PCT_PHRASE.search(new_note or "")
+    if not old_match or not new_match or old_match.group(0) == new_match.group(0):
+        return new_note
+    return new_note[:new_match.start()] + old_match.group(0) + new_note[new_match.end():]
+
+
+def _stabilize_deltas(planner, bis, prev_planner, prev_bis):
+    """Keep the published delta when the option order is unchanged and the number moved by < 0.25.
+
+    The percent phrase in the note and the tier follow that delta, so a 0.1
+    rounding change does not rewrite the catalogs.
+    """
+    if not prev_planner or not prev_bis:
+        return
+    for spec, slots in (planner.get("bisLists") or {}).items():
+        prev_slots = (prev_planner.get("bisLists") or {}).get(spec) or {}
+        prev_slim = ((prev_bis.get("specs") or {}).get(spec) or {}).get("slots") or {}
+        new_slim = ((bis.get("specs") or {}).get(spec) or {}).get("slots") or {}
+        for slot, sdef in slots.items():
+            old_opts = (prev_slots.get(slot) or {}).get("options") or []
+            new_opts = sdef.get("options") or []
+            if [o.get("itemId") for o in old_opts] != [o.get("itemId") for o in new_opts]:
+                continue
+            old_rows = prev_slim.get(slot) or []
+            new_rows = new_slim.get(slot) or []
+            if len(old_rows) != len(new_rows) or len(old_rows) != len(new_opts):
+                continue
+            if any(old_rows[i][0] != new_rows[i][0] or not _delta_close(old_rows[i][1], new_rows[i][1]) for i in range(len(old_rows))):
+                continue
+            for i, old_row in enumerate(old_rows):
+                new_rows[i][1] = old_row[1]
+                if "tier" in old_opts[i]:
+                    new_opts[i]["tier"] = old_opts[i]["tier"]
+                new_opts[i]["note"] = _restore_pct(new_opts[i].get("note") or "", old_opts[i].get("note") or "")
+
+
+def _published_reranks(planner, prev, work):
+    """Slots whose published option order changed. A new #1 is an order change."""
+    found = []
+    prev_lists = (prev or {}).get("bisLists") or {}
+    for spec in sorted(work or []):
+        for slot, sdef in (planner.get("bisLists") or {}).get(spec, {}).items():
+            old_ids = [o.get("itemId") for o in ((prev_lists.get(spec) or {}).get(slot) or {}).get("options") or []]
+            new_ids = [o.get("itemId") for o in sdef.get("options") or []]
+            if old_ids != new_ids:
+                found.append({"spec": spec, "slot": slot})
+    return found
 
 
 def _emit(summary):
@@ -1600,9 +1700,9 @@ def main():
         else:
             bis_daily._add_source(item, "Wowhead Forever", "https://www.wowhead.com/forever/guides/classes", wh_read)
 
-    conflicts, unpriceable, reranked = bis_daily.apply_deep_and_rank(
+    conflicts, unpriceable, _ = bis_daily.apply_deep_and_rank(
         planner_data, bis_lists_data, sorted(work), deep_parsed, weights, bonuses_by_spec,
-        STALE_CLASSIC_T05_IDS, TWIN_OF, infer_tier, day, source_rows,
+        STALE_CLASSIC_T05_IDS, TWIN_OF, infer_tier, day, source_rows, previous_items,
     )
     if prev_planner and work != set(WOWTBC_SPECS):
         for spec in WOWTBC_SPECS:
@@ -1624,7 +1724,10 @@ def main():
         if opt.get("itemId")
     }
     planner_data["items"] = {iid: item for iid, item in planner_data["items"].items() if iid in used_ids}
+    _restore_published_stats(planner_data, prev_planner)
     _sync_slim_items(planner_data, bis_lists_data)
+    _stabilize_deltas(planner_data, bis_lists_data, prev_planner, prev_bis)
+    reranked = _published_reranks(planner_data, prev_planner, work)
 
     family = [
         {"name": "wowtbc.gg", "url": "https://wowtbc.gg/warcraftforever/bis-list/", "readOn": wt_read},
@@ -1653,7 +1756,13 @@ def main():
         "assumptions": bis_daily.ASSUMPTIONS,
         "note": "Options are ranked by published Swing Timer weights where that spec has a variant. Partial set bonuses are included on a deep pass. ??% of BiS means an effect could not be priced. Specs with no weights keep the source ranking.",
     }
-    planner_data["meta"]["conflicts"] = conflicts[:40]
+    prior_conflicts = []
+    if prev_planner:
+        prior_conflicts = [
+            row for row in (prev_planner.get("meta") or {}).get("conflicts") or []
+            if row.get("spec") not in set(work)
+        ]
+    planner_data["meta"]["conflicts"] = (prior_conflicts + conflicts)[:40]
     planner_data["meta"]["itemCount"] = len(planner_data["items"])
     planner_data["meta"]["specCount"] = len(planner_data["bisLists"])
     bis_lists_data["sources"] = family
@@ -1702,6 +1811,7 @@ def main():
         summary["changed"] = False
         summary["exit"] = EXIT_UNCHANGED
         summary["specsTouched"] = []
+        summary["reranked"] = []
         print("Catalogs match the current files. Writing nothing.", file=sys.stderr)
         _emit(summary)
         return EXIT_UNCHANGED if args.changed_only else 0

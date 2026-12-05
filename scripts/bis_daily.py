@@ -4,6 +4,7 @@ Used by scripts/update-bis-data.py. Standard library only.
 Never reads a Classic item page to fill a Forever item's stats.
 """
 
+import copy
 import datetime
 import html as html_lib
 import json
@@ -792,13 +793,106 @@ def _item_by_wowid(items):
     return found
 
 
-def _ensure_listed_item(items, unique, row, source_name, source_url, read_on, stale_ids):
-    """Return an item record for a Forever source row. Classic ids in the stale set stay nameless."""
+# Endgame prints the stats that matter for that spec, so the same item id can
+# arrive as "+27 Spell Power, +10 Hit, +7 Stamina" on a caster page and as
+# "+10 Hit, +7 Stamina" on a physical page. Those are one item, not two.
+_STAT_LABELS = {
+    "spell damage": "spell power",
+    "spellpower": "spell power",
+    "healing power": "healing",
+    "spell healing": "healing",
+    "stamina": "stamina", "sta": "stamina",
+    "intellect": "intellect", "int": "intellect",
+    "spirit": "spirit", "spi": "spirit",
+    "agility": "agility", "agi": "agility",
+    "strength": "strength", "str": "strength",
+    "attack power": "attack power", "ap": "attack power",
+    "ranged attack power": "ranged attack power",
+    "feral attack power": "feral attack power",
+    "mana per 5 sec": "mp5",
+    "mana per 5": "mp5",
+    "mp5": "mp5",
+    "hit": "hit",
+    "spell hit": "spell hit",
+    "crit": "crit",
+    "spell crit": "spell crit",
+    "haste": "haste",
+}
+
+
+def _stat_clauses(text):
+    parts = re.split(r"\s*,\s*|\s+·\s+", text or "")
+    out = []
+    for part in parts:
+        part = re.sub(r"\s+", " ", part).strip(" .")
+        if part:
+            out.append(part)
+    return out
+
+
+def _stat_identity(clause):
+    """Return (key, number) for a stat clause. The key ignores wording aliases."""
+    match = re.match(r"^\+?(\d+(?:\.\d+)?)(%)?\s+(.+)$", clause)
+    if not match:
+        return clause.lower(), None
+    number = match.group(1) + (match.group(2) or "")
+    label = match.group(3).strip().lower().rstrip(".")
+    label = re.sub(r"\s+", " ", label)
+    label = _STAT_LABELS.get(label, label)
+    return f"{label}|{'%' in number}", number
+
+
+def _stat_map(text):
+    found = {}
+    for clause in _stat_clauses(text):
+        key, number = _stat_identity(clause)
+        found.setdefault(key, number)
+    return found
+
+
+def stat_line_choice(current, incoming):
+    """Decide whether a newly read stat line may replace the one we have.
+
+    Returns ('keep'|'take', conflict or None). 'take' means `incoming` is a
+    fuller version of the same line. A shorter line never replaces a longer
+    one. Extra clauses that are not a superset (a second copy of hit, a
+    resistance the other page omitted) are not appended.
+    """
+    current = (current or "").strip()
+    incoming = (incoming or "").strip()
+    if not incoming or incoming == current:
+        return "keep", None
+    if not current:
+        return "take", None
+    cur = _stat_map(current)
+    inc = _stat_map(incoming)
+    for key, number in cur.items():
+        other = inc.get(key)
+        if number is not None and other is not None and number != other:
+            return "keep", f"{key.split('|')[0]} {number} vs {other}"
+    if set(inc) <= set(cur):
+        return "keep", None
+    if set(cur) <= set(inc):
+        return "take", None
+    return "keep", None
+
+
+def _ensure_listed_item(items, unique, row, source_name, source_url, read_on, stale_ids, previous_by_wid=None, partial_ids=None):
+    """Return (item, conflict) for a Forever source row. Classic ids in the stale set stay nameless.
+
+    Stats already published for this item are the starting point, so a later
+    spec's shorter Endgame line cannot drop a stat the catalog already has.
+    """
     wid = row.get("wowId")
     name = (row.get("name") or "").strip()
     by_id = _item_by_wowid(items)
     if wid and wid not in stale_ids and wid in by_id:
         item = by_id[wid]
+    elif wid and wid not in stale_ids and (previous_by_wid or {}).get(wid):
+        item = copy.deepcopy(previous_by_wid[wid])
+        item.pop("_set", None)
+        items[item["id"]] = item
+        unique[item["id"]] = wid
     elif wid and wid not in stale_ids:
         slug = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_") or f"item_{wid}"
         item_id = slug if slug not in items else f"{slug}_{wid}"
@@ -841,13 +935,16 @@ def _ensure_listed_item(items, unique, row, source_name, source_url, read_on, st
                 "note": "Forever item; no fixed item id. Stats are not taken from Classic.",
             }
             items[item_id] = item
-    if row.get("stats") and not (item.get("stats") or "").strip():
-        item["stats"] = row["stats"]
-    elif row.get("stats") and (item.get("stats") or "").strip():
-        # Filled only when ours is empty. A numeric disagreement is a conflict, not an overwrite.
-        pass
+    # A line learned earlier in this run can grow when a later spec prints the
+    # rest of it. A line already published, or parsed from wowtbc.gg, stays.
+    partial_ids = partial_ids if partial_ids is not None else set()
+    incoming = (row.get("stats") or "").strip()
+    choice, conflict = stat_line_choice(item.get("stats") or "", incoming)
+    if choice == "take" and (not (item.get("stats") or "").strip() or item.get("id") in partial_ids):
+        item["stats"] = incoming
+        partial_ids.add(item.get("id"))
     _add_source(item, source_name, source_url, read_on)
-    return item
+    return item, conflict
 
 
 def _stats_conflict(item, other_stats):
@@ -1001,12 +1098,13 @@ def sets_for_items(items, names, cache, state, day):
     return wanted, changed
 
 
-def apply_deep_and_rank(planner, bis, work, deep_parsed, weights, bonuses_by_spec, stale_ids, twin_of, infer_tier, day, source_rows):
+def apply_deep_and_rank(planner, bis, work, deep_parsed, weights, bonuses_by_spec, stale_ids, twin_of, infer_tier, day, source_rows, previous_items=None):
     """Gap-fill deep sources, then rank work specs. Returns summary pieces."""
     items = planner["items"]
     conflicts = []
     unpriceable = []
     reranked = []
+    partial_ids = set()
     for spec in work:
         extra = (deep_parsed or {}).get(spec) or {}
         endgame_url = f"{ENDGAME_ROOT}/{ENDGAME_SLUG[spec]}" if spec in ENDGAME_SLUG else ""
@@ -1023,7 +1121,12 @@ def apply_deep_and_rank(planner, bis, work, deep_parsed, weights, bonuses_by_spe
                 if row.get("wowId") in stale_ids:
                     row = dict(row)
                     row["wowId"] = None
-                item = _ensure_listed_item(items, {}, row, "Endgame Tools", endgame_url or ENDGAME_ROOT, read_on, stale_ids)
+                item, _stat_conflict = _ensure_listed_item(
+                    items, {}, row, "Endgame Tools", endgame_url or ENDGAME_ROOT, read_on, stale_ids,
+                    previous_items, partial_ids,
+                )
+                # A shorter or parallel Endgame line does not change published stats.
+                # Record only the same numeric disagreements as before (intellect, spirit, healing).
                 conflict = _stats_conflict(item, row.get("stats") or "")
                 if conflict:
                     conflicts.append({"spec": spec, "slot": slot, "reason": conflict})
@@ -1078,7 +1181,7 @@ def apply_deep_and_rank(planner, bis, work, deep_parsed, weights, bonuses_by_spe
                         conflicts.append({"spec": spec, "slot": slot, "reason": conflict})
 
         bonuses = bonuses_by_spec.get(spec) or {}
-        new_slots, slim, ups, ranks = rank_spec(
+        new_slots, slim, ups, _ = rank_spec(
             planner["bisLists"][spec], items, weights.get(spec), bonuses, twin_of, infer_tier,
         )
         if slim is None:
@@ -1092,8 +1195,6 @@ def apply_deep_and_rank(planner, bis, work, deep_parsed, weights, bonuses_by_spe
         for row in ups:
             row["spec"] = spec
             unpriceable.append(row)
-        for slot in ranks:
-            reranked.append({"spec": spec, "slot": slot})
     return conflicts, unpriceable, reranked
 
 
