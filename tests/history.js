@@ -264,7 +264,8 @@ async function unitAccounts() {
 async function gitignore() {
   await check('gitignore: data/ covers the live files and the monthly archives', () => {
     const gi = fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8');
-    assert.match(gi, /^data\/$/m);
+    assert.match(gi, /^data\/\*\*$/m);
+    assert.match(gi, /^!data\/bis-source-state\.json$/m);
     const out = execFileSync('git', [
       'check-ignore',
       'data/visits.json', 'data/visits/2020-01.json',
@@ -275,6 +276,8 @@ async function gitignore() {
       'data/visits.json', 'data/visits/2020-01.json',
       'data/accounts.json', 'data/accounts/2020-01.json',
     ]);
+    // The BiS refresh state is the one file under data/ that is committed.
+    assert.throws(() => execFileSync('git', ['check-ignore', 'data/bis-source-state.json'], { cwd: ROOT, stdio: 'pipe' }));
   });
 }
 
