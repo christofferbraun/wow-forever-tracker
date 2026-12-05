@@ -1,12 +1,20 @@
-# Optional: runs the layout tests (npm run test:layout) on every push and pull request.
+# Runs the layout tests on every push and pull request.
 # Delete this file to switch it off. It needs no secrets: the tests start the server on
 # synthetic data and never talk to Blizzard.
+# Visual screenshots are taken in tests/layout/pinned.sh (a pinned Playwright image).
+# workflow_dispatch with regenerate_baselines rewrites those screenshots and uploads
+# them. It does not commit.
 name: Layout tests
 
 on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      regenerate_baselines:
+        description: Regenerate visual baselines and upload them as an artifact. Does not commit.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -14,7 +22,7 @@ permissions:
 jobs:
   layout:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,8 +32,19 @@ jobs:
       - run: npm ci
       - run: npm run test:history
       - run: npm run test:signin
-      # The runner ships Google Chrome, which the tests use. No browser download needed.
-      - run: npm run test:layout
+      - name: Layout tests
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.regenerate_baselines != true }}
+        run: npm run test:layout:pinned
+      - name: Regenerate visual baselines
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.regenerate_baselines }}
+        run: npm run test:layout:update-baselines
+      - name: Upload regenerated baselines
+        if: ${{ success() && github.event_name == 'workflow_dispatch' && inputs.regenerate_baselines }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: layout-baselines
+          path: tests/layout/baseline/
+          if-no-files-found: error
       - name: Upload failure screenshots
         if: failure()
         uses: actions/upload-artifact@v4

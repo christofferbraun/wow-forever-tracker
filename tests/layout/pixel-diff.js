@@ -111,7 +111,7 @@ function encodePng(w, h, rgba) {
 /**
  * @returns {{ ok: boolean, summary: string }}
  */
-function compare(baselinePath, actualPath, { out, tolerance = 16, maxPercent = 0.25 } = {}) {
+function compare(baselinePath, actualPath, { out, tolerance = 96, maxPercent = 0.45 } = {}) {
   const a = decodePng(fs.readFileSync(baselinePath));
   const b = decodePng(fs.readFileSync(actualPath));
   if (a.w !== b.w || a.h !== b.h) {

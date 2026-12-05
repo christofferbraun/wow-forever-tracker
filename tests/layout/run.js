@@ -16,9 +16,10 @@
  *   npm run test:layout -- --widths 390,1500 --tabs roster,gear
  *   npm run test:layout -- --url http://127.0.0.1:3000     (an already running server; skips /admin)
  *   npm run test:layout -- --keep                          (keep the temp data dir)
- *   npm run test:layout -- --update-baseline               (rewrite the visual baselines)
+ *   npm run test:layout:update-baselines                   (rewrite baselines in the pinned image)
  *
- * Environment: LAYOUT_BROWSER=/path/to/chrome, LAYOUT_FONTS=0 (don't load web fonts).
+ * Environment: LAYOUT_BROWSER=/path/to/chrome, LAYOUT_FONTS=0 (don't load web fonts),
+ * LAYOUT_PINNED=1 (set by tests/layout/pinned.sh; required to rewrite baselines).
  */
 
 const fs = require('node:fs');
@@ -34,10 +35,29 @@ const { compare: comparePixels } = require('./pixel-diff');
 const ROOT = path.resolve(__dirname, '..', '..');
 const FAIL_DIR = path.join(__dirname, 'failures');
 const BASELINE_DIR = path.join(__dirname, 'baseline');
+const BIS_CATALOG = path.join(__dirname, 'catalog', 'bis-lists.json');
+const PLANNER_CATALOG = path.join(__dirname, 'catalog', 'planner-data.json');
+const FONTS_DIR = path.join(__dirname, 'fonts');
+const SCREENSHOT_CSS = path.join(__dirname, 'screenshot.css');
+const FONT_CSS = fs.readFileSync(path.join(FONTS_DIR, 'faces.css'), 'utf8');
 const ADMIN_PASSWORD = 'layout-test-password-123';
 // Frozen clock for the raid countdown and "Updated … ago", so visual baselines stay still.
 const LAYOUT_NOW = '2026-12-02T17:00:00.000Z';
 const VISUAL_VPS = new Set(['390x844', '1915x937']);
+// Channel delta ignored as antialiasing, then the share of pixels that may exceed it.
+// Measured text-edge noise in the pinned image stays under this. A moved row or a
+// replaced label is well above it, and a size change always fails.
+const VISUAL_TOLERANCE = 96;
+const VISUAL_MAX_PERCENT = 0.45;
+const CHROME_ARGS = [
+  '--font-render-hinting=none',
+  '--disable-font-subpixel-positioning',
+  '--disable-lcd-text',
+  '--force-color-profile=srgb',
+  '--disable-gpu',
+  '--disable-dev-shm-usage',
+  '--hide-scrollbars',
+];
 
 const VIEWPORTS = [
   [390, 844], [768, 1024], [900, 900], [1024, 768], [1100, 800], [1200, 800], [1300, 800], [1500, 900], [1915, 937], [1920, 1080],
@@ -81,7 +101,7 @@ function parseArgs(argv) {
 const isWide = (w, h) => w >= 1500 && w / h >= 4 / 3;
 const contextOpts = (w, h) => ({
   viewport: { width: w, height: h }, deviceScaleFactor: 1,
-  locale: 'en-US', timezoneId: 'America/New_York',
+  locale: 'en-US', timezoneId: 'America/New_York', reducedMotion: 'reduce',
 });
 
 
@@ -94,6 +114,7 @@ function freePort() {
 }
 
 async function startServer() {
+  process.env.BIS_LISTS_FILE = BIS_CATALOG;
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wf-layout-'));
   const info = writeFixtures(dataDir, { now: Date.parse(LAYOUT_NOW) });
   // Signed-in pages: a Battle.net account owning three guild members (one with the longest names).
@@ -111,6 +132,14 @@ async function startServer() {
     ...mock.env,
     POLL_INTERVAL_SECONDS: '3600',
     LAYOUT_NOW,
+    BIS_LISTS_FILE: BIS_CATALOG,
+    // Pin the strings a local .env could otherwise change. Empty values are not
+    // usable here: config treats "" as "use the default", but loadEnvFile will
+    // not override a value that is already set, including these.
+    SITE_TITLE: 'WoW Forever Roster',
+    SITE_SUBTITLE: 'Our adventurers in World of Warcraft: Forever',
+    DEFAULT_REGION: 'us',
+    LOCALE: 'en_US',
   };
   const child = spawn(process.execPath, ['-r', path.join(__dirname, 'no-poll.js'), 'server.js'], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
   let log = '';
@@ -140,14 +169,67 @@ async function startServer() {
 
 async function launchBrowser() {
   const { chromium } = require('playwright-core');
+  const pinned = process.env.LAYOUT_PINNED === '1';
+  if (pinned) {
+    const executablePath = process.env.LAYOUT_BROWSER;
+    if (!executablePath) throw new Error('LAYOUT_PINNED=1 but LAYOUT_BROWSER is not set. Run npm run test:layout:pinned.');
+    return chromium.launch({ headless: true, executablePath, args: CHROME_ARGS });
+  }
   const attempts = [];
   if (process.env.LAYOUT_BROWSER) attempts.push({ executablePath: process.env.LAYOUT_BROWSER });
   attempts.push({ channel: 'chrome' }, {});
   const errors = [];
   for (const a of attempts) {
-    try { return await chromium.launch({ headless: true, ...a }); } catch (err) { errors.push(err.message.split('\n')[0]); }
+    try { return await chromium.launch({ headless: true, args: CHROME_ARGS, ...a }); } catch (err) { errors.push(err.message.split('\n')[0]); }
   }
   throw new Error(`No browser found. Install Chrome, set LAYOUT_BROWSER=/path/to/chrome, or run "npx playwright-core install chromium".\n  ${errors.join('\n  ')}`);
+}
+
+function pinClock(context) {
+  return context.addInitScript((iso) => {
+    const frozen = Date.parse(iso);
+    const RealDate = Date;
+    function PatchedDate(...args) {
+      if (!new.target) return new RealDate(frozen).toString();
+      if (args.length === 0) return new RealDate(frozen);
+      return new RealDate(...args);
+    }
+    PatchedDate.prototype = RealDate.prototype;
+    PatchedDate.now = () => frozen;
+    PatchedDate.parse = RealDate.parse;
+    PatchedDate.UTC = RealDate.UTC;
+    window.Date = PatchedDate;
+  }, LAYOUT_NOW);
+}
+
+function installRoutes(page, { origin, mockOrigin, base, useFonts }) {
+  const external = (u) => { try { const o = new URL(u).origin; return o !== origin && o !== mockOrigin; } catch { return false; } };
+  return page.route('**/*', async (route) => {
+    const req = route.request();
+    const url = req.url();
+    if (!external(url)) {
+      let pathname = '';
+      try { pathname = new URL(url).pathname; } catch { /* ignore */ }
+      if (pathname === '/planner-data.json') {
+        return route.fulfill({ path: PLANNER_CATALOG, contentType: 'application/json; charset=utf-8' });
+      }
+      if (pathname === '/layout-screenshot.css') {
+        return route.fulfill({ path: SCREENSHOT_CSS, contentType: 'text/css; charset=utf-8' });
+      }
+      if (pathname.startsWith('/layout-fonts/')) {
+        const name = path.basename(pathname);
+        const file = path.join(FONTS_DIR, name);
+        if (!name || name !== pathname.slice('/layout-fonts/'.length) || !fs.existsSync(file)) return route.abort();
+        return route.fulfill({ path: file, contentType: 'font/woff2' });
+      }
+      return route.continue();
+    }
+    if (req.resourceType() === 'image') return route.fulfill({ status: 200, contentType: 'image/png', body: PNG_1X1 });
+    if (useFonts && /^https:\/\/fonts\.googleapis\.com\//.test(url)) {
+      return route.fulfill({ status: 200, contentType: 'text/css; charset=utf-8', body: FONT_CSS.replaceAll('__ORIGIN__', base) });
+    }
+    return route.abort();
+  });
 }
 
 const tag = (w, h) => `${w}x${h}`;
@@ -173,7 +255,21 @@ async function compareVisual(page, pageName, vp, { update, fontsLoaded }) {
   const baseline = path.join(BASELINE_DIR, file);
   const actual = path.join(FAIL_DIR, `visual-${file}`);
   fs.mkdirSync(FAIL_DIR, { recursive: true });
-  await page.screenshot({ path: actual, animations: 'disabled' });
+  await page.evaluate(async () => {
+    if (document.fonts) {
+      await document.fonts.ready;
+      await Promise.all([
+        document.fonts.load('700 19px Cinzel'),
+        document.fonts.load('600 26px Cinzel'),
+        document.fonts.load('400 16px Inter'),
+        document.fonts.load('500 16px Inter'),
+        document.fonts.load('600 16px Inter'),
+      ]).catch(() => {});
+      await document.fonts.ready;
+    }
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }).catch(() => {});
+  await page.screenshot({ path: actual, animations: 'disabled', caret: 'hide' });
   if (update) {
     if (fontsLoaded === false) {
       return [{ check: 'visual', msg: `not writing ${file}: web fonts did not load (widths would not match committed baselines)` }];
@@ -187,12 +283,15 @@ async function compareVisual(page, pageName, vp, { update, fontsLoaded }) {
     return [{ check: 'visual', msg: `no baseline for ${pageName} @ ${vp} (tests/layout/baseline/${file}). Re-run with --update-baseline after a deliberate UI change.` }];
   }
   if (fontsLoaded === false) {
+    if (process.env.LAYOUT_PINNED === '1') {
+      return [{ check: 'visual', msg: `${pageName} @ ${vp}: bundled web fonts did not load, so the screenshot is not comparable` }];
+    }
     console.log(`  skip visual ${pageName} @ ${vp}: web fonts did not load`);
     fs.unlinkSync(actual);
     return [];
   }
   const diffOut = path.join(FAIL_DIR, `visual-diff-${file}`);
-  const r = comparePixels(baseline, actual, { out: diffOut, tolerance: 16, maxPercent: 0.25 });
+  const r = comparePixels(baseline, actual, { out: diffOut, tolerance: VISUAL_TOLERANCE, maxPercent: VISUAL_MAX_PERCENT });
   if (r.ok) {
     fs.unlinkSync(actual);
     if (fs.existsSync(diffOut)) fs.unlinkSync(diffOut);
@@ -223,6 +322,14 @@ async function screenshot(page, name) {
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
+  if (opts.updateBaseline && process.env.LAYOUT_PINNED !== '1') {
+    console.error('Refusing to rewrite visual baselines outside the pinned browser.');
+    console.error('Run: npm run test:layout:update-baselines');
+    process.exit(2);
+  }
+  for (const file of [BIS_CATALOG, PLANNER_CATALOG, path.join(FONTS_DIR, 'faces.css')]) {
+    if (!fs.existsSync(file)) { console.error(`Missing layout fixture ${path.relative(ROOT, file)}`); process.exit(2); }
+  }
   const started = Date.now();
   const viewports = VIEWPORTS.filter(([w, h]) => !opts.widths || opts.widths.includes(String(w)) || opts.widths.includes(tag(w, h)));
   const tabs = TABS.filter((t) => !opts.tabs || opts.tabs.includes(t));
@@ -230,10 +337,16 @@ async function main() {
 
   fs.rmSync(FAIL_DIR, { recursive: true, force: true });
   const server = opts.url ? { base: opts.url, members: '?', stop: async () => {}, log: () => '' } : await startServer();
+  if (!opts.url && !server.log().includes(`[bis] ${BIS_CATALOG}`)) {
+    console.error(server.log());
+    await server.stop(false);
+    console.error('Layout server did not load the frozen BiS catalog');
+    process.exit(2);
+  }
   const base = server.base;
   const browser = await launchBrowser().catch(async (err) => { await server.stop(false); console.error(err.message); process.exit(2); });
   const useFonts = process.env.LAYOUT_FONTS !== '0';
-  console.log(`Layout tests against ${base}${opts.url ? '' : ` (${server.members} fixture characters)`} in ${browser.version()}`);
+  console.log(`Layout tests against ${base}${opts.url ? '' : ` (${server.members} fixture characters)`} in ${browser.version()}${process.env.LAYOUT_PINNED === '1' ? ' (pinned browser)' : ''}`);
   console.log(`${viewports.length} window sizes x ${tabs.length} tabs${opts.url || !opts.admin ? '' : ' + /admin'}\n`);
 
   const results = []; // { page, vp, issues }
@@ -267,6 +380,7 @@ async function main() {
   for (const vp of viewports) {
     const [w, h] = vp;
     const context = await browser.newContext(contextOpts(w, h));
+    await pinClock(context);
     const page = await context.newPage();
     context.__page = page;
     let errors = [];
@@ -282,14 +396,7 @@ async function main() {
     page.on('response', (r) => {
       if (!external(r.url()) && r.status() >= 400) errors.push({ check: 'console-error', msg: `HTTP ${r.status()} for ${r.url().replace(origin, '')}` });
     });
-    await page.route('**/*', async (route) => {
-      const req = route.request();
-      const url = req.url();
-      if (!external(url)) return route.continue();
-      if (req.resourceType() === 'image') return route.fulfill({ status: 200, contentType: 'image/png', body: PNG_1X1 });
-      if (useFonts && /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(url)) return route.continue().catch(() => {});
-      return route.abort();
-    });
+    await installRoutes(page, { origin, mockOrigin, base, useFonts });
 
     // Public pages: one load per window size, then switch tabs by hash like a visitor would.
     let first = true;
@@ -303,7 +410,18 @@ async function main() {
           await pg.evaluate((t) => { location.hash = `#${t}`; }, tab);
         }
         await settle(pg, tab);
-        if (fontsLoaded === null) fontsLoaded = await pg.evaluate(() => document.fonts.check('16px Inter') && document.fonts.check('600 16px Cinzel')).catch(() => false);
+        if (fontsLoaded === null) {
+          fontsLoaded = await pg.evaluate(() => document.fonts.check('16px Inter') && document.fonts.check('600 16px Cinzel')).catch(() => false);
+          if (!opts.url) {
+            const frozenPlanner = await pg.evaluate(async () => {
+              try {
+                const data = await (await fetch('/planner-data.json')).json();
+                return Boolean(data.meta && data.meta.layoutFixture === true);
+              } catch { return false; }
+            });
+            if (!frozenPlanner) issues.push({ check: 'harness', msg: 'Planning catalog is the live planner-data.json, not tests/layout/catalog/planner-data.json' });
+          }
+        }
         const reachable = await pg.evaluate((t) => { const a = document.querySelector(`nav.tabs a[data-view="${t}"]`); return Boolean(a) && a.getBoundingClientRect().width > 0; }, tab);
         if (!reachable) { skip(); return; }
         const shown = await pg.evaluate((t) => { const el = document.getElementById(`view-${t}`); return Boolean(el) && !el.hidden; }, tab);
@@ -344,18 +462,13 @@ async function main() {
     // Signed in (mocked Battle.net): header button, your roster rows, the Profile view.
     if (!opts.url && !opts.tabs) {
       const signed = await browser.newContext(contextOpts(w, h));
+      await pinClock(signed);
       const sp = await signed.newPage();
       signed.__page = sp;
       sp.on('pageerror', (err) => errors.push({ check: 'console-error', msg: `uncaught exception: ${err.message.split('\n')[0]}` }));
       sp.on('console', (m) => { if (m.type() === 'error' && !external(m.location().url || '')) errors.push({ check: 'console-error', msg: `console.error: ${m.text().slice(0, 200)}` }); });
       sp.on('response', (r) => { if (!external(r.url()) && r.status() >= 400) errors.push({ check: 'console-error', msg: `HTTP ${r.status()} for ${r.url().replace(origin, '')}` }); });
-      await sp.route('**/*', async (route) => {
-        const req = route.request();
-        if (!external(req.url())) return route.continue();
-        if (req.resourceType() === 'image') return route.fulfill({ status: 200, contentType: 'image/png', body: PNG_1X1 });
-        if (useFonts && /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(req.url())) return route.continue().catch(() => {});
-        return route.abort();
-      });
+      await installRoutes(sp, { origin, mockOrigin, base, useFonts });
       for (const [name, view] of [['signed-in-roster', 'roster'], ['signed-in-profile', 'profile']]) {
         await runPage(signed, name, vp, async (pg, issues) => {
           errors = [];

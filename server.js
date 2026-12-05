@@ -891,10 +891,14 @@ for (const file of fs.readdirSync(pub)) {
   }
 }
 function renderPage(file) {
-  return fs.readFileSync(path.join(pub, file), 'utf8').replace(
+  let html = fs.readFileSync(path.join(pub, file), 'utf8').replace(
     /(href|src)="\/([\w.-]+\.(?:js|css|svg))"/g,
     (m, attr, name) => (assetVersions.has(name) ? `${attr}="/${name}?v=${assetVersions.get(name)}"` : m),
   );
+  // Layout tests freeze the clock with LAYOUT_NOW and load a stylesheet that stops
+  // animations. Production does not set it, so the public pages are unchanged.
+  if (process.env.LAYOUT_NOW) html = html.replace('</head>', '<link rel="stylesheet" href="/layout-screenshot.css">\n</head>');
+  return html;
 }
 const pages = { index: renderPage('index.html'), admin: renderPage('admin.html') };
 const sendPage = (name, status = 200) => (req, res) => {

@@ -11,7 +11,14 @@
  * No extra API calls.
  */
 
-const LISTS = require('./bis-lists.json');
+const path = require('node:path');
+// Layout tests set BIS_LISTS_FILE to tests/layout/catalog/bis-lists.json so a
+// refresh of src/bis-lists.json does not move screenshots. Unset in production.
+const listsFile = process.env.BIS_LISTS_FILE
+  ? path.resolve(process.env.BIS_LISTS_FILE)
+  : path.join(__dirname, 'bis-lists.json');
+const LISTS = require(listsFile);
+if (process.env.BIS_LISTS_FILE) console.log(`[bis] ${listsFile}`);
 
 const SLOTS = [
   ['head', 'Head'], ['neck', 'Neck'], ['shoulders', 'Shoulders'], ['back', 'Back'], ['chest', 'Chest'],

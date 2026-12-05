@@ -13,12 +13,25 @@
  * After the roster is built, a few in-guild item levels are stamped so the
  * gold / silver / bronze portrait medals have a known case, including a tie
  * for bronze, and a non-guild character with a higher item level (no medal).
+ *
+ * Worn BiS pieces come from BIS_LISTS_FILE when the layout runner sets it
+ * (tests/layout/catalog/bis-lists.json). That catalog is frozen, so a daily
+ * refresh of src/bis-lists.json does not change these characters.
  */
 
 const fs = require('node:fs');
 const path = require('node:path');
-const LISTS = require('../../src/bis-lists.json');
 const { ATTUNEMENTS } = require('../../src/attunement');
+
+function bisLists() {
+  if (!bisLists.cache) {
+    const file = process.env.BIS_LISTS_FILE
+      ? path.resolve(process.env.BIS_LISTS_FILE)
+      : path.join(__dirname, '..', '..', 'src', 'bis-lists.json');
+    bisLists.cache = require(file);
+  }
+  return bisLists.cache;
+}
 
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
@@ -71,12 +84,12 @@ const SLOT_MAP = {
   trinket2: 'TRINKET_2', mainHand: 'MAIN_HAND', offHand: 'OFF_HAND', ranged: 'RANGED',
 };
 
-const specKeysFor = (cls) => Object.keys(LISTS.specs).filter((k) => k.startsWith(`${cls.name.toLowerCase()}:`));
+const specKeysFor = (cls) => Object.keys(bisLists().specs).filter((k) => k.startsWith(`${cls.name.toLowerCase()}:`));
 
 /** Worn gear: `fill` is the share of list slots that wear a BiS-list item (rank picked by the seed). */
 function buildGear(rand, cls, fill, ilvlBase, ilvlCache, level) {
   const keys = specKeysFor(cls);
-  const spec = LISTS.specs[keys[Math.floor(rand() * keys.length)]];
+  const spec = bisLists().specs[keys[Math.floor(rand() * keys.length)]];
   const out = [];
   let filler = 900_000 + Math.floor(rand() * 90_000);
   for (const [slot, bliz] of Object.entries(SLOT_MAP)) {
@@ -87,7 +100,7 @@ function buildGear(rand, cls, fill, ilvlBase, ilvlCache, level) {
     if (list.length && rand() < fill) {
       const pick = list[Math.min(list.length - 1, Math.floor(rand() * rand() * list.length))];
       id = pick[0];
-      const info = LISTS.items[id];
+      const info = bisLists().items[id];
       name = info?.[0] || `Item ${id}`;
       q = info?.[1] || q;
     } else {

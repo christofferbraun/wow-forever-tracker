@@ -483,11 +483,14 @@ mistakes, so things like tabs drawn under the header cards, a long race name pus
 of line, or a header card (the raid countdown, the sign-in button, the "Updated" pill) going missing,
 are caught before a push. It needs Chrome (or Chromium) and `npm install` (the only dev
 dependency is `playwright-core`). No browser installed? Set `LAYOUT_BROWSER=/path/to/chrome`, or run
-`npx playwright-core install chromium`.
+`npx playwright-core install chromium`. Contributors and agents: see [AGENTS.md](AGENTS.md) before
+touching the screenshot baselines.
 
 It starts the real server on a free port with synthetic data in a temporary folder (`tests/layout/fixtures.js`):
 50+ characters, every class, both factions, names, nicknames, race names and guild ranks at the longest
 lengths the site accepts, level 60s with and without Onyxia attunement, and a spread of Pre-BiS values.
+The Gear and Planning tabs read the frozen catalogs in `tests/layout/catalog/`, not the live
+`src/bis-lists.json` and `public/planner-data.json`, so a BiS data refresh does not move the screenshots.
 Polling is switched off (`tests/layout/no-poll.js`), so nothing reaches Blizzard and no secrets are needed.
 Your own `data/` folder is never touched.
 
@@ -510,7 +513,7 @@ still for screenshots. Checks:
 | `sign-in` | signed out, there is no "Sign in" button beside the "Updated" pill; signed in, the header still offers it, the wrong roster rows are marked **You**, or the Profile view lists the wrong number of characters |
 | `poll-status` | the "Updated" pill changes width, or the sign-in / character button beside it moves, when the timer text changes (just now, minutes, hours, the next-check countdown, "checking Blizzard", and similar) |
 | `required` | a key element is missing, hidden, zero-size, or off-screen at a size where it should show (the raid countdown, the "Updated" pill, the sign-in button, the tab bar, the GitHub / Shame / Milestones cards, roster rows and medals, the Planning body, talent trees, the admin Visitors panel, and the rest of the per-tab list in `tests/layout/page-checks.js`) |
-| `visual` | the page at 390×844 or 1915×937 no longer matches the committed screenshot in `tests/layout/baseline/` (more than 0.25% of pixels differ). The message names the page, the size, how many pixels changed, and where the diff image was saved |
+| `visual` | the page at 390×844 or 1915×937 no longer matches the committed screenshot in `tests/layout/baseline/` (a pixel whose channels differ by more than 96, and more than 0.45% of pixels do). The message names the page, the size, how many pixels changed, and where the diff image was saved |
 | `console-error` | the browser logs an error, a script throws, or a same-site request returns 4xx/5xx |
 
 Failures are listed per page and window size, with a pass/fail table at the end. A screenshot with the
@@ -522,18 +525,25 @@ npm run test:layout -- --widths 1500,390 --tabs roster,gear   # a subset
 npm run test:layout -- --no-admin                             # skip /admin
 npm run test:layout -- --url http://127.0.0.1:3000            # an already running server (skips fixtures and /admin)
 npm run test:layout -- --keep                                 # keep the temporary data folder
-npm run test:layout -- --update-baseline                      # rewrite screenshots in tests/layout/baseline/
+npm run test:layout:update-baselines                           # rewrite screenshots in the pinned image
 ```
 
 Visual baselines are viewport screenshots of each tab at 390×844 and 1915×937, taken against the fixture
-data with a frozen clock and `en-US` / `America/New_York`. Any deliberate UI change that alters those
-pixels needs a matching `--update-baseline` commit; do not update them to silence a surprise. The
-required-elements check still fails if something is missing even when a baseline has been updated.
+data with a frozen clock and `en-US` / `America/New_York`. CI and `npm run test:layout:update-baselines`
+both render them in `tests/layout/pinned.sh` (Playwright image `mcr.microsoft.com/playwright:v1.65.2-noble`,
+digest pinned in that script, with the vendored Inter and Cinzel files in `tests/layout/fonts/`). Do not
+regenerate the PNGs with a local browser. Update them only for an intentional UI change, in the same commit
+as that change. A BiS catalog refresh is not a reason to update them. The required-elements check still
+fails if something is missing even when a baseline has been updated. Without Docker, run the Layout tests
+workflow manually with "Regenerate visual baselines" and download the `layout-baselines` artifact; that job
+does not commit.
 
-Web fonts (Inter, Cinzel) are loaded from Google Fonts when reachable, because they change text widths; the
-summary says when they could not load and the fallback fonts were used (`LAYOUT_FONTS=0` forces that).
-Character images are replaced with a 1px picture, so runs work offline. A full run takes about 50 seconds.
-`.github/workflows/layout-tests.yml` runs it on every push and pull request (delete the file to turn that off).
+Inter and Cinzel are the vendored files in `tests/layout/fonts/` (the Google stylesheet is not used),
+because the font files change text widths. If they do not load, a host run says so and skips the visual
+check (`LAYOUT_FONTS=0` forces the fallback fonts); a pinned run fails that check instead. Character images
+are replaced with a 1px picture, so runs work offline. A full run takes about a minute once the image is
+local. `.github/workflows/layout-tests.yml` runs the pinned command on every push and pull request (delete
+the file to turn that off). `npm run test:history` and `npm run test:signin` stay outside the image.
 
 When you add a tab or a header element, add its selector to `PUBLIC_GROUPS` in `tests/layout/run.js` so the
 overlap check covers it, and to the `required` list in `tests/layout/page-checks.js` so a missing or hidden
@@ -567,7 +577,7 @@ src/attunement.js    Raid attunement quest chains (Onyxia's Lair) and progress
 src/health.js        Self-checks behind GET /api/health
 src/gear.js          Gear tab: worn gear vs the spec's BiS list (src/bis-lists.json, scripts/import-bis.js)
 public/              index.html, admin.html, styles.css, *.js, planner-data.json (scripts/import-planner-data.js)
-tests/layout/        Layout tests (npm run test:layout): fixtures, in-page checks, runner
+tests/layout/        Layout tests (npm run test:layout): fixtures, frozen BiS catalogs, pinned browser, baselines
 tests/health.js      Unit checks for the health report (npm run test:health)
 tests/signin.js      Sign-in checks against a mocked Battle.net (npm run test:signin; tests/mock-bnet.js)
 tests/history.js     Visitor and sign-in log archives, migration and retention (npm run test:history)

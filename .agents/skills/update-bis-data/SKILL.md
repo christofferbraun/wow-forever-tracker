@@ -121,3 +121,10 @@ Verify faction filtering manually or via unit script:
 - **New WoW: Forever phase or raid tier:** Update `pre-raid` in `scrape_wowtbc_all()` (or add a `--phase` argument if `wowtbc.gg` adds Phase 2 / MC / BWL lists) and update `SPEC_URL_MAP` in `scripts/compare-wowhead-bis.py` if Wowhead adds new guide URLs.
 - **New Horde/Alliance faction twins:** Append `(alliance_wow_id, horde_wow_id)` pairs to `FACTION_TWINS` in `scripts/update-bis-data.py` and re-run with `--offline` to verify.
 - **New stale Classic IDs linked on Wowhead:** Add the Classic Era item ID to `STALE_CLASSIC_T05_IDS` in `scripts/update-bis-data.py` so it does not duplicate the reworked WoW: Forever item.
+
+## Layout screenshots
+
+Refreshing `public/planner-data.json` and `src/bis-lists.json` does not require new layout screenshots.
+The layout tests render from the frozen copies in `tests/layout/catalog/`. Do not regenerate
+`tests/layout/baseline/` as part of a BiS update, and do not update those copies unless the Gear or
+Planning UI itself changed. See `AGENTS.md`.
