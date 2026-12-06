@@ -1838,6 +1838,12 @@ a.pl-char-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 #rows .row.mine:hover { background: linear-gradient(90deg, rgba(230, 194, 122, .14), rgba(230, 194, 122, .05) 40%, transparent); }
 .claim-tag { color: var(--gold); font-weight: 600; }
 .char-sub > .claim-tag { flex: none; overflow: visible; }
+/* Logo sits in the checkmark's own box: the glyph is a transparent strut, so width, height and line-height stay put. */
+.claim-tag .bnet-slot { display: inline-block; position: relative; color: transparent; line-height: inherit; user-select: none; }
+.claim-tag .bnet-mark {
+  display: block; position: absolute; left: 0; top: 50%; width: 100%; height: auto; aspect-ratio: 1;
+  transform: translateY(-50%); color: #148EFF;
+}
 .claim-tag.you {
   padding: 0 6px; border-radius: 999px; font-size: 11px; line-height: 16px;
   color: #1b1408; background: linear-gradient(180deg, var(--gold-hi), var(--gold-lo));
