@@ -201,6 +201,9 @@ this app already keeps, so the tab adds **no API calls**:
 - **Roster Pre-BiS column:** the same match, shown as a percentage of slots wearing the list's BiS piece
   or a ranked alternative (tooltip: `9/17 slots BiS or listed alternative, 4 BiS`). A dash for characters
   under 50 or with no list. No extra API calls.
+- **Custom target overrides:** if a character's owner has swapped a slot's target item in the Planning tab,
+  the Gear tab (including **Most wanted**, **Where to get them**, and the **Roster Pre-BiS** column) uses
+  that swapped item as their target BiS and labels the slot with a `Custom` badge (hovering shows the default BiS).
 
 ## Planning tab (BiS & Group Loot Planner)
 
@@ -221,10 +224,16 @@ directly into this site, wired to the live guild roster and gear data:
   (see [Battle.net sign-in](#battlenet-sign-in)) or an active `/admin` session can click **Save Changes** to
   persist check-offs for the whole guild. Signed in, Party Builder starts with your main selected and
   **Load Party** pins your character as `★ YOU`.
+- **Persistent gear & enchant swaps (owner-only):** clicking a gear or enchant option in the Slide-Over Drawer
+  for one of your own claimed Battle.net characters saves it immediately to the server (`POST /api/planning/overrides`),
+  so the whole guild sees what you're targeting across Party Builder, BiS Planner, the **Gear** tab, and the
+  **Roster Pre-BiS** column. Swapping slots on another player's character (or while signed out) stays a local
+  preview only — the server enforces strict ownership (`403` for any character not claimed by your account).
 - **Server persistence (`data/planning.json`):** whenever the background gear refresher records a logout or
   `/api/planning` runs, every worn and previously seen item id (`seenIds`) and matched BiS slot (`autoSlots`) is
   permanently saved on disk so collected gear stays tracked even if a character later logs out in PvP or off-spec
-  gear. Manual check-offs are stored alongside them under `manual` with `updatedBy` / `updatedAt`.
+  gear. Manual check-offs (`manual`) and owner-saved target swaps (`overrides` and `enchantOverrides`) are stored
+  alongside them with `updatedBy` / `updatedAt`.
 - **Catalog snapshot:** the full normalized item stats, PvE-first ranked alternatives, and enchant formulas ship in
   `public/planner-data.json` (lazy-loaded when the Planning tab opens or a Gear row is expanded). Regenerate both
   `public/planner-data.json` and `src/bis-lists.json` together with `python3 scripts/update-bis-data.py --changed-only`
@@ -248,7 +257,8 @@ Guild members can sign in with Battle.net from the button beside "Updated …" a
   The admin page shows which values the player set (tooltip) and a **Claimed** pill on claimed characters.
 - **Roster:** your own characters are highlighted with a **You** tag; characters claimed by other players
   get a ✓ (and **Alt** for alts). No BattleTag or account detail is ever sent to the public page.
-- **Planning tab:** signed-in members (with a character on the roster) can save check-offs; the tab follows
+- **Planning tab:** signed-in members (with a character on the roster) can save check-offs and persist custom
+  target gear/enchant swaps for their own claimed characters (`POST /api/planning/overrides`); the tab follows
   the header sign-in.
 - **Admin page:** the Visitors panel shows sign-ins over time, unique and new accounts, how much of the
   guild roster is claimed, signed-in visitors, and recent sign-ins (including cancelled or failed ones).

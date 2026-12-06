@@ -340,7 +340,7 @@
     );
   }
 
-  function analyzeCharacterEquipment(classId, specId, equippedMap, seenEquipment, faction = null) {
+  function analyzeCharacterEquipment(classId, specId, equippedMap, seenEquipment, faction = null, overrides = null) {
     const effFaction = normalizeFaction(faction)
       || (CLASSES[classId]?.faction !== 'both' ? CLASSES[classId]?.faction : null)
       || getGuildFaction();
@@ -364,12 +364,21 @@
         continue;
       }
 
+      const overrideItemId = overrides && overrides[s.id];
+      let effectiveOptions = slotDef.options;
+      if (overrideItemId) {
+        const idx = slotDef.options.findIndex((o) => o.itemId === overrideItemId);
+        if (idx > 0) {
+          effectiveOptions = [slotDef.options[idx], ...slotDef.options.slice(0, idx), ...slotDef.options.slice(idx + 1)];
+        }
+      }
+
       let bestAltEquipped = null;
       let bestAltSeen = null;
       let bisEquippedEntry = null;
       let bisSeenEntry = null;
 
-      slotDef.options.forEach((opt, idx) => {
+      effectiveOptions.forEach((opt, idx) => {
         const bisItem = ITEMS[opt.itemId];
         if (!bisItem) return;
 
@@ -392,7 +401,7 @@
         }
       });
 
-      const bisOption = slotDef.options[0];
+      const bisOption = effectiveOptions[0];
       const bisItem = ITEMS[bisOption.itemId];
 
       if (bisEquippedEntry) {
@@ -433,8 +442,10 @@
     battletag: null,
     characters: [],
   };
-  let serverPlanning = {}; // { [slug]: { worn, seen, autoSlots, manual, collected, updatedAt, updatedBy } }
+  let serverPlanning = {}; // { [slug]: { worn, seen, autoSlots, manual, collected, overrides, enchantOverrides, updatedAt, updatedBy } }
   let pendingChanges = {}; // { [slug]: { [slotId]: boolean } }
+  let localPreviewOverrides = {}; // { [slug]: { [slotId]: itemId | null } } — non-owned local preview swaps
+  let localPreviewEnchants = {}; // { [slug]: { [slotId]: enchantId | null } }
 
   const state = {
     subtab: 'guild', // 'characters' | 'master' | 'enchants' | 'guild'
@@ -814,7 +825,14 @@
 
   function refreshMemberEquipmentAnalysis(member) {
     member.seenEquipment = mergeSeenEquipment(member.seenEquipment, member.equipped);
-    const analysis = analyzeCharacterEquipment(member.classId, member.specId, member.equipped, member.seenEquipment, activeFactionFor(member));
+    const analysis = analyzeCharacterEquipment(
+      member.classId,
+      member.specId,
+      member.equipped,
+      member.seenEquipment,
+      activeFactionFor(member),
+      member.overrides,
+    );
     member.autoCollected = analysis.autoCollected;
     member.slotMatchInfo = analysis.slotInfo;
     member.equippedBisItemIds = analysis.equippedBisItemIds;
@@ -849,9 +867,15 @@
       for (const s of SLOTS) {
         const slotDef = bis[s.id];
         if (!slotDef || !slotDef.options || slotDef.options.length === 0) continue;
-        const item = ITEMS[slotDef.options[0].itemId];
+        const overrideItemId = member.overrides && member.overrides[s.id];
+        const selectedOpt = slotDef.options.find((o) => o.itemId === overrideItemId) || slotDef.options[0];
+        const item = ITEMS[selectedOpt.itemId];
         if (!item) continue;
-        const enchant = slotDef.enchantId ? ENCHANTS[slotDef.enchantId] : null;
+        const isSwapped = selectedOpt.itemId !== slotDef.options[0].itemId;
+        const overrideEncId = member.enchantOverrides && member.enchantOverrides[s.id];
+        const validEncIds = [slotDef.enchantId, ...(slotDef.altEnchantIds || [])].filter(Boolean);
+        const activeEncId = validEncIds.includes(overrideEncId) ? overrideEncId : slotDef.enchantId;
+        const enchant = activeEncId ? ENCHANTS[activeEncId] : null;
         const collected = isSlotCollectedForMember(member, s.id);
         const slotLabel = s.id === 'ranged' ? CLASSES[member.classId].rangedLabel : s.label;
         const matchInfo = (member.slotMatchInfo && member.slotMatchInfo[s.id]) || null;
@@ -863,6 +887,7 @@
           slotLabel,
           enchant,
           collected,
+          isSwapped,
           fromEquipment: Boolean(member.autoCollected && member.autoCollected[s.id]),
           matchInfo,
         });
@@ -928,8 +953,33 @@
     }
   }
 
+  function canSaveOverridesFor(slug) {
+    return Boolean(
+      slug
+      && authState.authenticated
+      && authState.via === 'bnet'
+      && Array.isArray(authState.characters)
+      && authState.characters.includes(slug),
+    );
+  }
+
+  function effectiveOverridesFor(slug, kind) {
+    const base = (slug && serverPlanning[slug]?.[kind]) || {};
+    const localMap = kind === 'overrides' ? localPreviewOverrides : localPreviewEnchants;
+    const local = (slug && localMap[slug]) || {};
+    const out = { ...base };
+    for (const [k, v] of Object.entries(local)) {
+      if (v) out[k] = v;
+      else delete out[k];
+    }
+    return out;
+  }
+
   function applyServerStateToMember(member) {
     const sp = serverPlanning[member.slug];
+    member.overrides = { ...(sp?.overrides || {}) };
+    member.enchantOverrides = { ...(sp?.enchantOverrides || {}) };
+    refreshMemberEquipmentAnalysis(member);
     const next = {};
     if (sp?.manual) {
       for (const [k, v] of Object.entries(sp.manual)) next[k] = Boolean(v);
@@ -939,6 +989,45 @@
       for (const [k, v] of Object.entries(pend)) next[k] = Boolean(v);
     }
     member.collected = next;
+  }
+
+  async function saveOverridesToServer(slug, payload, successMsg) {
+    try {
+      const res = await api('/api/planning/overrides', {
+        method: 'POST',
+        body: { slug, ...payload },
+      });
+      if (res.characters && typeof res.characters === 'object') {
+        serverPlanning = res.characters;
+      }
+      if (payload.overrides && localPreviewOverrides[slug]) {
+        for (const slotId of Object.keys(payload.overrides)) delete localPreviewOverrides[slug][slotId];
+      }
+      if (payload.enchantOverrides && localPreviewEnchants[slug]) {
+        for (const slotId of Object.keys(payload.enchantOverrides)) delete localPreviewEnchants[slug][slotId];
+      }
+      for (const m of gState.allLiveMembers) {
+        if (m.slug === slug) applyServerStateToMember(m);
+      }
+      syncLiveEquipmentIntoPlannerRoster();
+      if (successMsg) showToast(successMsg);
+      renderAll();
+      return true;
+    } catch (err) {
+      if (err.status === 401) {
+        authState.authenticated = false;
+        authState.canEdit = false;
+        authState.via = null;
+        authState.characters = [];
+      }
+      for (const m of gState.allLiveMembers) {
+        if (m.slug === slug) applyServerStateToMember(m);
+      }
+      syncLiveEquipmentIntoPlannerRoster();
+      showToast(err.message || 'Could not save gear swap');
+      renderAll();
+      return false;
+    }
   }
 
   function discardPendingChanges() {
@@ -1135,9 +1224,10 @@
         equipped,
         seenEquipment,
         equipmentSynced: Boolean(gc || (sp && (sp.worn?.length || sp.seen?.length))),
+        overrides: {},
+        enchantOverrides: {},
         collected: {},
       };
-      refreshMemberEquipmentAnalysis(member);
       applyServerStateToMember(member);
       out.push(member);
     }
@@ -1169,8 +1259,12 @@
         c.equipped = { ...live.equipped };
         c.seenEquipment = mergeSeenEquipment(c.seenEquipment, live.equipped, live.seenEquipment);
       }
-      // Merge auto-detected BiS (from worn + permanent seenIds) + server-saved manual check-offs + pending
-      const analysis = analyzeCharacterEquipment(c.classId, c.specId, c.equipped, c.seenEquipment, activeFactionFor(c));
+      if (c.classId === live.classId && c.specId === live.specId) {
+        c.overrides = effectiveOverridesFor(c.slug, 'overrides');
+        c.enchantOverrides = effectiveOverridesFor(c.slug, 'enchantOverrides');
+      }
+      // Merge auto-detected BiS (from worn + permanent seenIds, respecting target overrides) + manual + pending
+      const analysis = analyzeCharacterEquipment(c.classId, c.specId, c.equipped, c.seenEquipment, activeFactionFor(c), c.overrides);
       const sp = serverPlanning[c.slug];
       const merged = { ...analysis.autoCollected };
       if (sp?.manual) {
@@ -1469,7 +1563,7 @@
     const { cls, spec } = getClassSpec(char.classId, char.specId);
     const role = ROLES[spec.role];
     const prog = getCharProgress(char);
-    const equipAnalysis = analyzeCharacterEquipment(char.classId, char.specId, char.equipped, char.seenEquipment, activeFactionFor(char));
+    const equipAnalysis = analyzeCharacterEquipment(char.classId, char.specId, char.equipped, char.seenEquipment, activeFactionFor(char), char.overrides);
 
     const rows = [];
     for (const s of SLOTS) {
@@ -1846,7 +1940,7 @@
             const nextVal = !e.char.collected[e.slotId];
             e.char.collected[e.slotId] = nextVal;
             if (e.char.slug) {
-              const eq = analyzeCharacterEquipment(e.char.classId, e.char.specId, e.char.equipped, e.char.seenEquipment, activeFactionFor(e.char));
+              const eq = analyzeCharacterEquipment(e.char.classId, e.char.specId, e.char.equipped, e.char.seenEquipment, activeFactionFor(e.char), e.char.overrides);
               setTrackedSlotCollected(e.char.slug, e.slotId, nextVal, eq.autoCollected);
             }
             renderAll();
@@ -2110,7 +2204,7 @@
           return h(`button.pl-need-chip${e.collected ? '.done' : ''}${dirty ? '.pl-dirty' : ''}`, {
             type: 'button',
             style: { '--class': cls.color },
-            title: `${tip}${dirty ? ' · Unsaved' : ''}`,
+            title: `${tip}${e.isSwapped ? ' · Custom target swap' : ''}${dirty ? ' · Unsaved' : ''}`,
             onclick: () => {
               const cur = isSlotCollectedForMember(e.member, e.slotId);
               const nextVal = !cur;
@@ -2122,6 +2216,7 @@
             h('span.pl-chk-ind', e.collected ? '✓' : '○'),
             h('span', { style: { color: cls.color } }, e.member.name),
             h('span.pl-chip-spec', spec.name),
+            e.isSwapped ? h('span.pl-chip-custom', 'Custom') : null,
             tag,
           );
         }))),
@@ -2410,6 +2505,8 @@
         classId: m.classId,
         specId: m.specId,
         isYou: hasMine ? Boolean(m.slug && mySlugs.has(m.slug)) : idx === 0,
+        overrides: { ...(m.overrides || {}) },
+        enchantOverrides: { ...(m.enchantOverrides || {}) },
         collected: { ...(m.autoCollected || {}), ...(m.collected || {}) },
         equipped: m.equipped || {},
         seenEquipment: m.seenEquipment || [],
@@ -2596,10 +2693,27 @@
     $('pl-drawer-title').textContent = `${slotLabel} — BiS & Alternatives`;
 
     const { slotDef, selectedOpt, enchant } = resolved;
-    const equipAnalysis = analyzeCharacterEquipment(char.classId, char.specId, char.equipped, char.seenEquipment, activeFactionFor(char));
+    const equipAnalysis = analyzeCharacterEquipment(char.classId, char.specId, char.equipped, char.seenEquipment, activeFactionFor(char), char.overrides);
     const slotMatch = equipAnalysis.slotInfo[slotId];
+    const canSave = canSaveOverridesFor(char.slug);
 
     const nodes = [];
+
+    if (canSave) {
+      nodes.push(h('div.pl-drawer-scope.can-save',
+        '✓ Your character — item & enchant swaps save to the server for the whole guild (including the Gear & Roster tabs).',
+      ));
+    } else if (char.slug) {
+      nodes.push(h('div.pl-drawer-scope',
+        authState.authenticated && authState.via === 'bnet'
+          ? 'Local preview only — you can only save gear swaps for your own Battle.net characters.'
+          : 'Local preview only — sign in with Battle.net to save gear swaps for your own characters.',
+      ));
+    } else {
+      nodes.push(h('div.pl-drawer-scope',
+        'Local plan character — swaps are kept in this browser only.',
+      ));
+    }
 
     if (slotMatch?.currentSlotEntry?.name) {
       const wornStats = slotMatch.matchedItem?.stats || getWornStats(slotMatch.currentSlotEntry);
@@ -2617,10 +2731,30 @@
     const selectItem = (itemId) => {
       const bis = getSpecBis(char);
       const defaultId = bis[slotId]?.options?.[0]?.itemId;
-      if (itemId === defaultId) delete char.overrides[slotId];
-      else char.overrides[slotId] = itemId;
-      showToast(`Swapped ${char.name}'s ${slotLabel} to ${ITEMS[itemId]?.name}`);
-      renderAll();
+      const nextOverride = itemId === defaultId ? null : itemId;
+      if (nextOverride) char.overrides[slotId] = nextOverride;
+      else delete char.overrides[slotId];
+      const itemName = ITEMS[itemId]?.name || itemId;
+
+      if (canSave) {
+        if (localPreviewOverrides[char.slug]) delete localPreviewOverrides[char.slug][slotId];
+        renderAll();
+        saveOverridesToServer(
+          char.slug,
+          { overrides: { [slotId]: nextOverride } },
+          nextOverride
+            ? `Saved ${char.name}'s ${slotLabel} target: ${itemName}`
+            : `Reset ${char.name}'s ${slotLabel} target back to default BiS`,
+        );
+      } else {
+        if (char.slug) {
+          if (!localPreviewOverrides[char.slug]) localPreviewOverrides[char.slug] = {};
+          localPreviewOverrides[char.slug][slotId] = nextOverride;
+          syncLiveEquipmentIntoPlannerRoster();
+        }
+        showToast(`Previewed ${char.name}'s ${slotLabel} as ${itemName} (local preview only)`);
+        renderAll();
+      }
     };
 
     const altCards = slotDef.options.map((opt) => {
@@ -2677,10 +2811,29 @@
     const selectEnchant = (encId) => {
       const bis = getSpecBis(char);
       const defaultEnc = bis[slotId]?.enchantId;
-      if (encId === defaultEnc) delete char.enchantOverrides[slotId];
-      else char.enchantOverrides[slotId] = encId;
-      showToast(`Updated enchant to ${ENCHANTS[encId]?.name}`);
-      renderAll();
+      const nextEnc = encId === defaultEnc ? null : encId;
+      if (nextEnc) char.enchantOverrides[slotId] = nextEnc;
+      else delete char.enchantOverrides[slotId];
+      const encName = ENCHANTS[encId]?.name || encId;
+
+      if (canSave) {
+        if (localPreviewEnchants[char.slug]) delete localPreviewEnchants[char.slug][slotId];
+        renderAll();
+        saveOverridesToServer(
+          char.slug,
+          { enchantOverrides: { [slotId]: nextEnc } },
+          nextEnc
+            ? `Saved ${char.name}'s ${slotLabel} enchant: ${encName}`
+            : `Reset ${char.name}'s ${slotLabel} enchant back to default`,
+        );
+      } else {
+        if (char.slug) {
+          if (!localPreviewEnchants[char.slug]) localPreviewEnchants[char.slug] = {};
+          localPreviewEnchants[char.slug][slotId] = nextEnc;
+        }
+        showToast(`Previewed enchant ${encName} (local preview only)`);
+        renderAll();
+      }
     };
 
     if (allEnchantIds.length) {
@@ -2757,6 +2910,8 @@
 
     $('pl-reset').addEventListener('click', () => {
       state.roster = [];
+      localPreviewOverrides = {};
+      localPreviewEnchants = {};
       state.selectedCharFilter = 'all';
       state.masterSearch = '';
       state.masterSourceType = 'all';
@@ -2801,10 +2956,41 @@
       renderAll();
     });
 
-    $('pl-reset-swaps').addEventListener('click', () => {
-      for (const c of state.roster) { c.overrides = {}; c.enchantOverrides = {}; }
-      showToast('Reset all item & enchant swaps back to BiS');
+    $('pl-reset-swaps').addEventListener('click', async () => {
+      const ownedResets = [];
+      for (const c of state.roster) {
+        if (canSaveOverridesFor(c.slug)) {
+          const sp = serverPlanning[c.slug];
+          const clearItems = {};
+          const clearEnchants = {};
+          for (const slotId of Object.keys({ ...(sp?.overrides || {}), ...(c.overrides || {}) })) clearItems[slotId] = null;
+          for (const slotId of Object.keys({ ...(sp?.enchantOverrides || {}), ...(c.enchantOverrides || {}) })) clearEnchants[slotId] = null;
+          if (Object.keys(clearItems).length || Object.keys(clearEnchants).length) {
+            ownedResets.push({ slug: c.slug, overrides: clearItems, enchantOverrides: clearEnchants });
+          }
+          c.overrides = {};
+          c.enchantOverrides = {};
+          delete localPreviewOverrides[c.slug];
+          delete localPreviewEnchants[c.slug];
+        } else if (c.slug) {
+          delete localPreviewOverrides[c.slug];
+          delete localPreviewEnchants[c.slug];
+          c.overrides = effectiveOverridesFor(c.slug, 'overrides');
+          c.enchantOverrides = effectiveOverridesFor(c.slug, 'enchantOverrides');
+        } else {
+          c.overrides = {};
+          c.enchantOverrides = {};
+        }
+      }
       renderAll();
+      if (ownedResets.length) {
+        for (const r of ownedResets) {
+          await saveOverridesToServer(r.slug, { overrides: r.overrides, enchantOverrides: r.enchantOverrides }, null);
+        }
+        showToast('Reset your saved swaps & local previews back to default BiS');
+      } else {
+        showToast('Cleared local preview swaps');
+      }
     });
 
     $('pl-master-search').addEventListener('input', (e) => {

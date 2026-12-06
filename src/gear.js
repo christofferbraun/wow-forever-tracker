@@ -180,13 +180,29 @@ function usableLists(specKey, factionType) {
   return lists;
 }
 
-/** Per-character BiS check for the Gear tab, or null if there's nothing to check. */
-function analyze(p, levelOf = () => null) {
+/** Per-character BiS check for the Gear tab, or null if there's nothing to check.
+ *  `targetOverrides` is an optional `{ [slot]: wowId | 'n:slug' }` map of player-chosen target
+ *  items saved in Planning; each valid listed alt is promoted to that slot's effective BiS target. */
+function analyze(p, levelOf = () => null, targetOverrides = null) {
   if ((p.data?.level ?? 0) < MIN_LEVEL || !Array.isArray(p.gearInfo?.g)) return null;
   const spec = specFor(p);
   if (!spec) return null;
   // Filter out opposite-faction items (tagged 'A'/'H' or '(Alliance)'/'(Horde)' in bis-lists.json).
-  const lists = usableLists(spec.key, factionTypeOf(p));
+  const baseLists = usableLists(spec.key, factionTypeOf(p));
+  let lists = baseLists;
+  const customMeta = {};
+  if (targetOverrides && typeof targetOverrides === 'object') {
+    lists = { ...baseLists };
+    for (const [s, targetKey] of Object.entries(targetOverrides)) {
+      if (!lists[s] || targetKey == null) continue;
+      const idx = rankIn(lists[s], targetKey);
+      if (idx > 0) {
+        customMeta[s] = { defaultBis: lists[s][0][0] };
+        const promoted = lists[s][idx];
+        lists[s] = [promoted, ...lists[s].slice(0, idx), ...lists[s].slice(idx + 1)];
+      }
+    }
+  }
   const worn = wornBySlot(p.gearInfo.g);
   const seen = new Set(p.gearSeen || []);
   const out = {};
@@ -202,7 +218,15 @@ function analyze(p, levelOf = () => null) {
       const swapped = [items[1], items[0]];
       if (cost(swapped) < cost(items)) order = swapped;
     }
-    slots.forEach((s, i) => { if (lists[s]) out[s] = slotResult(s, lists[s], order[i], seen, levelOf); });
+    slots.forEach((s, i) => {
+      if (!lists[s]) return;
+      const res = slotResult(s, lists[s], order[i], seen, levelOf);
+      if (customMeta[s]) {
+        res.custom = true;
+        res.defaultBis = customMeta[s].defaultBis;
+      }
+      out[s] = res;
+    });
   }
   const slots = SLOTS.filter(([s]) => out[s]).map(([s]) => out[s]);
   return {
@@ -230,7 +254,13 @@ function mergeSeen(seen, gear) {
 /** List slot ids, labels, and data about every BiS list item referenced by `rows`. */
 function itemsFor(rows) {
   const ids = new Set();
-  for (const r of rows) for (const s of r.slots) { ids.add(s.bis); if (s.eq) ids.add(s.eq.id); }
+  for (const r of rows) {
+    for (const s of r.slots) {
+      ids.add(s.bis);
+      if (s.defaultBis) ids.add(s.defaultBis);
+      if (s.eq) ids.add(s.eq.id);
+    }
+  }
   const items = {};
   for (const id of ids) {
     const it = LISTS.items[id];
@@ -242,9 +272,9 @@ function itemsFor(rows) {
 const META = { source: LISTS.source, scrapedAt: LISTS.scrapedAt, phase: LISTS.phase, slotNames: Object.fromEntries(SLOTS) };
 
 /** Roster Pre-BiS column: how many slots wear the list's BiS piece or a ranked alternative.
- *  Same list as the Gear tab (spec and role overrides included). Null under 50 or with no list. */
-function coverage(p, levelOf = () => null) {
-  const result = analyze(p, levelOf);
+ *  Same list as the Gear tab (spec, role, and player target overrides included). Null under 50 or with no list. */
+function coverage(p, levelOf = () => null, targetOverrides = null) {
+  const result = analyze(p, levelOf, targetOverrides);
   if (!result) return null;
   const have = result.slots.filter((s) => s.rank >= 1).length;
   const bis = result.slots.filter((s) => s.rank === 1).length;

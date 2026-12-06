@@ -67,7 +67,7 @@
   }
   function badge(s) {
     const st = state(s);
-    if (st === 'bis') return h('span.g-badge.g-bis', 'BiS');
+    if (st === 'bis') return h('span.g-badge.g-bis', { title: s.custom ? 'Wearing custom target set by player in Planning' : null }, 'BiS');
     if (s.rank > 1) return h('span.g-badge.g-alt', { title: `Rank ${s.rank} on the list, ${delta(s.d)} vs BiS` }, `#${s.rank} ${delta(s.d)}`);
     if (s.rank === 0) return h('span.g-badge.g-off', 'Not on list');
     return h('span.g-badge.g-off', 'Empty');
@@ -75,11 +75,12 @@
   const tipFor = (s) => {
     const bis = item(s.bis)?.n || 'BiS';
     const bisStats = statsOf(s.bis);
-    if (s.rank === 1) return `${slotName(s)}: ${bis} (BiS)${bisStats ? `\n${bisStats}` : ''}`;
+    const customTag = s.custom ? ' (custom target)' : '';
+    if (s.rank === 1) return `${slotName(s)}: ${bis} (BiS${customTag})${bisStats ? `\n${bisStats}` : ''}`;
     const worn = s.eq ? (item(s.eq.id)?.n || s.eq.n || 'an item not on the list') : 'nothing';
     const wornStats = s.eq ? statsOf(s.eq.id) : null;
     const rank = s.rank > 1 ? ` (#${s.rank}, ${delta(s.d)})` : '';
-    return `${slotName(s)}: wearing ${worn}${rank}${wornStats ? `\n  ${wornStats}` : ''}${s.has ? `\nOwns ${bis} (seen worn before)` : `\nBiS: ${bis}`}${bisStats ? `\n  ${bisStats}` : ''}`;
+    return `${slotName(s)}: wearing ${worn}${rank}${wornStats ? `\n  ${wornStats}` : ''}${s.has ? `\nOwns ${bis}${customTag} (seen worn before)` : `\n${s.custom ? 'Target' : 'BiS'}: ${bis}${customTag}`}${bisStats ? `\n  ${bisStats}` : ''}`;
   };
 
   function wornLine(s) {
@@ -94,19 +95,25 @@
 
   function slotRow(s) {
     const bis = item(s.bis);
+    const defBis = s.defaultBis ? item(s.defaultBis) : null;
     const wornStats = s.eq ? statsOf(s.eq.id) : null;
     const bisStats = statsOf(s.bis);
+    const customTip = defBis?.n
+      ? `Custom target set by player in Planning (default BiS: ${defBis.n})`
+      : 'Custom target set by player in Planning';
+    const customPill = s.custom ? h('span.g-custom', { title: customTip }, 'Custom') : null;
     return h(`li.g-slot.s-${state(s)}`,
       h('span.g-slotname', slotName(s)),
       h('span.g-worn',
         h('span.g-worn-top', wornLine(s), ' ', badge(s)),
         wornStats ? h('span.g-stats', wornStats) : null),
       h('span.g-target', s.rank === 1
-        ? h('span.muted', 'Done')
+        ? h('span.g-target-top', h('span.muted', 'Done'), customPill ? [' ', customPill] : null)
         : [
           h('span.g-target-top',
-            h('span.g-label', s.has ? 'Owned: ' : 'BiS: '),
+            h('span.g-label', s.has ? 'Owned: ' : (s.custom ? 'Target: ' : 'BiS: ')),
             h(`span.g-name.q-${bis?.q || 'common'}`, { title: bisStats || null }, bis?.n || `Item ${s.bis}`),
+            customPill ? [' ', customPill] : null,
             bis?.loc ? h('span.g-loc', ` · ${bis.loc}`) : null),
           bisStats ? h('span.g-stats', bisStats) : null,
         ]));

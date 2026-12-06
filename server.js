@@ -211,8 +211,8 @@ function publicPlayer(p, g, now = Date.now()) {
     attunements: attunementsFor(p, data),
     lastDingAt: dings.length ? dings[dings.length - 1].at : null,
     levelsToday: levelsGained24h(p, data?.level ?? null, now),
-    // Pre-BiS % from the Gear tab's list match (spec and role overrides apply); null under 50 or with no list.
-    prebis: gear.coverage({ ...p, data }),
+    // Pre-BiS % from the Gear tab's list match (spec, role, and player target overrides apply); null under 50 or with no list.
+    prebis: gear.coverage({ ...p, data }, undefined, planning.targetWowIds(p.slug)),
     inGuild,
     // Linked to a Battle.net account by its owner's sign-in; alt = the owner marked another character as main.
     ...claimInfo(p),
@@ -477,7 +477,7 @@ app.get('/api/gear', (req, res) => {
   for (const p of store.list()) {
     if (p.hidden) continue;
     const data = mergedData(p, g);
-    const result = gear.analyze({ ...p, data }, (id) => itemLevels.get(id));
+    const result = gear.analyze({ ...p, data }, (id) => itemLevels.get(id), planning.targetWowIds(p.slug));
     if (!result) continue;
     rows.push({
       slug: p.slug, name: `${data.name || p.firstName} ${data.surname || p.surname}`, nickname: p.nickname || '',
@@ -574,6 +574,29 @@ app.post('/api/planning/collected', bnetAuth.requireEditor, (req, res) => {
   const visible = store.list().filter((p) => !p.hidden).map((p) => ({ p, data: mergedData(p, g) }));
   const validSlugs = new Set(visible.map(({ p }) => p.slug));
   const result = planning.applyChanges(req.body?.changes, validSlugs, req.plannerAuth.actor);
+  if (result.error) return res.status(result.status || 400).json({ error: result.error });
+  res.set('Cache-Control', 'no-store');
+  res.json({ ok: true, saved: result.count, characters: planning.snapshot(visible), serverTime: Date.now() });
+});
+
+// Save custom target item/enchant swaps for one of the signed-in user's own claimed characters.
+// Strictly owner-only: a player can never persist gear swaps for another player's character.
+app.post('/api/planning/overrides', bnetAuth.requireMember, (req, res) => {
+  const slug = String(req.body?.slug || '').trim().toLowerCase();
+  if (!slug) return res.status(400).json({ error: 'Missing character slug.' });
+  if (!req.member.characters.includes(slug)) {
+    return res.status(403).json({ error: 'You can only save gear swaps for your own characters.' });
+  }
+  const g = store.meta.guild;
+  const visible = store.list().filter((p) => !p.hidden).map((p) => ({ p, data: mergedData(p, g) }));
+  if (!visible.some(({ p }) => p.slug === slug)) {
+    return res.status(404).json({ error: 'Character not found on the roster.' });
+  }
+  const result = planning.applyOverrides(
+    slug,
+    { overrides: req.body?.overrides, enchantOverrides: req.body?.enchantOverrides },
+    req.member.battletag,
+  );
   if (result.error) return res.status(result.status || 400).json({ error: result.error });
   res.set('Cache-Control', 'no-store');
   res.json({ ok: true, saved: result.count, characters: planning.snapshot(visible), serverTime: Date.now() });

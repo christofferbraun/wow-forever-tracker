@@ -325,6 +325,111 @@ async function integration() {
       const anon = await client(base).go('/api/planning/collected', { method: 'POST', fetchHeader: true, json: { changes: { [g1.slug]: { head: true } } } });
       assert.equal(anon.status, 401);
     });
+    await check('planning overrides: strictly owner-only (401 anon/admin, 403 CSRF & other player, 400 invalid)', async () => {
+      const pd = JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'planner-data.json'), 'utf8'));
+      const gearBefore = await (await u.go('/api/gear')).json();
+      const myGear = gearBefore.characters.find((c) => [g1.slug, g3.slug].includes(c.slug));
+      assert.ok(myGear, 'expected a level 50+ owned character in /api/gear');
+      const specBis = pd.bisLists[myGear.spec];
+      assert.ok(specBis, `spec list exists for ${myGear.spec}`);
+
+      // Pick a slot that has an alternative item with a different wowId and an enchant option.
+      let slotId = null;
+      let defaultWowId = null;
+      let altItem = null;
+      let altEncId = null;
+      for (const s of myGear.slots) {
+        const def = specBis[s.s];
+        if (!def || !Array.isArray(def.options) || def.options.length < 2) continue;
+        const candOpt = def.options.slice(1).find((o) => {
+          const it = pd.items[o.itemId];
+          return it && it.wowId && it.wowId !== s.bis;
+        });
+        if (!candOpt) continue;
+        slotId = s.s;
+        defaultWowId = s.bis;
+        altItem = pd.items[candOpt.itemId];
+        altEncId = (def.altEnchantIds && def.altEnchantIds[0]) || def.enchantId || null;
+        if (altEncId) break;
+      }
+      assert.ok(slotId && altItem, 'found a slot with an alternative item to swap');
+
+      // 1. Unauthenticated -> 401
+      const anon = await client(base).go('/api/planning/overrides', {
+        method: 'POST', fetchHeader: true, json: { slug: myGear.slug, overrides: { [slotId]: altItem.id } },
+      });
+      assert.equal(anon.status, 401);
+
+      // 2. Admin-only (not Battle.net owner) -> 401
+      const adminTry = await admin.go('/api/planning/overrides', {
+        method: 'POST', fetchHeader: true, json: { slug: myGear.slug, overrides: { [slotId]: altItem.id } },
+      });
+      assert.equal(adminTry.status, 401);
+
+      // 3. Missing CSRF header -> 403
+      const noCsrf = await u.go('/api/planning/overrides', {
+        method: 'POST', json: { slug: myGear.slug, overrides: { [slotId]: altItem.id } },
+      });
+      assert.equal(noCsrf.status, 403);
+
+      // 4. Another guild member's character -> 403
+      const otherPlayer = await u.go('/api/planning/overrides', {
+        method: 'POST', fetchHeader: true, json: { slug: g4.slug, overrides: { [slotId]: altItem.id } },
+      });
+      assert.equal(otherPlayer.status, 403);
+
+      // 5. Invalid item/slot -> 400 and atomic (does not mutate valid slot in same request)
+      const bad = await u.go('/api/planning/overrides', {
+        method: 'POST', fetchHeader: true, json: { slug: myGear.slug, overrides: { [slotId]: altItem.id, neck: 'nonexistent_item_xyz' } },
+      });
+      assert.equal(bad.status, 400);
+      const afterBad = await (await u.go('/api/planning')).json();
+      assert.equal(afterBad.characters[myGear.slug]?.overrides?.[slotId], undefined, 'failed request must not partially save');
+
+      // 6. Valid swap on own character -> 200, persists to disk, visible to everyone in /api/planning, /api/gear, /api/players
+      const payload = { slug: myGear.slug, overrides: { [slotId]: altItem.id } };
+      if (altEncId) payload.enchantOverrides = { [slotId]: altEncId };
+      const ok = await u.go('/api/planning/overrides', { method: 'POST', fetchHeader: true, json: payload });
+      assert.equal(ok.status, 200, await ok.clone().text());
+      const okBody = await ok.json();
+      assert.equal(okBody.characters[myGear.slug].overrides[slotId], altItem.id);
+      if (altEncId) assert.equal(okBody.characters[myGear.slug].enchantOverrides[slotId], altEncId);
+
+      // Anonymous visitor sees the persisted swap in /api/planning and /api/gear
+      const anonClient = client(base);
+      const pubPlan = await (await anonClient.go('/api/planning')).json();
+      assert.equal(pubPlan.characters[myGear.slug].overrides[slotId], altItem.id);
+
+      const pubGear = await (await anonClient.go('/api/gear')).json();
+      const updatedChar = pubGear.characters.find((c) => c.slug === myGear.slug);
+      const updatedSlot = updatedChar.slots.find((s) => s.s === slotId);
+      assert.equal(updatedSlot.bis, altItem.wowId, 'Gear tab reflects swapped target item');
+      assert.equal(updatedSlot.custom, true, 'Gear tab marks swapped slot as custom');
+      assert.equal(updatedSlot.defaultBis, defaultWowId, 'Gear tab exposes default BiS for tooltip');
+      assert.ok(pubGear.items[altItem.wowId], 'Gear items map includes custom target item');
+      assert.ok(pubGear.items[defaultWowId], 'Gear items map includes default BiS item');
+
+      // Roster Pre-BiS % matches updated Gear tab counts
+      const { players } = await (await anonClient.go('/api/players')).json();
+      const pubPlayer = players.find((p) => p.slug === myGear.slug);
+      assert.equal(pubPlayer.prebis.bis, updatedChar.slots.filter((s) => s.rank === 1).length);
+      assert.equal(pubPlayer.prebis.have, updatedChar.slots.filter((s) => s.rank >= 1).length);
+      assert.equal(pubPlayer.prebis.of, updatedChar.of);
+
+      // Persisted on disk in planning.json
+      const disk = JSON.parse(fs.readFileSync(path.join(dataDir, 'planning.json'), 'utf8'));
+      assert.equal(disk.characters[myGear.slug].overrides[slotId], altItem.id);
+
+      // 7. Clearing swap (null) restores default BiS
+      const clearPayload = { slug: myGear.slug, overrides: { [slotId]: null } };
+      if (altEncId) clearPayload.enchantOverrides = { [slotId]: null };
+      const cleared = await u.go('/api/planning/overrides', { method: 'POST', fetchHeader: true, json: clearPayload });
+      assert.equal(cleared.status, 200, await cleared.clone().text());
+      const gearAfterClear = await (await anonClient.go('/api/gear')).json();
+      const slotAfterClear = gearAfterClear.characters.find((c) => c.slug === myGear.slug).slots.find((s) => s.s === slotId);
+      assert.equal(slotAfterClear.bis, defaultWowId);
+      assert.equal(slotAfterClear.custom, undefined);
+    });
     await check('admin: sign-ins are folded into the visitor analytics', async () => {
       await u.go('/', { browser: true }); // a page view while signed in
       const v = await (await admin.go('/api/admin/visits?range=7d&mine=1')).json();
