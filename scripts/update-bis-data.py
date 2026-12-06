@@ -241,13 +241,18 @@ for _a, _h in FACTION_TWINS:
     EXPLICIT_FACTION[_a] = "alliance"
     EXPLICIT_FACTION[_h] = "horde"
 
-# Stale Classic Era Tier 0.5 item IDs occasionally linked by Wowhead authors instead of WoW: Forever T0.5 IDs
+# Stale Classic Era Tier 0.5 item IDs occasionally linked by Wowhead/Endgame authors instead of WoW: Forever T0.5 IDs
 STALE_CLASSIC_T05_IDS = {
     21995,  # Boots of Heroism (Forever: 226857 Battleboots of Heroism)
+    22006,  # Darkmantle Gloves (Forever: 226829)
     22008,  # Darkmantle Spaulders (Forever: 226826)
     22011,  # Beastmaster's Bindings (Forever: 226885)
     22061,  # Beastmaster's Boots (Forever: 226881 Beastmaster's Treads)
+    22064,  # Sorcerer's Boots (Forever: 226964)
+    22066,  # Sorcerer's Gloves (Forever: 226966)
     22077,  # Deathmist Wraps (Forever: 226911)
+    22078,  # Virtuous Belt (Forever: 226948)
+    22084,  # Virtuous Sandals (Forever: 226952)
 }
 
 # Generic random-suffix BoE greens ("of Shadow Wrath" etc.) whose base IDs have no fixed stats
@@ -391,6 +396,14 @@ STAT_LABELS = {
 }
 
 
+def _signed_num(val) -> str:
+    sign = "-" if val < 0 else "+"
+    num = abs(val)
+    if isinstance(num, float) and num == int(num):
+        num = int(num)
+    return f"{sign}{num}"
+
+
 def format_wowtbc_stats(it: dict) -> str:
     parts = []
     sp = it.get("special_stats") or {}
@@ -403,15 +416,19 @@ def format_wowtbc_stats(it: dict) -> str:
         if dps:
             extra.append(f"{dps} DPS")
         parts.append(f"{sp['weapon_damage']} ({', '.join(extra)})" if extra else str(sp["weapon_damage"]))
-    if sp.get("armor") and (it.get("slot") in ("shield", "offhand", "back", "finger", "neck", "trinket") or sp.get("bonus_armor")):
+    raw_slot = (it.get("slot") or "").strip().lower()
+    sub_type = (it.get("sub_type") or it.get("armor_type") or "").strip().lower()
+    if sp.get("armor") and (sub_type == "shield" or raw_slot in ("shield", "offhand", "off-hand", "off hand", "back", "finger", "neck", "trinket") or sp.get("bonus_armor")):
         parts.append(f"{sp['armor']} Armor")
+    if sp.get("block"):
+        parts.append(f"{sp['block']} Block")
     if sp.get("bonus_armor"):
-        parts.append(f"+{sp['bonus_armor']} Bonus Armor")
+        parts.append(f"{_signed_num(sp['bonus_armor'])} Bonus Armor")
 
     prim = it.get("primary_stats") or {}
     for k in ("strength", "agility", "stamina", "intellect", "spirit"):
         if prim.get(k):
-            parts.append(f"+{prim[k]} {STAT_LABELS[k]}")
+            parts.append(f"{_signed_num(prim[k])} {STAT_LABELS[k]}")
 
     sec = it.get("secondary_stats") or {}
     for k, v in sec.items():
@@ -426,9 +443,50 @@ def format_wowtbc_stats(it: dict) -> str:
         elif isinstance(v, (int, float)) and v != 0:
             lbl = STAT_LABELS.get(k, k.replace("_", " ").title())
             pct = "%" if k in ("hit", "crit", "spell_hit", "spell_crit", "dodge", "parry", "block", "haste", "spell_haste") else ""
-            parts.append(f"+{v}{pct} {lbl}")
+            parts.append(f"{_signed_num(v)}{pct} {lbl}")
 
-    return ", ".join(parts)
+    return bis_daily.normalize_stats_text(", ".join(parts))
+
+
+ENCHANT_STAT_OVERRIDES = {
+    "enchant_weapon_insight": "Chance on spell cast to increase Spirit by 100% for 10 sec.",
+    "enchant_weapon_revelation": "Chance when a non-periodic spell fails to crit to grant 100% crit chance to your next non-periodic spell.",
+    "enchant_weapon_crusader": "Chance on hit to heal for 100 and increase Strength by 100 for 15 sec.",
+    "saf_t_ultra_precision_scope": "+2% Ranged Crit",
+}
+
+
+def normalize_enchant_stats(eid: str, raw_text: str) -> str:
+    if eid in ENCHANT_STAT_OVERRIDES:
+        return ENCHANT_STAT_OVERRIDES[eid]
+    txt = re.sub(r"\s+", " ", (raw_text or "").strip())
+    if not txt:
+        return ""
+    # Match compound "Healing and Spell Damage +N" before splitting on " and "
+    m_hsd = re.fullmatch(r"Healing and Spell Damage\s+([+-]\d+)", txt, flags=re.I)
+    if m_hsd:
+        return f"{m_hsd.group(1)} Spell Power"
+    # Split compound "X and Y" or "X, Y" enchant strings and standardize to "+N Stat"
+    parts = re.split(r"\s+and\s+|,\s*", txt)
+    out = []
+    for p in parts:
+        p = p.strip().rstrip(".")
+        if not p:
+            continue
+        m = re.fullmatch(r"(.+?)\s+([+-]\d+(?:\.\d+)?%?)", p)
+        if m:
+            lbl, val = m.group(1).strip(), m.group(2).strip()
+            low = lbl.lower()
+            lbl = {
+                "hp": "Health",
+                "healing spells": "Healing",
+                "damage spells": "Spell Damage",
+                "healing and spell damage": "Spell Power",
+            }.get(low, lbl)
+            out.append(f"{val} {lbl}")
+        else:
+            out.append(p)
+    return ", ".join(out)
 
 
 def classify_wowtbc_source(it: dict):
@@ -630,12 +688,14 @@ def parse_wowhead_item_xml(wid: int, xml_str: str) -> dict:
     if dmg_m:
         extra = []
         if spd_m:
-            extra.append(f"{spd_m.group(1).strip()} Spd")
+            spd_num = re.search(r"(\d+(?:\.\d+)?)", spd_m.group(1))
+            extra.append(f"{bis_daily._fmt_num(spd_num.group(1), 2) if spd_num else spd_m.group(1).strip()} Spd")
         if dps_m:
-            extra.append(f"{dps_m.group(1).strip()} DPS")
+            dps_num = re.search(r"(\d+(?:\.\d+)?)", dps_m.group(1))
+            extra.append(f"{bis_daily._fmt_num(dps_num.group(1), 1) if dps_num else dps_m.group(1).strip()} DPS")
         stat_parts.append(f"{dmg_m.group(1).strip()} ({', '.join(extra)})" if extra else dmg_m.group(1).strip())
     amr_m = re.search(r"<!--amr-->(\d+\s+Armor)", tip)
-    if amr_m and slot in ("offHand", "back", "ring1", "neck", "trinket1"):
+    if amr_m and (armor_type.lower() == "shield" or slot in ("offHand", "back", "ring1", "neck", "trinket1")):
         stat_parts.append(amr_m.group(1))
     for sm in re.finditer(r"<!--stat\d+-->([^<]+)", tip):
         stat_parts.append(html_lib.unescape(sm.group(1).strip()))
@@ -645,7 +705,7 @@ def parse_wowhead_item_xml(wid: int, xml_str: str) -> dict:
         txt = re.sub(r"\s+", " ", html_lib.unescape(txt)).strip()
         if txt and txt not in stat_parts:
             stat_parts.append(txt)
-    stats_str = ", ".join(stat_parts)
+    stats_str = bis_daily.normalize_stats_text(", ".join(stat_parts))
 
     # Extract reputation, class, side, vendor info
     rep_m = re.search(r"Requires <a[^>]*>([^<]+)</a>\s*-\s*(\w+)", tip)
@@ -1098,6 +1158,15 @@ def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict,
         for sdef in (sp.get("slots") or {}).values()
         if sdef.get("enchantWowId")
     }
+    # Pre-count enchant slugs so same-name enchants with different stats (e.g. Lesser Arcanum of Voracity)
+    # get distinct IDs and clear stat-suffixed display names instead of colliding.
+    enchant_slug_counts = {}
+    for ewid in sorted(x for x in used_enchant_wids if x):
+        e = wt_enchants.get(ewid)
+        if e:
+            sl = slugify((e.get("name") or f"Enchant #{ewid}").strip())
+            enchant_slug_counts[sl] = enchant_slug_counts.get(sl, 0) + 1
+
     for ewid in sorted(x for x in used_enchant_wids if x):
         e = wt_enchants.get(ewid)
         if not e:
@@ -1111,7 +1180,17 @@ def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict,
                 ench_wowid_to_id[ewid] = reused["id"]
             continue
         ename = (e.get("name") or f"Enchant #{ewid}").strip()
-        eid = slugify(ename)
+        base_eid = slugify(ename)
+        stats_str = normalize_enchant_stats(base_eid, e.get("text") or "")
+        if enchant_slug_counts.get(base_eid, 0) > 1:
+            stat_word = slugify(re.sub(r"[+-]?\d+%?\s*", "", stats_str)) or str(ewid)
+            eid = f"{base_eid}_{stat_word}"
+            if eid in enchants_by_id:
+                eid = f"{base_eid}_{ewid}"
+            display_name = f"{ename} ({stats_str})" if stats_str else ename
+        else:
+            eid = base_eid
+            display_name = ename
         raw_slots = [normalize_wowtbc_slot(s) for s in (e.get("slots") or [])]
         raw_slots = [s for s in raw_slots if s]
         slot_key = "head_legs" if set(raw_slots) >= {"head", "legs"} else (raw_slots[0] if raw_slots else "")
@@ -1119,10 +1198,10 @@ def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict,
         enchants_by_id[eid] = {
             "id": eid,
             "wowId": ewid,
-            "name": ename,
+            "name": display_name,
             "slot": slot_key,
             "slots": raw_slots,
-            "stats": (e.get("text") or "").strip(),
+            "stats": stats_str,
             "source": " — ".join(src_parts),
             "foreverNew": ewid >= 200000,
         }
@@ -1467,7 +1546,7 @@ def _restore_published_stats(planner, prev_planner):
 
     A partial re-merge recreates items from the specs in today's window, so a
     shorter Endgame line (or an empty nameless rebuild) must not replace
-    `+20 Strength, +10 Hit, +20 Stamina` with the shorter line. Source URLs
+    `+20 Str, +10 Hit Rating, +20 Sta` with the shorter line. Source URLs
     gathered from specs outside the window stay too; this pass only adds.
     """
     if not prev_planner:
@@ -1477,9 +1556,12 @@ def _restore_published_stats(planner, prev_planner):
         prev = previous.get(iid)
         if not prev:
             continue
-        choice, _conflict = bis_daily.stat_line_choice(cur.get("stats") or "", prev.get("stats") or "")
+        cur_stats = bis_daily.normalize_stats_text(cur.get("stats") or "")
+        prev_stats = bis_daily.normalize_stats_text(prev.get("stats") or "")
+        cur["stats"] = cur_stats
+        choice, _conflict = bis_daily.stat_line_choice(cur_stats, prev_stats)
         if choice == "take":
-            cur["stats"] = prev["stats"]
+            cur["stats"] = prev_stats
         prev_rows = prev.get("sources") or []
         if not prev_rows:
             continue
@@ -1610,8 +1692,10 @@ def _restore_published_flags(planner, prev, wowhead_changed, extract_before, ext
             old_ew = (before_slots.get(slot) or {}).get("enchantWowId")
             new_ew = (after_slots.get(slot) or {}).get("enchantWowId")
             if spec not in extract_before or old_ew == new_ew:
-                sdef["enchantId"] = old.get("enchantId")
-                sdef["altEnchantIds"] = list(old.get("altEnchantIds") or [])
+                old_ench = old.get("enchantId")
+                if old_ench is None or old_ench in (planner.get("enchants") or {}):
+                    sdef["enchantId"] = old_ench
+                sdef["altEnchantIds"] = [e for e in (old.get("altEnchantIds") or []) if e in (planner.get("enchants") or {})]
             if spec in wowhead_changed:
                 continue
             old_by_id = {o.get("itemId"): o for o in old_opts}
@@ -1692,6 +1776,7 @@ def main():
     ap.add_argument("--offline", help="Rebuild outputs offline using caches previously saved in this directory")
     ap.add_argument("--dry-run", action="store_true", help="Run scrape & merge and print summary without writing project files")
     ap.add_argument("--changed-only", action="store_true", help="Re-merge only specs whose sources changed. Exit 3 and write nothing when nothing changed.")
+    ap.add_argument("--force", action="store_true", help="Force full re-merge, XML enrichment, stat normalization, and PvE re-ranking across all 30 specs.")
     ap.add_argument("--deep-rotation", type=int, default=4, help="How many specs get the extra sources and a set-bonus recompute today (default 4).")
     args = ap.parse_args()
 
@@ -1727,12 +1812,15 @@ def main():
         if saved_weights.get("builds"):
             weights, _changed, weight_meta, _saved = bis_daily.load_weights(None, saved_weights)
         deep = sorted(work)
+        for spec, rows in ((state.get("parsed") or {}).get("endgame") or {}).items():
+            deep_parsed.setdefault(spec, {})["endgame"] = rows
     else:
         print("Fetching stat weights...", file=sys.stderr)
         weights, weights_changed, weight_meta, weights_saved = bis_daily.load_weights(url_cache, state.get("weights") or {})
         state["weights"] = weights_saved
         print(f"1/4 wowtbc.gg ({len(WOWTBC_SPECS)} specs)...", file=sys.stderr)
-        wowtbc_raw = scrape_wowtbc_all(cache=url_cache, extracts=state["extracts"]["wowtbc"])
+        wt_cache = None if args.force else url_cache
+        wowtbc_raw = scrape_wowtbc_all(cache=wt_cache, extracts={} if args.force else state["extracts"]["wowtbc"])
         state["extracts"]["wowtbc"] = wowtbc_raw["specs"]
         print(f"    {len(wowtbc_raw['specs'])} specs, {len(wowtbc_raw.get('changedSpecs') or [])} changed.", file=sys.stderr)
         print("2/4 Wowhead Forever...", file=sys.stderr)
@@ -1754,7 +1842,7 @@ def main():
                 if changed:
                     set_changed.add(spec)
         work = set(wowtbc_raw.get("changedSpecs") or []) | set(wowhead_raw.get("changedSpecs") or []) | set(deep_changed) | set_changed
-        if weights_changed:
+        if weights_changed or args.force:
             work |= set(WOWTBC_SPECS)
         if not state.get("seeded"):
             work = set(WOWTBC_SPECS)
@@ -1807,6 +1895,24 @@ def main():
                 planner_data["items"], _set_names(planner_data, spec), url_cache, state, day,
             )
             bonuses_by_spec[spec] = bonuses
+    else:
+        saved_sets = state.get("sets") or {}
+        item_ids = {int(it["wowId"]) for it in planner_data["items"].values() if it.get("wowId")}
+        for spec in sorted(work):
+            wanted = {}
+            for name in _set_names(planner_data, spec):
+                best = None
+                best_overlap = -1
+                for row in saved_sets.values():
+                    if row.get("name") != name or not row.get("bonuses"):
+                        continue
+                    overlap = len(item_ids.intersection(row.get("pieces") or []))
+                    if overlap > best_overlap:
+                        best_overlap = overlap
+                        best = row
+                if best:
+                    wanted[name] = best["bonuses"]
+            bonuses_by_spec[spec] = wanted
     def latest_read(pred, fallback):
         dates = [entry["readOn"] for url, entry in url_cache.items() if entry.get("readOn") and pred(url)]
         return max(dates) if dates else fallback
@@ -1836,6 +1942,53 @@ def main():
         planner_data, bis_lists_data, sorted(work), deep_parsed, weights, bonuses_by_spec,
         STALE_CLASSIC_T05_IDS, TWIN_OF, infer_tier, day, source_rows, previous_items,
     )
+    # Enrich any blank-slot items that have a wowId (e.g. Endgame Tools additions) via Wowhead Forever XML
+    blank_slot_wids = sorted({
+        int(it["wowId"])
+        for it in planner_data["items"].values()
+        if it.get("wowId") and (not (it.get("slot") or "").strip() or it.get("armorType") == "Item" and not it.get("ilvl"))
+    })
+    if blank_slot_wids:
+        if not args.offline:
+            print(f"Enriching {len(blank_slot_wids)} blank-slot Forever items via Wowhead XML...", file=sys.stderr)
+            fetch_missing_xml_items(blank_slot_wids, xml_cache, url_cache=url_cache)
+            if cache_dir:
+                (cache_dir / "wowhead-xml.json").write_text(json.dumps(xml_cache), "utf-8")
+        enriched_any = False
+        for it in planner_data["items"].values():
+            wid = it.get("wowId")
+            if not wid or int(wid) not in blank_slot_wids:
+                continue
+            xm = xml_cache.get(str(int(wid))) or {}
+            if not xm:
+                continue
+            if xm.get("slot") and not (it.get("slot") or "").strip():
+                it["slot"] = xm["slot"]
+                enriched_any = True
+            if xm.get("armorType") and it.get("armorType") == "Item":
+                it["armorType"] = xm["armorType"]
+            if xm.get("ilvl") and not it.get("ilvl"):
+                it["ilvl"] = xm["ilvl"]
+            if xm.get("quality") and it.get("quality") == "rare":
+                it["quality"] = xm["quality"]
+            if xm.get("bind") and not it.get("bind"):
+                it["bind"] = xm["bind"]
+            if xm.get("stats"):
+                it["stats"] = xm["stats"]
+                enriched_any = True
+            if xm.get("location") and it.get("location") == "WoW: Forever":
+                it["location"] = xm["location"]
+                it["sourceType"] = xm.get("sourceType") or it.get("sourceType")
+                it["droppedBy"] = xm.get("droppedBy") or it.get("droppedBy")
+            fac = determine_faction(it, xm)
+            if fac:
+                it["faction"] = fac
+        if enriched_any:
+            # Re-run ranking with enriched Forever stats so rating->% items score accurately!
+            conflicts, unpriceable, _ = bis_daily.apply_deep_and_rank(
+                planner_data, bis_lists_data, sorted(work), {}, weights, bonuses_by_spec,
+                STALE_CLASSIC_T05_IDS, TWIN_OF, infer_tier, day, source_rows, previous_items,
+            )
     if prev_planner and work != set(WOWTBC_SPECS):
         for spec in WOWTBC_SPECS:
             if spec in work or spec not in prev_planner.get("bisLists", {}):
@@ -1857,6 +2010,11 @@ def main():
     }
     planner_data["items"] = {iid: item for iid, item in planner_data["items"].items() if iid in used_ids}
     _restore_published_stats(planner_data, prev_planner)
+    for item in planner_data["items"].values():
+        if item.get("stats"):
+            item["stats"] = bis_daily.normalize_stats_text(item["stats"])
+    for eid, enc in planner_data["enchants"].items():
+        enc["stats"] = normalize_enchant_stats(eid, enc.get("stats") or "")
     _restore_published_flags(
         planner_data,
         prev_planner,
@@ -1901,7 +2059,8 @@ def main():
         "weightsUrl": bis_daily.WEIGHTS_URL,
         "weightsComputed": weight_meta.get("computed"),
         "assumptions": bis_daily.ASSUMPTIONS,
-        "note": "Options are ranked by published Swing Timer weights where that spec has a variant. Partial set bonuses are included on a deep pass. ??% of BiS means an effect could not be priced. Specs with no weights keep the source ranking.",
+        "pveFocus": True,
+        "note": "PvE-focused pre-raid BiS ranked by published Swing Timer stat weights with partial set bonuses. PvP and Battleground gear is kept below PvE BiS as optional alternatives. ??% of BiS means an effect could not be priced.",
     }
     prior_conflicts = []
     if prev_planner:
@@ -1913,7 +2072,7 @@ def main():
     planner_data["meta"]["itemCount"] = len(planner_data["items"])
     planner_data["meta"]["specCount"] = len(planner_data["bisLists"])
     bis_lists_data["sources"] = family
-    bis_lists_data["scoring"] = "stat-weights where published; otherwise source ranking"
+    bis_lists_data["scoring"] = "PvE-focused stat-weights where published; PvP/BG kept as optional alternatives"
     validation = bis_daily.validate_catalogs(planner_data, bis_lists_data, prev_planner)
 
     added, removed = [], []

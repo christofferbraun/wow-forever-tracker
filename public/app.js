@@ -188,14 +188,14 @@
     const ony = state.players.some((p) => p.attunements) ? state.players.filter((p) => p.attunements?.[0]?.attuned).length : null;
 
     const stat = (label, value, sub) => h('div.stat', h('span.stat-val', value), h('span.stat-label', label), sub ? h('span.stat-sub', sub) : null);
-    $('stats').replaceChildren(
+    $('stats').replaceChildren(...[
       stat(state.guild ? 'Characters' : 'Adventurers', String(state.players.length)),
       stat('Average level', String(avg)),
       stat(`At level ${MAX_LEVEL}`, String(capped)),
       stat('Levels today', String(dingsToday)),
       ony != null ? stat('Attuned for Onyxia', String(ony), `of ${capped} at ${MAX_LEVEL}`) : null,
       stat('Leading', top ? String(top.data.level) : '—', top ? displayName(top) + (top.nickname ? ` (${top.nickname})` : '') : null),
-    );
+    ].filter(Boolean));
 
     // Class mix (respects the level filter so "who's at 60" is easy to see).
     const counts = new Map();
@@ -501,7 +501,7 @@
       })
       .sort((a, b) => a.toGo - b.toGo || (b.p.levelsToday || 0) - (a.p.levelsToday || 0)
         || (b.p.lastDingAt || 0) - (a.p.lastDingAt || 0) || b.level - a.level);
-    const emptyText = 'Everyone tracked is already level 60.';
+    const emptyText = state.players.length ? 'Everyone tracked is already level 60.' : 'No players on the roster yet.';
     $('next-ms-list').replaceChildren(...padRows(all.slice(0, HEADER_ROWS).map(milestoneRow), emptyText));
     const oneAway = all.filter((r) => r.toGo === 1).length;
     const summary = oneAway

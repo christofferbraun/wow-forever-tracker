@@ -174,17 +174,19 @@ Only the Horde chain is listed; characters of the other faction are left out.
 
 ## Gear tab (BiS lists)
 
-The Gear tab checks every level 50+ character's worn gear against the pre-raid BiS list for their spec:
+The Gear tab checks every level 50+ character's worn gear against the PvE-focused pre-raid BiS list for their spec:
 a 17-slot bar per character (BiS worn, BiS owned, a ranked alternative, or not on the list), a slot-by-slot
-breakdown with the "% vs BiS" of each ranked alternative and where to get the BiS piece, **Most wanted**
-(missing BiS pieces by how many characters need them) and **Where to get them** (missing pieces by source;
-pick one to filter Most wanted).
+breakdown with worn item levels, inline item stats and hover tooltips, the "% vs BiS" of each ranked alternative
+and where to get the BiS piece, **Most wanted** (missing BiS pieces by how many characters need them), and
+**Where to get them** (missing pieces by source; pick one to filter Most wanted).
 
 It's a port of the [gear collection tracker](https://github.com/goramu-deadhand/gear-collection-tracker)
-(MIT licensed, notice under [Credits](#credits)) into this app. Its BiS lists (all 30 specs, scraped from [wowtbc.gg](https://wowtbc.gg/warcraftforever/bis-list/))
-ship as a static snapshot in `src/bis-lists.json`; to update them, take a fresh `data/bis_data.json` from that
-project and run `node scripts/import-bis.js path/to/bis_data.json`. Everything else is data this app already
-keeps, so the tab adds **no API calls**:
+(MIT licensed, notice under [Credits](#credits)) into this app. Its PvE-focused BiS lists (all 30 specs, merged
+from [wowtbc.gg](https://wowtbc.gg/warcraftforever/bis-list/), [Wowhead Forever](https://www.wowhead.com/forever/guides/classes),
+and Swing Timer stat weights, with PvP/Battleground gear kept below PvE BiS as optional alternatives) ship as
+synchronized snapshots in `src/bis-lists.json` and `public/planner-data.json`; refresh both with
+`python3 scripts/update-bis-data.py --changed-only` (or `--force` for a full rebuild). Everything else is data
+this app already keeps, so the tab adds **no API calls**:
 
 - **Worn gear:** the item ids from the background `/equipment` fetch (one call per play session, the same one
   item level uses). Every item id ever seen worn is remembered, so a BiS piece in the bags still counts as owned.
@@ -208,9 +210,10 @@ directly into this site, wired to the live guild roster and gear data:
 - **Party Builder (default view):** pick guild members to form a 5-man or raid farming party, adjust dual-spec
   characters inline, see the **Best Dungeons & Farming Spots** ranked by uncollected upgrades, inspect the party's
   loot table, and click **Load Party into BiS Planner →** to open their full slot-by-slot tables.
-- **Character BiS Tables:** slot-by-slot BiS lists with stat priorities, equipped/seen badges (`⚔ Wearing`,
-  `✓ Seen Equipped`, `⚔ Wearing Alt #N`), contention warnings, and a **Slide-Over Alternatives & Enchant Drawer**
-  to compare BiS, Sidegrade, Pre-BiS, and Easy options or swap enchants.
+- **Character BiS Tables:** PvE-focused slot-by-slot BiS lists with stat priorities, structured color-coded item stats,
+  worn-gear stats and badges (`⚔ Wearing`, `✓ Seen Equipped`, `⚔ Wearing Alt #N`), contention warnings, and a
+  **Slide-Over Alternatives & Enchant Drawer** to compare BiS, Sidegrade, Pre-BiS, Easy, and optional `PvP` gear
+  or swap enchants.
 - **Master Collection & Enchants List:** deduplicated group loot table (flat or **Group by Location**, with KPI
   tiles, **★ My Needed Gear**, **⚡ Contested With Me**, and source/location filters) plus an aggregated enchant
   shopping list (including WoW Forever Neck and Chest formulas). Plans can be shared via `#planning?plan=...` links.
@@ -222,9 +225,10 @@ directly into this site, wired to the live guild roster and gear data:
   `/api/planning` runs, every worn and previously seen item id (`seenIds`) and matched BiS slot (`autoSlots`) is
   permanently saved on disk so collected gear stays tracked even if a character later logs out in PvP or off-spec
   gear. Manual check-offs are stored alongside them under `manual` with `updatedBy` / `updatedAt`.
-- **Catalog snapshot:** the full item stats, ranked alternatives, and enchant formulas ship in
-  `public/planner-data.json` (lazy-loaded only when the Planning tab is opened). To regenerate it from a fresh
-  `bis_data.json`, run `node scripts/import-planner-data.js path/to/bis_data.json`.
+- **Catalog snapshot:** the full normalized item stats, PvE-first ranked alternatives, and enchant formulas ship in
+  `public/planner-data.json` (lazy-loaded when the Planning tab opens or a Gear row is expanded). Regenerate both
+  `public/planner-data.json` and `src/bis-lists.json` together with `python3 scripts/update-bis-data.py --changed-only`
+  (or `--force` for a full re-merge).
 
 ## Battle.net sign-in
 
@@ -575,8 +579,9 @@ src/leaderboards.js  Guild leaderboards from in-game statistics
 src/library.js       The 40 library books' quest IDs (Bookworms board)
 src/attunement.js    Raid attunement quest chains (Onyxia's Lair) and progress
 src/health.js        Self-checks behind GET /api/health
-src/gear.js          Gear tab: worn gear vs the spec's BiS list (src/bis-lists.json, scripts/import-bis.js)
-public/              index.html, admin.html, styles.css, *.js, planner-data.json (scripts/import-planner-data.js)
+src/gear.js          Gear tab: worn gear vs the spec's PvE BiS list (src/bis-lists.json, scripts/update-bis-data.py)
+scripts/             BiS refresh & scoring pipeline (update-bis-data.py, bis_daily.py, compare-wowhead-bis.py)
+public/              index.html, admin.html, styles.css, *.js, planner-data.json (scripts/update-bis-data.py)
 tests/layout/        Layout tests (npm run test:layout): fixtures, frozen BiS catalogs, pinned browser, baselines
 tests/health.js      Unit checks for the health report (npm run test:health)
 tests/signin.js      Sign-in checks against a mocked Battle.net (npm run test:signin; tests/mock-bnet.js)

@@ -27,11 +27,16 @@ This project combines two public World of Warcraft: Forever BiS data sources int
 3. **Item metadata fallback — Wowhead Forever XML:**
    - Any item patched in from Wowhead that is absent from `wowtbc.gg`'s `gearData` is enriched via `https://www.wowhead.com/forever/item=<id>&xml` (extracting ilvl, quality, bind, stats, green `Equip:`/`Use:` lines, reputation requirements, and class/faction restrictions).
 4. **Combine Rules (in `scripts/update-bis-data.py`):**
-   - **Keep `wowtbc.gg` as primary `#1`:** Existing rankings and deltas are preserved.
+   - **PvE-focused ranking (`pve_focus=True` in `scripts/bis_daily.py`):** Honor Vendor PvP gear and Battleground reputation/quest rewards (Arathi Basin / League of Arathor / The Defilers, Warsong Gulch / Silverwing Sentinels / Warsong Outriders, Alterac Valley / Stormpike Guard / Frostwolf Clan) are excluded from PvE set-bonus optimization and always ranked below PvE options, tagged `PvP option` (never `bis` tier). `100% of BiS` is anchored to the top PvE option; PvP/BG items remain listed below PvE BiS as optional alternatives.
+   - **Distinct paired Ring & Trinket `#1` BiS:** `ring1`/`trinket1` are ranked before `ring2`/`trinket2`, and the first slot's `#1` item (plus its faction twin) is demoted in the second slot so paired slots never duplicate the same Unique ring or trinket at `#1`.
+   - **Canonical stat & enchant normalization:**
+     - `bis_daily.normalize_stats_text()` normalizes item stats across wowtbc.gg, Wowhead XML, Endgame Tools, and ForeverDB into one concise format (abbreviated primary stats, clean `(Spd, DPS)`, proper negative signs, shield Armor + Block, collapsed identical Spell Damage/Healing → Spell Power, resolved Wowhead spell tokens, and disambiguated flat ratings).
+     - Blank-slot Endgame Tools items with a `wowId` are enriched via Wowhead Forever XML (both online and from cached `wowhead-xml.json` on `--offline` runs) so they carry real slots, armor types, item levels, and `%` Forever stats.
+     - `normalize_enchant_stats()` standardizes enchant stats to `+N Stat`, fills Forever descriptions for `Enchant Weapon - Insight` and `Enchant Weapon - Revelation`, and disambiguates same-name multi-stat enchants (e.g. all 5 `Lesser Arcanum of Voracity` variants) into distinct IDs and stat-labeled names.
    - **Mirror Horde/Alliance faction twins (`FACTION_TWINS`):** On dual-faction classes (all classes except Paladin and Shaman), whenever a slot includes one side of a verified faction pair (e.g., `Theramore` <-> `Darkspear`/`Raider`, `Sageclaw` <-> `Mindfang`, `Ironbark Staff` `20069` <-> `20220`, `Premier Grand Marshal` <-> `Premier High Warlord`, `Songstone of Ironforge` <-> `Eye of Orgrimmar`), the opposite-faction twin is inserted adjacent at the exact same tier and delta.
    - **Patch missing Wowhead BiS entries:** Items marked BiS on Wowhead that are absent from `wowtbc.gg`'s slot list (e.g., situational/AoE BiS like `Deep Jungle Rifle` on `hunter:marksmanship`, `Bloodseeker` on `hunter:beast_mastery`, plus Forever items absent from `wowtbc.gg` such as `Raider` gloves and `Signet of Brilliance` rings) are inserted immediately after `#1` (and any faction twin of `#1`) with `tier: "bis"`, `delta: 0`, `wowheadBis: true`, and a descriptive note.
-   - **Skip known bad/unmatchable Wowhead IDs:**
-     - `STALE_CLASSIC_T05_IDS`: Classic Era Tier 0.5 item IDs occasionally linked by Wowhead authors (`21995`, `22008`, `22011`, `22061`, `22077`) that duplicate WoW: Forever Tier 0.5 pieces.
+   - **Skip known bad/unmatchable Wowhead/Endgame IDs:**
+     - `STALE_CLASSIC_T05_IDS`: Classic Era Tier 0.5 item IDs occasionally linked instead of WoW: Forever Tier 0.5 IDs (`21995`, `22006`, `22008`, `22011`, `22061`, `22064`, `22066`, `22077`, `22078`, `22084`).
      - `RANDOM_ENCHANT_GREEN_IDS`: Random-suffix World BoE greens (`Master's ...`, `High Councillor's ...`, `Lunar Wand`) whose base IDs have no fixed stats and cannot be reliably matched against Blizzard's `/equipment` API.
    - **Tag existing alts:** Existing `wowtbc.gg` alternatives that Wowhead considers BiS are tagged `wowheadBis: true` and annotated `· Wowhead BiS`.
    - **Authoritative faction tagging:** Every faction-restricted item receives `"faction": "horde" | "alliance"` in `public/planner-data.json` and `"H" | "A"` as the 5th element of `items[wowId]` in `src/bis-lists.json` (omitted when neutral). Neutral shared-rep items (`Stormpike Guard / Frostwolf Clan`, `Silverwing Sentinels / Warsong Outriders`), neutral world drops (`The Lion Horn of Stormwind`, `Medallion of Grand Marshal Morris`), and dual-faction UBRS quest rewards (`Blackhand's Breadth`, `Eye of the Beast`) remain untagged.
@@ -48,8 +53,9 @@ python3 scripts/update-bis-data.py --cache-dir /tmp/wow-forever-bis-cache
 
 Useful flags:
 - `--dry-run` — run the full scrape and print the merge summary without modifying `public/planner-data.json` or `src/bis-lists.json`.
-- `--offline /tmp/wow-forever-bis-cache` — re-run the merge and export offline after tweaking `FACTION_TWINS`, `STALE_CLASSIC_T05_IDS`, or `determine_faction()` without re-fetching from the web.
+- `--offline /tmp/wow-forever-bis-cache` — re-run the merge, cached XML enrichment, stat normalization, PvE re-ranking, and export offline after tweaking `FACTION_TWINS`, `STALE_CLASSIC_T05_IDS`, stat formatting, or `determine_faction()` without re-fetching from the web.
 - `--changed-only` — re-merge only specs whose sources changed. See **Daily automated refresh**.
+- `--force` — bypass conditional 304 checks for `wowtbc.gg` and force a full re-merge, XML enrichment, stat normalization, and PvE re-ranking across all 30 specs.
 - `--deep-rotation N` — extra sources and a set-bonus recompute for N specs today (default 4).
 
 Deeper sources (Endgame Tools, ForeverDB, Warcraft Wiki, Icy Veins Forever, and Swing Timer stat weights) are read by the same script. Each source records a read date. Each item records which source it came from. Forever items stay in the list with no item id when a guide names them but has no fixed id. Their stats are never filled from a Classic page. Where a spec has a published Swing Timer weight variant, options are ranked by score and the note shows `% of BiS` (or `??% of BiS` when an effect cannot be priced). Specs with no published variant keep the source ranking and say so. Partial set bonuses count on a deep pass. Icy Veins often answers with a bot check; that is recorded and does not fail the run.
@@ -68,11 +74,14 @@ Limit to a single spec with `--spec hunter:marksmanship`.
 
 ### 3. Validate the Generated Data
 
-Always run this validation check after updating the catalogs to verify zero empty faction slots, zero missed faction tags, and 100% sync between both JSON files:
+Always run the `bis_daily` self-check and this validation snippet after updating the catalogs to verify zero empty faction slots, PvE-only `#1` BiS, distinct paired Ring/Trinket `#1`s, zero missed faction tags, and 100% sync between both JSON files:
 
 ```bash
+python3 scripts/bis_daily.py
 python3 - << 'EOF'
-import json, re
+import json, re, sys
+sys.path.insert(0, "scripts")
+import bis_daily
 
 pd = json.load(open("public/planner-data.json"))
 bl = json.load(open("src/bis-lists.json"))
@@ -83,15 +92,21 @@ assert set(pd["bisLists"].keys()) == set(bl["specs"].keys()), "Spec keys out of 
 for sk in pd["bisLists"]:
     assert set(pd["bisLists"][sk].keys()) == set(bl["specs"][sk]["slots"].keys()), f"Slots differ on {sk}"
 
-# 2. Zero empty slots after Horde or Alliance filtering
+# 2. Zero empty slots & PvE-first #1 BiS after Horde or Alliance filtering
 for sk, slots in pd["bisLists"].items():
     cls = sk.split(":")[0]
+    for a, b in (("ring1", "ring2"), ("trinket1", "trinket2")):
+        oa = (slots.get(a) or {}).get("options") or []
+        ob = (slots.get(b) or {}).get("options") or []
+        assert not (oa and ob and oa[0]["itemId"] == ob[0]["itemId"]), f"Duplicate paired #1 on {sk}:{a}/{b}"
     for fac in ("horde", "alliance"):
         if (cls == "paladin" and fac == "horde") or (cls == "shaman" and fac == "alliance"):
             continue
         for slot, sd in slots.items():
             vis = [o for o in sd["options"] if items[o["itemId"]].get("faction") in (None, fac)]
             assert vis, f"Empty slot after {fac} filtering: {sk}:{slot}"
+            if any(not bis_daily.is_pvp_item(items[o["itemId"]]) for o in vis):
+                assert not bis_daily.is_pvp_item(items[vis[0]["itemId"]]), f"PvP #1 for {fac}: {sk}:{slot}"
 
 # 3. Check neutral items for any unexpected faction keywords
 kw = re.compile(r"\b(horde|alliance|theramore|darkspear|raider |high warlord|grand marshal|field marshal|warlord's|marshal's|legionnaire|knight-captain|knight-champion|outrider|sentinel's|highlander|defiler|stormpike|frostwolf|ironforge|orgrimmar|stormwind|silverwing|warsong|luminous|linkmail)\b", re.I)
@@ -100,7 +115,7 @@ neutral_hits = [
     for it in items.values()
     if not it.get("faction") and kw.search(f"{it['name']} | {it['location']} | {it.get('note','')}")
 ]
-print(f"OK: {len(pd['bisLists'])} specs, {len(items)} items synced, 0 empty faction slots.")
+print(f"OK: {len(pd['bisLists'])} specs, {len(items)} items synced, 0 empty faction slots, 0 PvP #1 BiS, 0 duplicate paired #1s.")
 print(f"Neutral items matching faction keywords ({len(neutral_hits)}) — confirm all are shared/neutral:")
 for row in neutral_hits:
     print(" ", row)
@@ -136,7 +151,7 @@ The script prints one JSON object on stdout and logs on stderr. Read `changed`, 
 
 A printed delta that moves by less than 0.25, and `scrapedAt` / `mergedAt` / `wowheadScrapedAt` / source `readOn` timestamps, are not a change. A source `readable` flag is not a change either: Icy Veins is readable from some networks and blocked from others, and that must not rewrite the catalogs back and forth. Body hashes and ETags live in the state file. They may refresh locally on an unchanged run, and they do not by themselves exit 0 or rewrite the catalogs. The script keeps the published delta (and the `% of BiS` phrase and tier that follow it) and does not rewrite the catalogs for those. A partial re-merge also keeps source URLs already published for other specs, and it does not fill `enchantId` or `wowheadBis` unless the wowtbc.gg or Wowhead parsed list for that spec changed.
 
-Endgame prints the stats that matter for that spec, so the same item can show a shorter line on a physical page than on a caster page. A shorter line must not replace a longer published line. Rockfury Bracers (`21186`) is `+27 Spell Power, +10 Hit, +7 Stamina`; the rogue page omits spell power. Endgame place 0 is not inserted when the item's slot (or, if the record has no slot, an unambiguous word in the name) disagrees with the list slot, so Earthweave Cloak (`21187`) cannot land in wrists. An item with no wow id and no slot is not added to a spec that does not already list it. Boots of Heroism stays on the warrior feet that already publish `n:boots_of_heroism`; validation fails the run if a cloak is in the wrong slot or a new empty-slot item was added.
+Endgame prints the stats that matter for that spec, so the same item can show a shorter line on a physical page than on a caster page. A shorter line must not replace a longer published line, and blank-slot Endgame items with a `wowId` are enriched from Wowhead Forever XML (so `Rockfury Bracers` `21186` carries `slot: wrists` and `+7 Sta, +1% Hit, +27 Spell Power`). Endgame place 0 is not inserted when the item's slot (or, if the record has no slot, an unambiguous word in the name) disagrees with the list slot, so Earthweave Cloak (`21187`) cannot land in wrists. An item with no wow id and no slot is not added to a spec that does not already list it. Boots of Heroism stays on the warrior feet that already publish `n:boots_of_heroism`; validation fails the run if a cloak is in the wrong slot or a new empty-slot item was added.
 
 - Exit `0` — catalogs were written (the state file is written with them). Commit both catalogs and `data/bis-source-state.json`.
 - Exit `3` — nothing material changed. Catalogs are not written. The state file may update validators locally; do not commit that alone.

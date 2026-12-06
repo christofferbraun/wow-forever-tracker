@@ -73,35 +73,35 @@
     warrior: {
       id: 'warrior', name: 'Warrior', color: '#C69B6D', armor: 'Plate', faction: 'both', rangedLabel: 'Ranged',
       specs: {
-        arms: { id: 'arms', name: 'Arms', role: 'melee', weaponStyle: '2h', statPriority: 'Hit Rating (8%) > Strength > Crit Rating > Expertise > Attack Power' },
-        fury: { id: 'fury', name: 'Fury', role: 'melee', weaponStyle: 'dw', statPriority: 'Hit Rating (8%) > Expertise > Strength > Crit Rating > Attack Power' },
+        arms: { id: 'arms', name: 'Arms', role: 'melee', weaponStyle: '2h', statPriority: 'Hit Cap (8%) > Strength > Crit > Expertise > Attack Power' },
+        fury: { id: 'fury', name: 'Fury', role: 'melee', weaponStyle: 'dw', statPriority: 'Hit Cap (8%) > Expertise > Strength > Crit > Attack Power' },
         protection: { id: 'protection', name: 'Protection', role: 'tank', weaponStyle: 'shield', statPriority: 'Defense Cap > Stamina > Armor > Hit/Expertise > Strength' },
       },
     },
     paladin: {
       id: 'paladin', name: 'Paladin', color: '#F48CBA', armor: 'Plate', faction: 'alliance', rangedLabel: 'Libram',
       specs: {
-        holy: { id: 'holy', name: 'Holy', role: 'healer', weaponStyle: 'shield', statPriority: 'Healing Power > Intellect > Spell Crit Rating > MP5' },
-        protection: { id: 'protection', name: 'Protection', role: 'tank', weaponStyle: 'shield', statPriority: 'Defense Rating > Stamina > Spell Power (Threat) > Expertise > Armor' },
-        retribution: { id: 'retribution', name: 'Retribution', role: 'melee', weaponStyle: '2h', statPriority: 'Hit Rating (8% w/ Precision) > Strength > Crit Rating > Spell Power > Expertise' },
-        shockadin: { id: 'shockadin', name: 'Shockadin', role: 'caster', weaponStyle: '2h', statPriority: 'Spell Hit Rating > Spell Power > Spell Crit Rating > Intellect > Strength' },
+        holy: { id: 'holy', name: 'Holy', role: 'healer', weaponStyle: 'shield', statPriority: 'Healing Power > Intellect > Spell Crit > MP5' },
+        protection: { id: 'protection', name: 'Protection', role: 'tank', weaponStyle: 'shield', statPriority: 'Defense > Stamina > Spell Power (Threat) > Expertise > Armor' },
+        retribution: { id: 'retribution', name: 'Retribution', role: 'melee', weaponStyle: '2h', statPriority: 'Hit Cap (8% w/ Precision) > Strength > Crit > Spell Power > Expertise' },
+        shockadin: { id: 'shockadin', name: 'Shockadin', role: 'caster', weaponStyle: '2h', statPriority: 'Spell Hit > Spell Power > Spell Crit > Intellect > Strength' },
       },
     },
     hunter: {
       id: 'hunter', name: 'Hunter', color: '#AAD372', armor: 'Mail', faction: 'both', rangedLabel: 'Ranged Weapon',
       specs: {
-        beast_mastery: { id: 'beast_mastery', name: 'Beast Mastery', role: 'ranged', weaponStyle: '2h', statPriority: 'Hit Rating (8%) > Agility > Attack Power > Crit Rating > Intellect' },
-        marksmanship: { id: 'marksmanship', name: 'Marksmanship', role: 'ranged', weaponStyle: '2h', statPriority: 'Hit Rating (8%) > Agility > Crit Rating > Ranged Attack Power' },
-        survival: { id: 'survival', name: 'Survival', role: 'ranged', weaponStyle: '2h', statPriority: 'Agility > Hit Rating (8%) > Crit Rating > Attack Power' },
-        survival_melee: { id: 'survival_melee', name: 'Survival (Melee)', role: 'melee', weaponStyle: 'dw', statPriority: 'Hit Rating (8%) > Agility > Crit Rating > Attack Power > Strength' },
+        beast_mastery: { id: 'beast_mastery', name: 'Beast Mastery', role: 'ranged', weaponStyle: '2h', statPriority: 'Hit Cap (8%) > Agility > Attack Power > Crit > Intellect' },
+        marksmanship: { id: 'marksmanship', name: 'Marksmanship', role: 'ranged', weaponStyle: '2h', statPriority: 'Hit Cap (8%) > Agility > Crit > Ranged Attack Power' },
+        survival: { id: 'survival', name: 'Survival', role: 'ranged', weaponStyle: '2h', statPriority: 'Agility > Hit Cap (8%) > Crit > Attack Power' },
+        survival_melee: { id: 'survival_melee', name: 'Survival (Melee)', role: 'melee', weaponStyle: 'dw', statPriority: 'Hit Cap (8%) > Agility > Crit > Attack Power > Strength' },
       },
     },
     rogue: {
       id: 'rogue', name: 'Rogue', color: '#FFF468', armor: 'Leather', faction: 'both', rangedLabel: 'Ranged',
       specs: {
-        assassination: { id: 'assassination', name: 'Assassination', role: 'melee', weaponStyle: 'dw', statPriority: 'Hit Rating (8%) > Expertise > Agility > Attack Power > Crit Rating' },
-        combat: { id: 'combat', name: 'Combat', role: 'melee', weaponStyle: 'dw', statPriority: 'Hit Rating (8%) > Expertise > Agility > Attack Power > Crit Rating' },
-        subtlety: { id: 'subtlety', name: 'Subtlety', role: 'melee', weaponStyle: 'dw', statPriority: 'Agility > Hit Rating (8%) > Crit Rating > Attack Power > Expertise' },
+        assassination: { id: 'assassination', name: 'Assassination', role: 'melee', weaponStyle: 'dw', statPriority: 'Hit Cap (8%) > Expertise > Agility > Attack Power > Crit' },
+        combat: { id: 'combat', name: 'Combat', role: 'melee', weaponStyle: 'dw', statPriority: 'Hit Cap (8%) > Expertise > Agility > Attack Power > Crit' },
+        subtlety: { id: 'subtlety', name: 'Subtlety', role: 'melee', weaponStyle: 'dw', statPriority: 'Agility > Hit Cap (8%) > Crit > Attack Power > Expertise' },
       },
     },
     priest: {
@@ -109,39 +109,39 @@
       specs: {
         discipline: { id: 'discipline', name: 'Discipline', role: 'healer', weaponStyle: 'oh', statPriority: 'Healing Power > Intellect > MP5 > Spirit' },
         holy: { id: 'holy', name: 'Holy', role: 'healer', weaponStyle: 'oh', statPriority: 'Healing Power > Spirit > Intellect > MP5' },
-        shadow: { id: 'shadow', name: 'Shadow', role: 'caster', weaponStyle: 'oh', statPriority: 'Spell Hit Rating > Shadow/Spell Damage > Intellect > Spell Crit Rating' },
+        shadow: { id: 'shadow', name: 'Shadow', role: 'caster', weaponStyle: 'oh', statPriority: 'Spell Hit > Shadow/Spell Power > Intellect > Spell Crit' },
       },
     },
     shaman: {
       id: 'shaman', name: 'Shaman', color: '#0070DD', armor: 'Mail', faction: 'horde', rangedLabel: 'Totem',
       specs: {
-        elemental: { id: 'elemental', name: 'Elemental', role: 'caster', weaponStyle: 'shield', statPriority: 'Spell Hit Rating > Spell Damage > Spell Crit Rating > Intellect' },
-        enhancement: { id: 'enhancement', name: 'Enhancement', role: 'melee', weaponStyle: '2h', statPriority: 'Hit Rating (8%) > Strength > Crit Rating > Attack Power > Expertise' },
-        restoration: { id: 'restoration', name: 'Restoration', role: 'healer', weaponStyle: 'shield', statPriority: 'Healing Power > MP5 > Intellect > Spell Crit Rating' },
+        elemental: { id: 'elemental', name: 'Elemental', role: 'caster', weaponStyle: 'shield', statPriority: 'Spell Hit > Spell Power > Spell Crit > Intellect' },
+        enhancement: { id: 'enhancement', name: 'Enhancement', role: 'melee', weaponStyle: '2h', statPriority: 'Hit Cap (8%) > Strength > Crit > Attack Power > Expertise' },
+        restoration: { id: 'restoration', name: 'Restoration', role: 'healer', weaponStyle: 'shield', statPriority: 'Healing Power > MP5 > Intellect > Spell Crit' },
       },
     },
     mage: {
       id: 'mage', name: 'Mage', color: '#3FC7EB', armor: 'Cloth', faction: 'both', rangedLabel: 'Wand',
       specs: {
-        arcane: { id: 'arcane', name: 'Arcane', role: 'caster', weaponStyle: 'oh', statPriority: 'Spell Hit Rating > Intellect > Spell Damage > Spell Crit Rating' },
-        fire: { id: 'fire', name: 'Fire', role: 'caster', weaponStyle: 'oh', statPriority: 'Spell Hit Rating > Spell Crit Rating > Spell/Fire Damage > Intellect' },
-        frost: { id: 'frost', name: 'Frost', role: 'caster', weaponStyle: 'oh', statPriority: 'Spell Hit Rating > Spell/Frost Damage > Spell Crit Rating > Intellect' },
+        arcane: { id: 'arcane', name: 'Arcane', role: 'caster', weaponStyle: 'oh', statPriority: 'Spell Hit > Intellect > Spell Power > Spell Crit' },
+        fire: { id: 'fire', name: 'Fire', role: 'caster', weaponStyle: 'oh', statPriority: 'Spell Hit > Spell Crit > Spell/Fire Power > Intellect' },
+        frost: { id: 'frost', name: 'Frost', role: 'caster', weaponStyle: 'oh', statPriority: 'Spell Hit > Spell/Frost Power > Spell Crit > Intellect' },
       },
     },
     warlock: {
       id: 'warlock', name: 'Warlock', color: '#8788EE', armor: 'Cloth', faction: 'both', rangedLabel: 'Wand',
       specs: {
-        affliction: { id: 'affliction', name: 'Affliction', role: 'caster', weaponStyle: 'oh', statPriority: 'Spell Hit Rating > Shadow/Spell Damage > Stamina/Intellect > Spell Crit' },
-        demonology: { id: 'demonology', name: 'Demonology', role: 'caster', weaponStyle: 'oh', statPriority: 'Spell Hit Rating > Spell Damage > Stamina > Intellect > Spell Crit' },
-        destruction: { id: 'destruction', name: 'Destruction', role: 'caster', weaponStyle: 'oh', statPriority: 'Spell Hit Rating > Spell Crit Rating > Shadow/Fire Damage > Intellect' },
+        affliction: { id: 'affliction', name: 'Affliction', role: 'caster', weaponStyle: 'oh', statPriority: 'Spell Hit > Shadow/Spell Power > Stamina/Intellect > Spell Crit' },
+        demonology: { id: 'demonology', name: 'Demonology', role: 'caster', weaponStyle: 'oh', statPriority: 'Spell Hit > Spell Power > Stamina > Intellect > Spell Crit' },
+        destruction: { id: 'destruction', name: 'Destruction', role: 'caster', weaponStyle: 'oh', statPriority: 'Spell Hit > Spell Crit > Shadow/Fire Power > Intellect' },
       },
     },
     druid: {
       id: 'druid', name: 'Druid', color: '#FF7C0A', armor: 'Leather', faction: 'both', rangedLabel: 'Idol',
       specs: {
-        balance: { id: 'balance', name: 'Balance', role: 'caster', weaponStyle: 'oh', statPriority: 'Spell Hit Rating > Spell Damage > Spell Crit Rating > Intellect' },
-        feral_dps: { id: 'feral_dps', name: 'Feral (Cat DPS)', role: 'melee', weaponStyle: '2h', statPriority: 'Hit Rating (8%) > Strength > Agility > Crit Rating > Expertise' },
-        feral_tank: { id: 'feral_tank', name: 'Feral (Bear Tank)', role: 'tank', weaponStyle: '2h', statPriority: 'Bonus Armor > Stamina > Agility > Defense/Hit Rating > Strength' },
+        balance: { id: 'balance', name: 'Balance', role: 'caster', weaponStyle: 'oh', statPriority: 'Spell Hit > Spell Power > Spell Crit > Intellect' },
+        feral_dps: { id: 'feral_dps', name: 'Feral (Cat DPS)', role: 'melee', weaponStyle: '2h', statPriority: 'Hit Cap (8%) > Strength > Agility > Crit > Expertise' },
+        feral_tank: { id: 'feral_tank', name: 'Feral (Bear Tank)', role: 'tank', weaponStyle: '2h', statPriority: 'Bonus Armor > Stamina > Agility > Defense/Hit > Strength' },
         restoration: { id: 'restoration', name: 'Restoration', role: 'healer', weaponStyle: 'oh', statPriority: 'Healing Power > Spirit (Bloom Scaling) > Intellect > MP5' },
       },
     },
@@ -157,11 +157,76 @@
   // LOADED CATALOG DATA (lazy-fetched from /planner-data.json)
   // =========================================================================
   let ITEMS = {};
+  let ITEMS_BY_WOWID = {};
   let ENCHANTS = {};
   let BIS_LISTS = {};
   let BIS_META = null;
   let catalogLoaded = false;
   let catalogPromise = null;
+
+  const EFFECT_START_RE = /^(?:Equip:|Use:|Chance\b|On Hit:|Has a chance|When struck|Attacks have|Dealing damage|Killing a|Dying heals|Deals \d|Improves |Increases |Unable to be tracked)/i;
+
+  function splitStatTokens(statsText) {
+    const raw = String(statsText || '').trim();
+    if (!raw) return [];
+    const out = [];
+    let depth = 0;
+    let start = 0;
+    for (let i = 0; i < raw.length; i++) {
+      const ch = raw[i];
+      if (ch === '(') depth++;
+      else if (ch === ')' && depth > 0) depth--;
+      else if (ch === ',' && depth === 0) {
+        const prev = raw.slice(start, i).trim();
+        const tail = raw.slice(i + 1).trim();
+        if (prev && EFFECT_START_RE.test(prev) && !/^(?:[+-]?\d|Equip:|Use:|Chance\b|On Hit:|Has a chance|When struck|Unable )/i.test(tail)) {
+          continue;
+        }
+        if (prev) out.push(prev);
+        start = i + 1;
+      }
+    }
+    const last = raw.slice(start).trim();
+    if (last) out.push(last);
+    return out;
+  }
+
+  function renderStatLine(statsText, extraCls = '') {
+    const tokens = splitStatTokens(statsText);
+    if (!tokens.length) return null;
+    const inline = [];
+    const effects = [];
+    for (const tok of tokens) {
+      if (EFFECT_START_RE.test(tok) || tok.length > 52) {
+        effects.push(tok);
+      } else {
+        let cls = 'pl-st-stat';
+        if (/Damage\s*\(/i.test(tok) || /\bDPS\)/.test(tok)) cls = 'pl-st-wpn';
+        else if (/^\d+\s+(?:Armor|Block)\b/i.test(tok) || /Bonus Armor$/i.test(tok)) cls = 'pl-st-arm';
+        else if (tok.startsWith('-')) cls = 'pl-st-neg';
+        inline.push(h(`span.${cls}`, tok));
+      }
+    }
+    const kids = [];
+    if (inline.length) {
+      kids.push(h('div.pl-st-row', inline.flatMap((el, idx) => (idx ? [h('span.pl-st-sep', ' · '), el] : [el]))));
+    }
+    for (const eff of effects) kids.push(h('div.pl-st-eff', eff));
+    return h(`div.pl-item-stats${extraCls ? `.${extraCls}` : ''}`, kids);
+  }
+
+  function getWornStats(entry) {
+    if (!entry) return null;
+    const wid = Number(entry.itemId);
+    if (Number.isInteger(wid) && wid > 0 && ITEMS_BY_WOWID[wid]?.stats) {
+      return ITEMS_BY_WOWID[wid].stats;
+    }
+    return null;
+  }
+
+  function isPvpOption(item, opt) {
+    return Boolean(item?.sourceType === 'pvp' || /PvP option/i.test(opt?.note || ''));
+  }
 
   // =========================================================================
   // EQUIPMENT MATCHING ENGINE (ported from gear-guide/equipmentMatch.js)
@@ -720,7 +785,7 @@
 
   function parseUndermineRealsCost(item) {
     if (item.sourceType !== 'vendor') return 0;
-    const match = /(\d+)\s+Tarnished Undermine Real/i.exec(item.droppedBy || '');
+    const match = /(\d+)\s+Tarnished Undermine Real/i.exec(`${item.location || ''} ${item.droppedBy || ''}`);
     return match ? parseInt(match[1], 10) : 0;
   }
 
@@ -1442,21 +1507,28 @@
       if (slotMatch?.status === 'alt_equipped' && slotMatch.matchedItem && slotMatch.matchedItem.id !== item.id) {
         const delta = extractShortDelta(slotMatch.matchedOption?.note);
         wearingLine = h('div.pl-wearing.pl-wearing-alt',
-          `⚔ Wearing Alt #${slotMatch.altRank}: `,
-          h(`strong.g-name.q-${slotMatch.matchedItem.quality}`, slotMatch.matchedItem.name),
-          delta ? h('span', ` (${delta})`) : null,
+          h('div',
+            `⚔ Wearing Alt #${slotMatch.altRank}: `,
+            h(`strong.g-name.q-${slotMatch.matchedItem.quality}`, slotMatch.matchedItem.name),
+            delta ? h('span', ` (${delta})`) : null),
+          slotMatch.matchedItem.stats ? h('div.pl-wearing-stats', slotMatch.matchedItem.stats) : null,
         );
       } else if (slotMatch?.status === 'alt_seen' && slotMatch.matchedItem && slotMatch.matchedItem.id !== item.id) {
         const delta = extractShortDelta(slotMatch.matchedOption?.note);
         wearingLine = h('div.pl-wearing.pl-wearing-seen',
-          `✓ Seen Alt #${slotMatch.altRank}: `,
-          h(`strong.g-name.q-${slotMatch.matchedItem.quality}`, slotMatch.matchedItem.name),
-          delta ? h('span', ` (${delta})`) : null,
+          h('div',
+            `✓ Seen Alt #${slotMatch.altRank}: `,
+            h(`strong.g-name.q-${slotMatch.matchedItem.quality}`, slotMatch.matchedItem.name),
+            delta ? h('span', ` (${delta})`) : null),
+          slotMatch.matchedItem.stats ? h('div.pl-wearing-stats', slotMatch.matchedItem.stats) : null,
         );
       } else if (slotMatch?.currentSlotEntry?.name && !equipAnalysis.equippedBisItemIds.has(item.id)) {
+        const wornStats = getWornStats(slotMatch.currentSlotEntry);
         wearingLine = h('div.pl-wearing',
-          'Currently wearing: ',
-          h(`span.g-name.q-${slotMatch.currentSlotEntry.quality || 'rare'}`, slotMatch.currentSlotEntry.name),
+          h('div',
+            'Currently wearing: ',
+            h(`span.g-name.q-${slotMatch.currentSlotEntry.quality || 'rare'}`, slotMatch.currentSlotEntry.name)),
+          wornStats ? h('div.pl-wearing-stats', wornStats) : null,
         );
       }
 
@@ -1495,11 +1567,12 @@
           h('div.pl-item-top',
             h(`span.pl-item-name.g-name.q-${item.quality}`, item.name),
             h(`span.pl-tier.pl-tier-${selectedOpt.tier}`, tierMeta.short),
+            isPvpOption(item, selectedOpt) ? h('span.pl-pvp-tag', { title: 'PvP / Battleground optional alternative' }, 'PvP') : null,
             isSwapped ? h('span.pl-swap-tag', 'Swapped') : null,
             equipBadge,
             otherNeeders.length > 0 ? h('span.pl-contested', { title: `Also wanted by: ${otherNeeders.map((x) => x.name).join(', ')}` }, `⚡ ${otherNeeders.length + 1}× Contested`) : null,
           ),
-          item.stats ? h('div.pl-item-stats', item.stats) : null,
+          renderStatLine(item.stats),
           wearingLine,
         ),
         h('td.pl-src-cell',
@@ -1760,7 +1833,7 @@
           h('span.pl-swap-tag', first.slotLabel),
           isContested ? h('span.pl-contested', `⚡ ${distinctChars.size}× Contested`) : null,
         ),
-        item.stats ? h('div.pl-item-stats', item.stats) : null,
+        renderStatLine(item.stats),
       ),
       h('td', h('div.pl-need-wrap', entries.map((e) => {
         const { cls, spec } = getClassSpec(e.char.classId, e.char.specId);
@@ -2009,7 +2082,7 @@
             h('span.pl-swap-tag', entries[0].slotLabel),
             isContested ? h('span.pl-contested', `⚡ ${distinctNeeded.size}× Contested`) : null,
           ),
-          item.stats ? h('div.pl-item-stats', item.stats) : null,
+          renderStatLine(item.stats),
         ),
         h('td', h('div.pl-need-wrap', entries.map((e) => {
           const { cls, spec } = getClassSpec(e.member.classId, e.member.specId);
@@ -2529,11 +2602,15 @@
     const nodes = [];
 
     if (slotMatch?.currentSlotEntry?.name) {
+      const wornStats = slotMatch.matchedItem?.stats || getWornStats(slotMatch.currentSlotEntry);
       nodes.push(h('div.pl-drawer-eq',
-        h('span', '⚔ Currently Equipped In-Game: '),
-        h(`strong.g-name.q-${slotMatch.currentSlotEntry.quality || 'rare'}`, slotMatch.currentSlotEntry.name),
-        slotMatch.status === 'bis_equipped' ? h('span.pl-eq-badge.pl-eq-wear', 'BiS') : null,
-        slotMatch.status === 'alt_equipped' ? h('span.pl-eq-badge.pl-eq-alt', `Alt #${slotMatch.altRank}`) : null,
+        h('div.pl-drawer-eq-top',
+          h('span', '⚔ Currently Equipped In-Game: '),
+          h(`strong.g-name.q-${slotMatch.currentSlotEntry.quality || 'rare'}`, slotMatch.currentSlotEntry.name),
+          slotMatch.status === 'bis_equipped' ? h('span.pl-eq-badge.pl-eq-wear', 'BiS') : null,
+          slotMatch.status === 'alt_equipped' ? h('span.pl-eq-badge.pl-eq-alt', `Alt #${slotMatch.altRank}`) : null,
+        ),
+        wornStats ? renderStatLine(wornStats) : null,
       ));
     }
 
@@ -2570,12 +2647,13 @@
           h('div.pl-alt-title',
             h(`span.pl-item-name.g-name.q-${item.quality}`, item.name),
             h(`span.pl-tier.pl-tier-${opt.tier}`, { title: tierMeta.desc }, tierMeta.label),
+            isPvpOption(item, opt) ? h('span.pl-pvp-tag', { title: 'PvP / Battleground optional alternative' }, 'PvP') : null,
             isWorn ? h('span.pl-eq-badge.pl-eq-wear', '⚔ Wearing In-Game') : null,
             isSeen ? h('span.pl-eq-badge.pl-eq-seen', '✓ Seen Before') : null,
           ),
           isSelected ? h('span.pl-sel-pill', '✓ Planned') : h('span.pl-sel-out', 'Select'),
         ),
-        item.stats ? h('div.pl-item-stats', item.stats) : null,
+        renderStatLine(item.stats),
         h('div.pl-alt-meta',
           h('div',
             h('span.pl-src-badge', { style: { color: srcMeta.color } }, `${srcMeta.icon} ${srcMeta.label}`),
@@ -2765,6 +2843,10 @@
     if (!catalogPromise) {
       catalogPromise = api('/planner-data.json').then((d) => {
         ITEMS = d.items || {};
+        ITEMS_BY_WOWID = {};
+        for (const it of Object.values(ITEMS)) {
+          if (it?.wowId && !ITEMS_BY_WOWID[it.wowId]) ITEMS_BY_WOWID[it.wowId] = it;
+        }
         ENCHANTS = d.enchants || {};
         BIS_LISTS = d.bisLists || {};
         BIS_META = d.meta || null;

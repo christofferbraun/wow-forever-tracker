@@ -74,16 +74,22 @@ function mapItem(e) {
     inv: str(e.inventory_type?.type),
     subclass: e.is_subclass_hidden ? null : str(e.item_subclass?.name),
     armor: str(e.armor?.display?.display_string),
+    armorColor: hexColor(e.armor?.display?.color),
+    shieldBlock: str(e.shield_block?.display?.display_string) || (num(e.shield_block?.value) ? `${num(e.shield_block.value)} Block` : null),
     weapon: e.weapon ? {
       damage: str(e.weapon.damage?.display_string),
       speed: str(e.weapon.attack_speed?.display_string),
       dps: str(e.weapon.dps?.display_string),
     } : null,
-    stats: arr(e.stats).map((s) => ({
-      text: str(s.display?.display_string) || `+${s.value} ${s.type?.name || ''}`.trim(),
-      color: hexColor(s.display?.color),
-      equip: Boolean(s.is_equip_bonus),
-    })),
+    stats: arr(e.stats).map((s) => {
+      const val = num(s.value);
+      const signed = val == null ? '' : (val < 0 ? String(val) : `+${val}`);
+      return {
+        text: str(s.display?.display_string) || `${signed} ${s.type?.name || ''}`.trim(),
+        color: hexColor(s.display?.color),
+        equip: Boolean(s.is_equip_bonus),
+      };
+    }),
     enchants: arr(e.enchantments).map((x) => str(x.display_string)).filter(Boolean),
     sockets: arr(e.sockets).map((s) => str(s.display_string) || str(s.item?.name) || str(s.socket_type?.name)).filter(Boolean),
     spells: arr(e.spells).map((s) => ({ text: str(s.description), color: hexColor(s.display_color) })).filter((s) => s.text),

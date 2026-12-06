@@ -15,6 +15,28 @@
   let open = new Set();      // expanded characters (slug)
   let farmFilter = null;     // location picked under "Where to farm"
   let wantedAll = false;
+  let itemStatsById = null;  // wowId -> stats string (lazy-loaded from /planner-data.json)
+  let itemStatsLoading = null;
+
+  function ensureItemStats() {
+    if (itemStatsById) return Promise.resolve(itemStatsById);
+    if (!itemStatsLoading) {
+      itemStatsLoading = api('/planner-data.json')
+        .then((pd) => {
+          const map = {};
+          for (const it of Object.values(pd?.items || {})) {
+            if (it?.wowId && it.stats) map[it.wowId] = it.stats;
+          }
+          itemStatsById = map;
+          if (active && open.size) renderRows();
+          return map;
+        })
+        .catch(() => null);
+    }
+    return itemStatsLoading;
+  }
+
+  const statsOf = (id) => (id && itemStatsById ? itemStatsById[id] || null : null);
 
   document.addEventListener('wf:view', (e) => {
     active = e.detail === 'gear';
@@ -52,37 +74,52 @@
   }
   const tipFor = (s) => {
     const bis = item(s.bis)?.n || 'BiS';
-    if (s.rank === 1) return `${slotName(s)}: ${bis} (BiS)`;
+    const bisStats = statsOf(s.bis);
+    if (s.rank === 1) return `${slotName(s)}: ${bis} (BiS)${bisStats ? `\n${bisStats}` : ''}`;
     const worn = s.eq ? (item(s.eq.id)?.n || s.eq.n || 'an item not on the list') : 'nothing';
+    const wornStats = s.eq ? statsOf(s.eq.id) : null;
     const rank = s.rank > 1 ? ` (#${s.rank}, ${delta(s.d)})` : '';
-    return `${slotName(s)}: wearing ${worn}${rank}${s.has ? `\nOwns ${bis} (seen worn before)` : `\nBiS: ${bis}`}`;
+    return `${slotName(s)}: wearing ${worn}${rank}${wornStats ? `\n  ${wornStats}` : ''}${s.has ? `\nOwns ${bis} (seen worn before)` : `\nBiS: ${bis}`}${bisStats ? `\n  ${bisStats}` : ''}`;
   };
 
   function wornLine(s) {
     if (!s.eq) return h('span.muted', '—');
     const it = item(s.eq.id);
     const name = it?.n || s.eq.n;
+    const st = statsOf(s.eq.id);
     return h('span.g-item',
-      name ? h(`span.g-name.q-${s.eq.q || it?.q || 'common'}`, name) : h('span.muted', `Item ${s.eq.id}`),
-      s.eq.il ? h('span.g-il', ` ${s.eq.il}`) : null);
+      name ? h(`span.g-name.q-${s.eq.q || it?.q || 'common'}`, { title: st || null }, name) : h('span.muted', `Item ${s.eq.id}`),
+      s.eq.il ? h('span.g-il', ` ilvl ${s.eq.il}`) : null);
   }
 
   function slotRow(s) {
     const bis = item(s.bis);
+    const wornStats = s.eq ? statsOf(s.eq.id) : null;
+    const bisStats = statsOf(s.bis);
     return h(`li.g-slot.s-${state(s)}`,
       h('span.g-slotname', slotName(s)),
-      h('span.g-worn', wornLine(s), ' ', badge(s)),
-      h('span.g-target', s.rank === 1 ? h('span.muted', 'Done') : [
-        h('span.g-label', s.has ? 'Owned: ' : 'BiS: '),
-        h(`span.g-name.q-${bis?.q || 'common'}`, bis?.n || `Item ${s.bis}`),
-        bis?.loc ? h('span.g-loc', ` · ${bis.loc}`) : null,
-      ]));
+      h('span.g-worn',
+        h('span.g-worn-top', wornLine(s), ' ', badge(s)),
+        wornStats ? h('span.g-stats', wornStats) : null),
+      h('span.g-target', s.rank === 1
+        ? h('span.muted', 'Done')
+        : [
+          h('span.g-target-top',
+            h('span.g-label', s.has ? 'Owned: ' : 'BiS: '),
+            h(`span.g-name.q-${bis?.q || 'common'}`, { title: bisStats || null }, bis?.n || `Item ${s.bis}`),
+            bis?.loc ? h('span.g-loc', ` · ${bis.loc}`) : null),
+          bisStats ? h('span.g-stats', bisStats) : null,
+        ]));
   }
 
   function charRow(c) {
     const isOpen = open.has(c.slug);
     const color = classColor(c);
-    const toggle = () => { if (open.has(c.slug)) open.delete(c.slug); else open.add(c.slug); renderRows(); };
+    const toggle = () => {
+      if (open.has(c.slug)) open.delete(c.slug);
+      else { open.add(c.slug); ensureItemStats(); }
+      renderRows();
+    };
     return h(`div.g-char${isOpen ? '.open' : ''}`, { style: color ? { '--class': color } : null },
       h('div.g-row', { role: 'button', tabindex: '0', 'aria-expanded': String(isOpen), onclick: (e) => { if (!e.target.closest('a')) toggle(); },
         onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } } },

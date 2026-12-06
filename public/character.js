@@ -242,7 +242,8 @@
     if (it.unique) line('it-white', it.unique);
     if (it.type || it.subclass) pair(it.type, it.subclass);
     if (it.weapon) { pair(it.weapon.damage, it.weapon.speed); if (it.weapon.dps) line('it-white', it.weapon.dps); }
-    if (it.armor) line('it-white', it.armor);
+    if (it.armor) rows.push(h('div', { class: it.armorColor ? null : 'it-white', style: it.armorColor ? { color: it.armorColor } : null }, it.armor));
+    if (it.shieldBlock) line('it-white', it.shieldBlock);
     for (const s of it.stats.filter((x) => !x.equip)) rows.push(h('div', { style: s.color ? { color: s.color } : null }, s.text));
     for (const e of it.enchants) line('it-green', e);
     for (const s of it.sockets) line('it-grey', s);
@@ -338,8 +339,13 @@
 
   function base(p) {
     if (!p || p.eff == null) return '—';
-    const bonus = p.base ? p.eff - p.base : 0;
-    return h('span', fmt(p.eff), bonus > 0 ? h('small.cp-bonus', ` (${fmt(p.base)} +${fmt(bonus)})`) : null);
+    const bonus = p.base != null ? p.eff - p.base : 0;
+    if (p.base > 0 && bonus !== 0) {
+      const cls = bonus > 0 ? 'cp-bonus' : 'cp-penalty';
+      const sign = bonus > 0 ? '+' : '−';
+      return h('span', fmt(p.eff), h(`small.${cls}`, ` (${fmt(p.base)} ${sign}${fmt(Math.abs(bonus))})`));
+    }
+    return h('span', fmt(p.eff));
   }
 
   function weaponRows(w, prefix = '') {

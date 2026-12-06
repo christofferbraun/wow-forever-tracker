@@ -97,26 +97,243 @@ ENDGAME_SLOT = {
 }
 
 PLAIN_STATS = [
-    (r"\+(\d+(?:\.\d+)?)\s*(?:Strength|\bStr\b)", "str"),
-    (r"\+(\d+(?:\.\d+)?)\s*(?:Agility|\bAgi\b)", "agi"),
-    (r"\+(\d+(?:\.\d+)?)\s*(?:Stamina|\bSta\b)", "sta"),
-    (r"\+(\d+(?:\.\d+)?)\s*(?:Intellect|\bInt\b)", "int"),
-    (r"\+(\d+(?:\.\d+)?)\s*(?:Spirit|\bSpi\b)", "spi"),
-    (r"\+(\d+(?:\.\d+)?)\s*(?:Ranged Attack Power|Ranged AP)", "rap"),
-    (r"\+(\d+(?:\.\d+)?)\s*(?:Feral Attack Power|Feral AP)", "ap"),
-    (r"\+(\d+(?:\.\d+)?)\s*(?:Attack Power|\bAP\b)", "ap"),
-    (r"\+(\d+(?:\.\d+)?)\s*(?:Spell Healing|Healing(?: Power)?)", "heal"),
-    (r"\+(\d+(?:\.\d+)?)\s*(?:Spell Damage|Spell Power)", "sp"),
-    (r"\+(\d+(?:\.\d+)?)\s*(?:MP5|mana per 5(?: sec\.?)?)", "mp5"),
-    (r"\+(\d+(?:\.\d+)?)%\s*(?:Spell Crit)", "spellCrit"),
-    (r"\+(\d+(?:\.\d+)?)%\s*(?:Spell Hit)", "spellHit"),
-    (r"\+(\d+(?:\.\d+)?)%\s*(?:Crit)", "crit"),
-    (r"\+(\d+(?:\.\d+)?)%\s*(?:Hit)", "hit"),
-    (r"\+(\d+(?:\.\d+)?)%\s*(?:Haste)", "haste"),
-    (r"\+(\d+(?:\.\d+)?)%\s*(?:Dodge)", "dodge"),
-    (r"\+(\d+(?:\.\d+)?)%\s*(?:Parry)", "parry"),
-    (r"\+(\d+(?:\.\d+)?)\s*(?:Defense)", "defense"),
+    (r"([+-])(\d+(?:\.\d+)?)\s*(?:Strength|\bStr\b)", "str"),
+    (r"([+-])(\d+(?:\.\d+)?)\s*(?:Agility|\bAgi\b)", "agi"),
+    (r"([+-])(\d+(?:\.\d+)?)\s*(?:Stamina|\bSta\b)", "sta"),
+    (r"([+-])(\d+(?:\.\d+)?)\s*(?:Intellect|\bInt\b)", "int"),
+    (r"([+-])(\d+(?:\.\d+)?)\s*(?:Spirit|\bSpi\b)", "spi"),
+    (r"([+-])(\d+(?:\.\d+)?)\s*(?:Ranged Attack Power|Ranged AP)", "rap"),
+    (r"([+-])(\d+(?:\.\d+)?)\s*(?:Feral Attack Power|Feral AP)", "ap"),
+    (r"([+-])(\d+(?:\.\d+)?)\s*(?:Attack Power|\bAP\b)", "ap"),
+    (r"([+-])(\d+(?:\.\d+)?)\s*(?:Spell Healing|Healing(?: Power)?)", "heal"),
+    (r"([+-])(\d+(?:\.\d+)?)\s*(?:Spell Damage|Spell Power)", "sp"),
+    (r"([+-])(\d+(?:\.\d+)?)\s*(?:MP5|mana per 5(?: sec\.?)?)", "mp5"),
+    (r"([+-])(\d+(?:\.\d+)?)%\s*(?:Spell Crit)", "spellCrit"),
+    (r"([+-])(\d+(?:\.\d+)?)%\s*(?:Spell Hit)", "spellHit"),
+    (r"([+-])(\d+(?:\.\d+)?)%\s*(?:Crit)", "crit"),
+    (r"([+-])(\d+(?:\.\d+)?)%\s*(?:Hit)", "hit"),
+    (r"([+-])(\d+(?:\.\d+)?)%\s*(?:Haste)", "haste"),
+    (r"([+-])(\d+(?:\.\d+)?)%\s*(?:Dodge)", "dodge"),
+    (r"([+-])(\d+(?:\.\d+)?)%\s*(?:Parry)", "parry"),
+    (r"([+-])(\d+(?:\.\d+)?)\s*(?:Defense)", "defense"),
 ]
+
+PVP_SOURCE_KEYWORDS = (
+    "honor vendor",
+    "pvp",
+    "league of arathor",
+    "the defilers",
+    "silverwing sentinels",
+    "warsong outriders",
+    "stormpike guard",
+    "frostwolf clan",
+    "alterac valley",
+    "arathi basin",
+    "warsong gulch",
+)
+
+
+def is_pvp_item(item) -> bool:
+    """True for Honor Vendor PvP gear and Battleground reputation/quest rewards."""
+    if not isinstance(item, dict):
+        return False
+    if (item.get("sourceType") or "").strip().lower() == "pvp":
+        return True
+    blob = f"{item.get('location') or ''} {item.get('droppedBy') or ''}".lower()
+    return any(kw in blob for kw in PVP_SOURCE_KEYWORDS)
+
+
+def _fmt_num(raw: str, decimals: int = 1) -> str:
+    val = round(float(raw), decimals)
+    if val == int(val):
+        return str(int(val))
+    return f"{val:.{decimals}f}".rstrip("0").rstrip(".")
+
+
+def _normalize_clause(clause: str) -> list:
+    c = re.sub(r"\s+", " ", (clause or "").strip())
+    if not c:
+        return []
+    # Fix double signs like "+-15 Agi" -> "-15 Agi"
+    c = re.sub(r"\+-(\d)", r"-\1", c)
+    # Fix nested Wowhead XML DPS parens: "(3.40 Spd, (42.06 damage per second) DPS)"
+    c = re.sub(
+        r"\((\d+(?:\.\d+)?)\s+Spd,\s*\((\d+(?:\.\d+)?)\s+damage per second\)\s*DPS\)",
+        lambda m: f"({_fmt_num(m.group(1), 2)} Spd, {_fmt_num(m.group(2), 1)} DPS)",
+        c,
+        flags=re.I,
+    )
+    # Clean resolved/known Wowhead spell variable tokens
+    c = re.sub(r"\bin a \$a1 yard radius around the caster\b", "around the caster", c, flags=re.I)
+    c = re.sub(r"\bRestores \$o1 mana over 30 sec\b", "Restores 2394 mana over 30 sec", c, flags=re.I)
+    c = re.sub(r"\bwithin \$r yds\b", "within 15 yds", c, flags=re.I)
+    c = re.sub(r"\bwithin \$1300891r yds\b", "within 40 yds", c, flags=re.I)
+    c = re.sub(r"\$[0-9]*[a-z][0-9]*", "", c, flags=re.I)
+    c = re.sub(r"\s+", " ", c).strip()
+
+    # Convert verbose Wowhead "Equip:" numeric stat sentences into concise tokens
+    m = re.fullmatch(
+        r"(?:Equip:\s*)?Increases healing done by up to (\d+) and damage done by up to (\d+) for all magical spells and effects\.?",
+        c, flags=re.I,
+    )
+    if m:
+        heal, dmg = int(m.group(1)), int(m.group(2))
+        if heal == dmg:
+            return [f"+{dmg} Spell Power"]
+        return [f"+{dmg} Spell Damage", f"+{heal} Spell Healing"]
+    m = re.fullmatch(
+        r"(?:Equip:\s*)?Increases damage and healing done by magical spells and effects by up to (\d+)\.?",
+        c, flags=re.I,
+    )
+    if m:
+        return [f"+{m.group(1)} Spell Power"]
+    m = re.fullmatch(
+        r"(?:Equip:\s*)?Increases damage done by (Fire|Frost|Shadow|Nature|Arcane|Holy) spells and effects by up to (\d+)\.?",
+        c, flags=re.I,
+    )
+    if m:
+        return [f"+{m.group(2)} {m.group(1).title()} Damage"]
+    m = re.fullmatch(
+        r"(?:Equip:\s*)?Improves your chance to get a critical strike with spells by (\d+(?:\.\d+)?)%\.?",
+        c, flags=re.I,
+    )
+    if m:
+        return [f"+{_fmt_num(m.group(1), 1)}% Spell Crit"]
+    m = re.fullmatch(
+        r"(?:Equip:\s*)?Improves your chance to get a critical strike by (\d+(?:\.\d+)?)%\.?",
+        c, flags=re.I,
+    )
+    if m:
+        return [f"+{_fmt_num(m.group(1), 1)}% Crit"]
+    m = re.fullmatch(
+        r"(?:Equip:\s*)?Improves your chance to hit with spells by (\d+(?:\.\d+)?)%\.?",
+        c, flags=re.I,
+    )
+    if m:
+        return [f"+{_fmt_num(m.group(1), 1)}% Spell Hit"]
+    m = re.fullmatch(
+        r"(?:Equip:\s*)?Improves your chance to hit by (\d+(?:\.\d+)?)%\.?",
+        c, flags=re.I,
+    )
+    if m:
+        return [f"+{_fmt_num(m.group(1), 1)}% Hit"]
+    m = re.fullmatch(r"(?:Equip:\s*)?\+(\d+)\s+Attack Power\.?", c, flags=re.I)
+    if m:
+        return [f"+{m.group(1)} AP"]
+    m = re.fullmatch(r"(?:Equip:\s*)?\+(\d+)\s+Ranged Attack Power\.?", c, flags=re.I)
+    if m:
+        return [f"+{m.group(1)} Ranged AP"]
+    m = re.fullmatch(r"(?:Equip:\s*)?Restores (\d+) mana per 5 sec\.?", c, flags=re.I)
+    if m:
+        return [f"+{m.group(1)} MP5"]
+    m = re.fullmatch(r"(?:Equip:\s*)?Restores (\d+) health per 5 sec\.?", c, flags=re.I)
+    if m:
+        return [f"+{m.group(1)} HP5"]
+    m = re.fullmatch(r"(?:Equip:\s*)?Your spells pierce (\d+) Magical Resistance\.?", c, flags=re.I)
+    if m:
+        return [f"+{m.group(1)} Spell Pen"]
+    m = re.fullmatch(r"(?:Equip:\s*)?Increased Defense \+(\d+)\.?", c, flags=re.I)
+    if m:
+        return [f"+{m.group(1)} Defense"]
+    m = re.fullmatch(r"(?:Equip:\s*)?Increases your chance to dodge an attack by (\d+(?:\.\d+)?)%\.?", c, flags=re.I)
+    if m:
+        return [f"+{_fmt_num(m.group(1), 1)}% Dodge"]
+    m = re.fullmatch(r"(?:Equip:\s*)?Increases your chance to parry an attack by (\d+(?:\.\d+)?)%\.?", c, flags=re.I)
+    if m:
+        return [f"+{_fmt_num(m.group(1), 1)}% Parry"]
+    m = re.fullmatch(r"(?:Equip:\s*)?Increases the block value of your shield by (\d+)\.?", c, flags=re.I)
+    if m:
+        return [f"+{m.group(1)} Block Value"]
+    m = re.fullmatch(r"(?:Equip:\s*)?Increases your chance to block attacks with a shield by (\d+(?:\.\d+)?)%\.?", c, flags=re.I)
+    if m:
+        return [f"+{_fmt_num(m.group(1), 1)}% Block"]
+
+    # Standalone numeric stat token normalization (avoid mutating prose effects)
+    m = re.fullmatch(r"([+-]\d+(?:\.\d+)?)(%)?\s+(.+?)\.?", c)
+    if m and not re.match(r"^(?:Equip|Use|Chance|On Hit):", c, flags=re.I) and len(m.group(3)) <= 36:
+        val_raw, pct, label = m.group(1), m.group(2) or "", m.group(3).strip()
+        if pct:
+            sign = val_raw[0]
+            val_raw = f"{sign}{_fmt_num(val_raw[1:], 1)}"
+        low = label.lower()
+        alias = {
+            "strength": "Str", "str": "Str",
+            "agility": "Agi", "agi": "Agi",
+            "stamina": "Sta", "sta": "Sta",
+            "intellect": "Int", "int": "Int",
+            "spirit": "Spi", "spi": "Spi",
+            "attack power": "AP", "ap": "AP",
+            "ranged attack power": "Ranged AP",
+            "feral attack power": "Feral AP",
+            "mana per 5 sec": "MP5", "mana per 5 sec.": "MP5", "mana per 5": "MP5", "mp5": "MP5",
+            "health per 5 sec": "HP5", "hp5": "HP5",
+            "spell power": "Spell Power", "spell damage": "Spell Damage",
+            "spell healing": "Spell Healing", "healing power": "Healing Power",
+            "spell penetration": "Spell Pen", "spell pen": "Spell Pen",
+            "fire resistance": "Fire Res", "frost resistance": "Frost Res",
+            "shadow resistance": "Shadow Res", "nature resistance": "Nature Res",
+            "arcane resistance": "Arcane Res",
+        }
+        # Disambiguate bare rating numbers (no "%") from Endgame Tools
+        if not pct and low in ("hit", "dodge", "parry", "critical strike", "crit", "block"):
+            rating_map = {
+                "hit": "Hit Rating", "dodge": "Dodge Rating", "parry": "Parry Rating",
+                "critical strike": "Crit Rating", "crit": "Crit Rating", "block": "Block Rating",
+            }
+            return [f"{val_raw} {rating_map[low]}"]
+        norm_label = alias.get(low, label)
+        norm_label = re.sub(r"\bVs\b", "vs", norm_label)
+        return [f"{val_raw}{pct} {norm_label}"]
+
+    # Normalize trailing ".0%" and "Vs" inside prose/weapon lines
+    c = re.sub(r"\b(\d+)\.0%", r"\1%", c)
+    c = re.sub(r"\bVs\b", "vs", c)
+    return [c]
+
+
+def normalize_stats_text(text: str) -> str:
+    """Normalize any Forever item stat line into one concise, consistent format."""
+    raw = (text or "").strip()
+    if not raw:
+        return ""
+    # Split on ", " outside parentheses, also cleaning "., " and " , "
+    raw = re.sub(r"\s*·\s*", ", ", raw)
+    raw = re.sub(r"\.,\s+", ", ", raw)
+    raw = re.sub(r"\s+,\s*", ", ", raw)
+    # Split while keeping commas inside parentheses intact (e.g. "(2.4 Spd, 41.3 DPS)")
+    chunks = []
+    depth = 0
+    start = 0
+    for idx, ch in enumerate(raw):
+        if ch == "(":
+            depth += 1
+        elif ch == ")" and depth > 0:
+            depth -= 1
+        elif ch == "," and depth == 0:
+            # Keep commas that belong inside prose sentences (e.g. ", doubled against" or ", increasing")
+            tail = raw[idx + 1:].lstrip()
+            prev = raw[start:idx].strip()
+            if prev and re.match(r"^(?:Equip:|Use:|Chance|On Hit:|Has a chance|When struck|Attacks have|Dealing damage|Killing a|Dying heals|Deals |Improves |Increases )", prev, re.I):
+                if not re.match(r"^(?:[+-]?\d|Equip:|Use:|Chance|On Hit:|Has a chance|When struck|Attacks have|Dealing damage|Killing a|Dying heals|Deals |Unable )", tail, re.I):
+                    continue
+            chunks.append(prev)
+            start = idx + 1
+    chunks.append(raw[start:].strip())
+
+    out = []
+    for chunk in chunks:
+        for norm in _normalize_clause(chunk):
+            if norm and norm not in out:
+                out.append(norm)
+
+    # Collapse identical "+N Spell Damage, +N Spell Healing" into "+N Spell Power"
+    joined = ", ".join(out)
+    joined = re.sub(
+        r"\+(\d+)\s+Spell Damage,\s*\+\1\s+Spell Healing\b",
+        r"+\1 Spell Power",
+        joined,
+    )
+    return joined
 
 
 def configure(fetch):
@@ -289,6 +506,9 @@ def price_line(text, weights, reference, assumptions=None):
             return 0.0, True, False
         return value, estimate, True
 
+    if re.search(r"\bchance\b", low) and re.search(r"\bfor \d+ sec\b", low) and "spirit" not in low:
+        return 0.0, False, False
+
     mm = re.search(r"(\d+)\s*mana per 5", line, re.I)
     if mm:
         add("mp5", _num(mm.group(1)))
@@ -366,6 +586,23 @@ def score_stats(text, weights, reference, assumptions=None):
         else:
             total += val
             estimate = estimate or est
+    # Also route unprefixed proc/equip sentences (e.g. "Chance on harmful spellcast...",
+    # "Increases spell damage and healing by up to 18...") through price_line().
+    prose_rx = re.compile(
+        r"(?:^|,\s*)((?:(?:\d+(?:\.\d+)?%\s+)?Chance\b|Has a chance|When struck|Attacks have|Dealing damage|Killing a|Dying heals|Deals \d|Improves |Increases |Restores ).+?)(?=,\s*(?:[+-]?\d|Equip:|Use:|Chance\b|On Hit:|Has a chance|When struck|Unable )|$)",
+        re.I,
+    )
+    for pm in list(prose_rx.finditer(body)):
+        eff = pm.group(1).strip()
+        if not eff:
+            continue
+        body = body.replace(eff, " ", 1)
+        val, est, ok = price_line(eff, weights, reference, assumptions)
+        if not ok:
+            unpriced.append(re.sub(r"\s+", " ", eff).strip())
+        else:
+            total += val
+            estimate = estimate or est
     if unpriced:
         return None, estimate, unpriced
     crit_key = "spellCrit" if reference in ("sp", "heal") else "crit"
@@ -376,7 +613,8 @@ def score_stats(text, weights, reference, assumptions=None):
             stat_key = "heal"
         for m in re.finditer(rx, body, re.I):
             if stat_key in weights:
-                total += _num(m.group(1)) * weights[stat_key]
+                sign = -1.0 if m.group(1) == "-" else 1.0
+                total += sign * _num(m.group(2)) * weights[stat_key]
     return total, estimate, []
 
 
@@ -435,7 +673,7 @@ def parse_endgame(html):
             rows.append({
                 "wowId": int(pick.group(1)),
                 "name": html_lib.unescape(name_m.group(1)).strip() if name_m else "",
-                "stats": (stat_m.group(1).replace("·", ",") if stat_m else "").strip(),
+                "stats": normalize_stats_text(stat_m.group(1)) if stat_m else "",
                 "place": 0,
             })
         for alt in re.finditer(
@@ -446,7 +684,7 @@ def parse_endgame(html):
             rows.append({
                 "wowId": int(alt.group(1)),
                 "name": html_lib.unescape(alt.group(2)).strip(),
-                "stats": alt.group(4).replace("·", ",").strip(),
+                "stats": normalize_stats_text(alt.group(4)),
                 "place": len(rows),
             })
         if rows:
@@ -611,6 +849,8 @@ def _plan_sets(slot_opts, bonuses, weights, reference):
 def _rebuild_note(entry, label):
     parts = [label]
     note = entry.get("note") or ""
+    if is_pvp_item(entry["item"]):
+        parts.append("PvP option")
     if entry.get("wowheadBis") or "Wowhead BiS" in note:
         parts.append("Wowhead BiS")
     if "Endgame Tools" in note:
@@ -624,6 +864,44 @@ def _rebuild_note(entry, label):
     if entry["item"].get("bind") == "boe" or "BoE" in note:
         parts.append("BoE")
     return " · ".join(dict.fromkeys(parts))
+
+
+def _pve_first_groups(groups, pve_focus=True, paired_taken=None):
+    """Reorder option groups so distinct PvE options precede duplicates and PvP/BG options."""
+    if not pve_focus and not paired_taken:
+        return groups
+    taken = paired_taken or set()
+
+    def is_taken(pair):
+        return any((r.get("key") in taken or r.get("wid") in taken) for r in pair if r)
+
+    pve_fresh = [g for g in groups if not (pve_focus and is_pvp_item(g[0]["item"])) and not is_taken(g)]
+    pve_dup = [g for g in groups if not (pve_focus and is_pvp_item(g[0]["item"])) and is_taken(g)]
+    pvp = [g for g in groups if (pve_focus and is_pvp_item(g[0]["item"]))]
+    if pve_fresh:
+        return pve_fresh + pve_dup + pvp
+    if pve_dup:
+        return pve_dup + pvp
+    return groups
+
+
+def _paired_keys_from_top(ordered, twin_of):
+    """Return keys/wowIds of the #1 item (and its faction twin) to avoid duplicating in ring2/trinket2."""
+    if not ordered:
+        return set()
+    first = ordered[0]
+    taken = {first["key"]}
+    if first.get("wid"):
+        taken.add(first["wid"])
+        tw = twin_of.get(first["wid"])
+        if tw:
+            taken.add(tw)
+    if len(ordered) > 1 and first.get("wid") and twin_of.get(first["wid"]) == ordered[1].get("wid"):
+        taken.add(ordered[1]["key"])
+    return taken
+
+
+_PAIR_SECOND = {"ring1": "ring2", "trinket1": "trinket2"}
 
 
 def _group_with_twins(entries, twin_of):
@@ -646,20 +924,49 @@ def _group_with_twins(entries, twin_of):
     return groups
 
 
-def rank_spec(planner_slots, items, weight_row, bonuses, twin_of, infer_tier):
+def rank_spec(planner_slots, items, weight_row, bonuses, twin_of, infer_tier, pve_focus=True):
     """Reorder one spec's slots by score, counting partial set bonuses.
 
-    Returns (slots, slim_slots, unpriceable, ranked) .
-    When weight_row is missing, the source order is kept and noted.
+    When `pve_focus` is True, PvE items are always ranked ahead of PvP/BG items
+    (and PvP sets are excluded from set-bonus optimization). PvP/BG items remain
+    listed below PvE BiS as tagged optional alternatives.
+    Returns (slots, slim_slots, unpriceable, ranked).
     """
     unpriceable = []
     ranked = []
     if not weight_row:
+        new_slots = {}
+        slim = {}
+        paired_taken = {}
         for slot, sdef in planner_slots.items():
-            for opt in sdef.get("options") or []:
-                if "source ranking" not in (opt.get("note") or ""):
-                    opt["note"] = ((opt.get("note") or "").rstrip(" ·") + " · source ranking (no stat weights)").strip(" ·")
-        return planner_slots, None, unpriceable, ranked
+            rows = []
+            for idx, opt in enumerate(sdef.get("options") or []):
+                item = items.get(opt["itemId"]) or {}
+                rows.append({"key": opt["itemId"], "opt": opt, "item": item, "wid": item.get("wowId"), "index": idx, "note": opt.get("note") or "", "wowheadBis": opt.get("wowheadBis")})
+            groups = _pve_first_groups(_group_with_twins(rows, twin_of), pve_focus, paired_taken.get(slot))
+            ordered = [r for pair in groups for r in pair if r]
+            if slot in _PAIR_SECOND:
+                paired_taken[_PAIR_SECOND[slot]] = _paired_keys_from_top(ordered, twin_of)
+            out_opts = []
+            slim_rows = []
+            for pos, r in enumerate(ordered):
+                opt = copy.deepcopy(r["opt"])
+                note = opt.get("note") or ""
+                if is_pvp_item(r["item"]):
+                    if opt.get("tier") == "bis":
+                        opt["tier"] = "sidegrade"
+                    if "PvP option" not in note:
+                        note = (note.rstrip(" ·") + " · PvP option").strip(" ·")
+                elif pos == 0:
+                    opt["tier"] = "bis"
+                if "source ranking" not in note:
+                    note = (note.rstrip(" ·") + " · source ranking (no stat weights)").strip(" ·")
+                opt["note"] = note
+                out_opts.append(opt)
+                slim_rows.append([r["wid"] if r.get("wid") else f"n:{r['key']}", 0 if pos == 0 else -5])
+            new_slots[slot] = {**sdef, "options": out_opts}
+            slim[slot] = slim_rows
+        return new_slots, slim, unpriceable, ranked
 
     weights = weight_row["weights"]
     reference = weight_row["reference"]
@@ -681,17 +988,30 @@ def rank_spec(planner_slots, items, weight_row, bonuses, twin_of, infer_tier):
                 "index": index,
                 "wowheadBis": opt.get("wowheadBis"),
                 "note": opt.get("note") or "",
+                "pvp": is_pvp_item(item),
             }
             prepared[slot].append(row)
             if score is None and why:
                 unpriceable.append({"slot": slot, "item": item.get("name"), "effect": why[0]})
 
-    plan = _plan_sets(prepared, bonuses, weights, reference)
+    # PvE focus: optimize set bonuses across PvE items only so PvP sets do not hijack PvE slots.
+    plan_pool = (
+        {slot: ([r for r in rows if not r["pvp"]] or rows) for slot, rows in prepared.items()}
+        if pve_focus else prepared
+    )
+    plan = _plan_sets(plan_pool, bonuses, weights, reference)
     plan_score = plan["score"] if plan else None
 
     new_slots = {}
     slim = {}
-    for slot, rows in prepared.items():
+    paired_taken = {}
+    # Ensure ring1/trinket1 are ranked before ring2/trinket2 so paired slots pick distinct #1 items
+    slot_keys = sorted(
+        prepared.keys(),
+        key=lambda s: (0 if s in ("ring1", "trinket1") else 2 if s in ("ring2", "trinket2") else 1, list(prepared.keys()).index(s)),
+    )
+    for slot in slot_keys:
+        rows = prepared[slot]
         if not rows:
             continue
         deduped = []
@@ -703,17 +1023,26 @@ def rank_spec(planner_slots, items, weight_row, bonuses, twin_of, infer_tier):
             seen_keys.add(key)
             deduped.append(row)
         rows = deduped
-        def sort_key(row, slot=slot):
+        has_pve = any(not r["pvp"] for r in rows)
+        taken = paired_taken.get(slot) or set()
+        has_distinct_pve = any((not r["pvp"]) and r["key"] not in taken and r.get("wid") not in taken for r in rows)
+
+        def is_dup(row, taken=taken):
+            return bool(taken and (row["key"] in taken or row.get("wid") in taken))
+
+        def sort_key(row, slot=slot, has_pve=has_pve, has_distinct_pve=has_distinct_pve):
+            pvp_rank = 1 if (pve_focus and has_pve and row["pvp"]) else 0
+            dup_rank = 1 if (has_distinct_pve and not row["pvp"] and is_dup(row)) else 0
             if row["score"] is None:
-                return (1, row["index"], 0)
-            if plan and slot in plan["slots"] and plan_score:
+                return (pvp_rank, dup_rank, 1, row["index"], 0)
+            if plan and slot in plan["slots"] and plan_score and not row["pvp"]:
                 choices = dict(plan["choices"])
                 choices[slot] = row
                 total, _est, unpriced = _combination(choices, bonuses, weights, reference)
                 if unpriced:
-                    return (1, row["index"], 0)
-                return (0, -total, row["index"])
-            return (0, -(row["score"] or 0), row["index"])
+                    return (pvp_rank, dup_rank, 1, row["index"], 0)
+                return (pvp_rank, dup_rank, 0, -total, row["index"])
+            return (pvp_rank, dup_rank, 0, -(row["score"] or 0), row["index"])
 
         groups = _group_with_twins(rows, twin_of)
         groups.sort(key=lambda pair: sort_key(pair[0]))
@@ -727,21 +1056,59 @@ def rank_spec(planner_slots, items, weight_row, bonuses, twin_of, infer_tier):
             if row["score"] is None:
                 priced_totals.append(None)
                 continue
-            if plan and slot in plan["slots"]:
+            if plan and slot in plan["slots"] and not row["pvp"]:
                 choices = dict(plan["choices"])
                 choices[slot] = row
                 total, est, unpriced = _combination(choices, bonuses, weights, reference)
                 priced_totals.append(None if unpriced else (total, est or row["estimate"]))
             else:
                 priced_totals.append((row["score"], row["estimate"]))
-        best = next((p[0] for p in priced_totals if p), None)
+
+        # Baseline 100% is the top distinct PvE item (when any priced PvE item exists).
+        best = next(
+            (p[0] for r, p in zip(ordered, priced_totals) if p and (not pve_focus or not has_pve or not r["pvp"]) and (not has_distinct_pve or not is_dup(r))),
+            None,
+        )
+        if best is None:
+            best = next(
+                (p[0] for r, p in zip(ordered, priced_totals) if p and (not pve_focus or not has_pve or not r["pvp"])),
+                None,
+            )
+        if best is None:
+            best = next((p[0] for p in priced_totals if p), None)
         if best is None or best <= 0:
-            for opt in planner_slots[slot]["options"]:
-                if "??% of BiS" not in (opt.get("note") or ""):
-                    opt["note"] = ((opt.get("note") or "").rstrip(" ·") + " · ??% of BiS · source ranking (effect not priced)").strip(" ·")
-            new_slots[slot] = planner_slots[slot]
-            slim[slot] = [[(r["wid"] if r.get("wid") else f"n:{r['key']}"), "??"] for r in rows]
+            # Source-ranked / unpriced slot (e.g. melee weapons): still keep distinct PvE first!
+            src_groups = _pve_first_groups(_group_with_twins(rows, twin_of), pve_focus, taken)
+            src_ordered = [r for pair in src_groups for r in pair if r]
+            if slot in _PAIR_SECOND:
+                paired_taken[_PAIR_SECOND[slot]] = _paired_keys_from_top(src_ordered, twin_of)
+            out_opts = []
+            slim_rows = []
+            for pos, r in enumerate(src_ordered):
+                opt = copy.deepcopy(r["opt"])
+                note = opt.get("note") or ""
+                if r["pvp"]:
+                    if opt.get("tier") == "bis":
+                        opt["tier"] = "sidegrade"
+                    if "PvP option" not in note:
+                        note = (note.rstrip(" ·") + " · PvP option").strip(" ·")
+                elif pos == 0:
+                    opt["tier"] = "bis"
+                    note = re.sub(r"^[+-]?\d+(?:\.\d+)?%\s+vs\s+BiS", "PvE BiS", note)
+                if "??% of BiS" not in note:
+                    note = (note.rstrip(" ·") + " · ??% of BiS · source ranking (effect not priced)").strip(" ·")
+                opt["note"] = note
+                out_opts.append(opt)
+                slim_rows.append([r["wid"] if r.get("wid") else f"n:{r['key']}", "??"])
+            new_slots[slot] = {
+                "options": out_opts,
+                "enchantId": planner_slots[slot].get("enchantId"),
+                "altEnchantIds": planner_slots[slot].get("altEnchantIds") or [],
+            }
+            slim[slot] = slim_rows
             continue
+        if slot in _PAIR_SECOND:
+            paired_taken[_PAIR_SECOND[slot]] = _paired_keys_from_top(ordered, twin_of)
         source_ids = [r["key"] for r in rows]
         options = []
         slim_rows = []
@@ -755,7 +1122,12 @@ def rank_spec(planner_slots, items, weight_row, bonuses, twin_of, infer_tier):
                 pct = 100.0 * priced[0] / best
                 label = pct_text(pct, priced[1], False)
                 delta = delta_from_pct(pct, False)
-            tier = infer_tier(pos, float(delta) if isinstance(delta, (int, float)) else -5)
+            if row["pvp"] and pve_focus and has_pve:
+                tier = "sidegrade" if (not isinstance(delta, (int, float)) or delta >= -3.5) else infer_tier(max(pos, 1), float(delta))
+            elif pos > 0 and is_dup(row):
+                tier = "sidegrade"
+            else:
+                tier = infer_tier(pos, float(delta) if isinstance(delta, (int, float)) else -5)
             if previous_row and twin_of.get(previous_row.get("wid")) == row.get("wid") and options:
                 label = options[-1]["note"].split(" · ")[0]
                 delta = slim_rows[-1][1]
@@ -781,8 +1153,10 @@ def rank_spec(planner_slots, items, weight_row, bonuses, twin_of, infer_tier):
         slim[slot] = slim_rows
         if not changed:
             pass
-    # Slots that fell through the "best is None" path have no slim override.
-    return new_slots, slim, unpriceable, ranked
+    # Restore original slot key order
+    ordered_new = {s: new_slots[s] for s in planner_slots if s in new_slots}
+    ordered_slim = {s: slim[s] for s in planner_slots if s in slim}
+    return ordered_new, ordered_slim, unpriceable, ranked
 
 
 def _item_by_wowid(items):
@@ -1308,6 +1682,8 @@ def validate_catalogs(planner, bis, previous=None):
                         visible.append(opt)
                 if not visible:
                     errors.append(f"empty slot after {faction} filtering: {spec}:{slot}")
+                elif is_pvp_item(items.get(visible[0]["itemId"])) and any(not is_pvp_item(items.get(o["itemId"])) for o in visible):
+                    errors.append(f"pvp item ranked #1 for {faction} despite PvE options: {spec}:{slot}")
         for slot, rows in bis_slots.items():
             for row in rows:
                 if str(row[0]) not in bis["items"] and not str(row[0]).isdigit():
@@ -1349,6 +1725,13 @@ def self_check():
     assert slot_conflict({"name": "Rockfury Bracers", "slot": "back"}, "wrists")
     assert not slot_conflict({"name": "Burial Shawl", "slot": "shoulders"}, "shoulders")
     assert not slot_conflict({"name": "Feralheart Bands", "slot": "wrists"}, "wrists")
+    assert normalize_stats_text("+-15 Agi, +5 Int") == "-15 Agi, +5 Int"
+    assert normalize_stats_text("27 - 50 Damage (1.40 Spd, (27.50 damage per second) DPS), +8 Stamina, Equip: Increases damage and healing done by magical spells and effects by up to 72.") == "27 - 50 Damage (1.4 Spd, 27.5 DPS), +8 Sta, +72 Spell Power"
+    assert normalize_stats_text("+27 Spell Power , +10 Hit , +7 Stamina") == "+27 Spell Power, +10 Hit Rating, +7 Sta"
+    assert normalize_stats_text("+18 Sta, +88 Spell Damage, +88 Spell Healing, +2.0% Crit") == "+18 Sta, +88 Spell Power, +2% Crit"
+    assert is_pvp_item({"sourceType": "pvp", "location": "Honor Vendor"})
+    assert is_pvp_item({"sourceType": "reputation", "location": "Reputation (The League of Arathor - Exalted)"})
+    assert not is_pvp_item({"sourceType": "dungeon", "location": "Stratholme"})
     print("bis_daily self-check ok")
 
 
