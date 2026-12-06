@@ -221,231 +221,231 @@
     "https://www.wowhead.com/forever/guide/classes/druid/restoration/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "e9bebbc1d062f810aece415f005231108c9ce3fcfbdb70f8350779f9a3a70237",
+      "sha256": "1b8f6e37e26aa658f2e40ffdd597bcbba4d9e8ba5e3e9464adb873a73aa19d91",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/druid/feral/bis-gear-tank": {
       "etag": null,
       "lastModified": null,
-      "sha256": "ee601460d0056bff1550d73cd960624a1c08dc521835ccc8292a76660b8f6ca4",
+      "sha256": "44d4280b32573138cb92277cc85a33bdc8708410839f560410b878cdaf4e8b8a",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/hunter/beast-mastery/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "ade1a599e26f82dfd94c498801c8bed134b8dc3b0b339c124648424d7176a34e",
+      "sha256": "11369467faee2f1eded593374130f8f1e78365615b60bfeed7f1e951cf17d5f7",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/hunter/survival/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "43c7193860608c082f7b9d747a559ad28ab2718822228bbb1e481fca0f877fc6",
+      "sha256": "6f59352bd90d5b44b0cf68fbd3c48b07d691d6fe0c6ce2645df3080cf73d2cb9",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/paladin/holy/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "948334d2fa1cfb10f53d236d599d2feca7a3aaeb3fcae2463c3ec24565a09b52",
+      "sha256": "03e70f78f8f3af21d08adf59ddaf663170580ba6c80dddd4cc878f4b51a3865a",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/mage/frost/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "98d7d99305c199ce3875293ccb1446d6e9abb735c3974ce1c921d719a93dbe08",
+      "sha256": "f286bc4f6a6352c17d9bd6a156764b3d2cf3f0eca991994181b1bdaa7cfcbefe",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/paladin/protection/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "96ab6e91992af18da7e565472b43d0e3f5a71c0e0c19b2bb9e8383aab5e22418",
+      "sha256": "e2ad10f044ea36613ce2a1962829a74870085b0bb03522efb13d31cd2997f149",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/druid/balance/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "7c1ce326b9b583a1b900358610da9478ac453b50ce0f1e6f7309b7c069140076",
+      "sha256": "ed26b795afa6022f1dfc4b3b97215b7fb9a2dbe8e932d9434b0a79e97fd6405d",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/mage/fire/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "a9a465221518a4ea100341aa57df3cadca8beaaa796141d8baffa2127990e095",
+      "sha256": "62d2cb9ef5e03011c85bc9ca67d7e478d6841e69527bd3576fe92cbdbd8bb6ca",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/priest/discipline/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "f8ae6970c8221dd7fb6f5318fb7cb9bb008bf85352f22810bdf8dd9a1b3fba99",
+      "sha256": "c713067d14db78837cdb8396f162633726bae6cbc370d35065a8a8fe713e819e",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/druid/feral/bis-gear-dps": {
       "etag": null,
       "lastModified": null,
-      "sha256": "32b425cd1a4dc52e75dd0d4ce24e5db1bdbef0978dc8214ad48f56c9711ddf1d",
+      "sha256": "00ac06371f36448bc6c7924e7fe01295575c36b98166aac74f18a93ccbaf0cc4",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/hunter/marksmanship/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "8aabf0fc802c1455c1adee8869919208114a93cbdcfe306f9d71106f7e09e396",
+      "sha256": "7daf5a4da9a7c49ce4d9b2297f025a397cae109d335c8ac72539c7cdfa08bd9f",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/rogue/combat/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "854cbd818284d295dc8632a340a911a288428244a40d5ca93eb6a381a8a4d138",
+      "sha256": "17a81d8b129d4d2d097610af738b645b941977b143e267dd3873ad9a6ef3693b",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/priest/holy/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "6459b3f01ac6f16592942bc3caedd8bb6627047fa5b5d6feeca638859300aee0",
+      "sha256": "3d73467541b86eb5133ab4217e905e3f12995e7ba6fa14b94eab5511e7595662",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/shaman/enhancement/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "b96b7ad731f706d1738fcb508b75fef9e5fed22ef489b2fb835b26e31ed9071c",
+      "sha256": "ded04b2eb91423faf7cc6d2d76d40a11d1e2cf7a347228d6e0df23e9fba9a27f",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/paladin/retribution/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "21f27133ecb75916038fce71957095dc08689fb81cdbb3fdaecd4ff48bff0486",
+      "sha256": "c00a29b2ced3cf2dc0c76d8d21f8c7ff3eabcf209ba3af1decc3fc37f9035958",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/shaman/restoration/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "b4e8ea93ff66aa506907a627a49daa8470da990a41616cbcbef7eb1796e0e0f3",
+      "sha256": "bd2cdee60a08dd50937ad9cc4ec49fe8e37b0559fad727256b9538b667bca589",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/mage/arcane/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "61b2291ae360c3d00f1f10b218e548292a0b41fcbe4fb16fbf98d535f8a7927d",
+      "sha256": "5e01a976450c2062143dd2383ab49189bd9a85288f1cf2bec3fa761f5ef862b4",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/priest/shadow/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "20c981d4b3b2a11c2de257dac2c895985f4a35a381ba08a4903a403604aa1ded",
+      "sha256": "055c31974e3614eacf8c167b5ae89c7c0bced88ba854267fa6b225c58615a381",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warrior/fury/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "f24e0f9018f50356bb8f87dbe079f7150f92bcf5f6af62885e9e9a6188f373db",
+      "sha256": "57098c9cb4bf81ae19db8335850711e41baa9836e9a47043acd1cea447ed6bbb",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/rogue/assassination/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "8fe76b41c32c1c187c9f526b52aec50ca2503fb7eca379b09e878c83b2a18778",
+      "sha256": "1ce69c23849d1d34ac082b2f7db7fcf3498c61cf6636519faf04bb8baf5fa2f6",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/shaman/elemental/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "c0d6473dde931fc23035d79961a68f72befa3ddba7d998c728ec2cf0890a5abc",
+      "sha256": "dabdc9c27c9a385930e8d3a1040c1c0b4b74d3cca5a77065a0cc736d8ac88863",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/rogue/subtlety/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "9508bd34a1a92a20c60ef324c4f371fc0583e751ac80d688320d5cc74415c60d",
+      "sha256": "b3b8650e1d6c29375a5a620232879b2b9828c089e9b4963775795a1181aedc83",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warlock/destruction/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "ee3b82c051731c45cbf2bd191e3724592cd8b836274322fd4f4fa6bed38ec38c",
+      "sha256": "2ea5cf2d0a1f92879d829d21515457c0cbc70cfa1eb81f3e6e77e2627994226b",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warrior/arms/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "f8ab57a210ecc37b59bf1a60f08076c1b4ab79ae183cd6f5ce3685eaff192ec2",
+      "sha256": "0833a572ed0ff077940613deb81df5daa16c54617f50a74eb0b03b13d3d5cdbe",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warlock/affliction/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "4a3bd7cb83917e77786311e3e151f525e4c2a9720acb84196380b4af30c1384b",
+      "sha256": "db09df727c4fd75db522212208ca603e5b4ea31ed36c3bf450a864d49bff1876",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warrior/protection/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "a6d86aec00958d9b0af15746c952c10ef59661bb4343a22738f44f49aac4af6d",
+      "sha256": "c2cec5e433616bfe24e9c64ca2da18699a909cada63dbbe407a2690968226b04",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warlock/demonology/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "6aa089fab742b6f0a5f46376ec6167db8d37313b4ede9c47e3a3005303ce449d",
+      "sha256": "dd41d3d4286153f4de249b474f7350a37f1c50beb312030d4799ed4140a2dd0b",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/sets": {
       "etag": null,
       "lastModified": null,
-      "sha256": "7f66b2dedb5b71eedf6fad50f1863d36a5a19347230811c9cff9dd924dd31fe8",
+      "sha256": "ab2fa7e87a3323a2d45c26dae428757202e9a7f7d949efccbce6a87fbbf8b5e4",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/news": {
       "etag": null,
       "lastModified": null,
-      "sha256": "862f64174ef7cc09dc8b9e37752ac36cb8e2e6ca31bb3ca7eb96bc0c0c77e32c",
+      "sha256": "34b3bd18257a1008f8bd3d1b9d96ee00f3858b35621dbfbcbbaee22b486fca39",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/article/hotfix-1-60-1-71309-death-mark-hunter-talents": {
       "etag": null,
       "lastModified": null,
-      "sha256": "53c599220253013327e48320837cca02c48f58e7193d80d6357344913998120f",
+      "sha256": "63e67068d01c83462e79e857d1fdca268dcfbec9791f14fc3b768e1b19fca4a7",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/article/hotfix-december-4-hunter-arcane-shot-hunters-mark-volley": {
       "etag": null,
       "lastModified": null,
-      "sha256": "947786a0c6b02e115c59517369ebffb77fd30eba68e56536b3c7db3ce1e518f4",
+      "sha256": "9770792f518c925bf8875de35c6e297e2f40bc90b738f1bc6958683b3771e101",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/article/class-tuning-december-4-7-rogue-buffs-tank-threat-hunter-nerfs": {
       "etag": null,
       "lastModified": null,
-      "sha256": "bbbe4c104e883a6c3d09257554cbc50c3af535749f593f7c21e5b4327ddfe34a",
+      "sha256": "aab535c130b7981c4b4bb8ee8671b177d519899fe6e1abb0381784680712711d",
       "readOn": "2026-12-06",
       "status": 200
     },
@@ -662,14 +662,14 @@
     "https://foreverdb.net/set/473": {
       "etag": null,
       "lastModified": null,
-      "sha256": "2c460439978da83b58dfe355b1ebf2239628510e9cd0def24e65798f0ef8e69f",
+      "sha256": "5ed6002ac5c35c4f34974531dc2049e6fa51fcf5fb244143e7ca7a5fa8445ae9",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/142": {
       "etag": null,
       "lastModified": null,
-      "sha256": "a862b5801b5cf710470387a37f5e6e8bd3fe95aa49ef2b928e2da96fa1901dbd",
+      "sha256": "046571f998e93c7c01dc83c0c69ecdfb8ec320fcc181f066d0f9de29285209e8",
       "readOn": "2026-12-06",
       "status": 200
     },
@@ -690,28 +690,28 @@
     "https://foreverdb.net/set/81": {
       "etag": null,
       "lastModified": null,
-      "sha256": "e5cb2258a4758e758ba3643e9b5de03514a3b692b19d3ec85e54d1a2fd166ff9",
+      "sha256": "6ee6f4337d565b494441efea6503ebacb1e617c02573d45130bcede8c9abfc5c",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1782": {
       "etag": null,
       "lastModified": null,
-      "sha256": "d9ee9812184377e418d5078764a7d4c97bfa67e82eb75af46f6a84253eb3ed6b",
+      "sha256": "e6b7c30917027ba5fb743f8c89e9906895f890d2922f4317d112283db7b23f19",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/181": {
       "etag": null,
       "lastModified": null,
-      "sha256": "542121b1a8a837020c06545d4837659d70bdcb0885f3c08b7dc85f2e890bf60e",
+      "sha256": "c1d3a10ac6800ae99a0d6ed2e76b1eb64803254fabd93a08d08481948d091476",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1670": {
       "etag": null,
       "lastModified": null,
-      "sha256": "74c4f80859f89fc1e61a6d369b89d7c54d81fcd7b163d4b21b6c6fb114ced467",
+      "sha256": "cf371cfb9abd5814545ea608317c6b3448e72da0627791820cc7c7d1a167b124",
       "readOn": "2026-12-06",
       "status": 200
     },
@@ -725,14 +725,14 @@
     "https://foreverdb.net/set/184": {
       "etag": null,
       "lastModified": null,
-      "sha256": "87b5e7d6e306a7a528cfa39a9646d625c15b8fcfff7769c2648d62d9dd098706",
+      "sha256": "d5ec514105698b157bc9b912210a2b285366268b54ce8e74dd62728e116ecd4d",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1677": {
       "etag": null,
       "lastModified": null,
-      "sha256": "262cdb441baefd7e0cf29b37a131d7d45ad3b680a20be0203067cc4ade2f174e",
+      "sha256": "926d164ee130c36373a30da846b99016eac412d6449b9f94ddae56c3d2568d46",
       "readOn": "2026-12-06",
       "status": 200
     },
@@ -753,14 +753,14 @@
     "https://foreverdb.net/set/143": {
       "etag": null,
       "lastModified": null,
-      "sha256": "daf63786d2c8c5461a78740a9d979b415f59dfb7ad1404b2b3551e169f2f2cbe",
+      "sha256": "1e87c39ce88eafced582042ee487a7967b867d818f7c5af1af0f31433181d1a7",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1793": {
       "etag": null,
       "lastModified": null,
-      "sha256": "e1070ec9f4aa5c62093d73df5ba75229171e9d1794b83dcf93641aa485ee9088",
+      "sha256": "dd24359b0340efbdc4f19ff2f1fd099fb8520b02ba1b6a9dbf85f1cb92138f61",
       "readOn": "2026-12-06",
       "status": 200
     },
@@ -781,14 +781,14 @@
     "https://foreverdb.net/set/471": {
       "etag": null,
       "lastModified": null,
-      "sha256": "eab601e2497df2a20f5ce860097630915ef54708d8bd486cfa9dcb3dad7fa2d0",
+      "sha256": "2f6377f3859d4fd7e24c99570f706ff1a06b9b0a9ed36ac3278cd4a2479b1000",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/2136": {
       "etag": null,
       "lastModified": null,
-      "sha256": "91e9613f138102d0ffa1b5e057b7d215a6d4634615f7e939baf5226ecc8ddecd",
+      "sha256": "64307355b28407eb1177120cef573d76afb06e21a19044c9acb9f4992ebae089",
       "readOn": "2026-12-06",
       "status": 200
     },
@@ -816,112 +816,112 @@
     "https://foreverdb.net/set/182": {
       "etag": null,
       "lastModified": null,
-      "sha256": "96470735c31e0d11d5d48941e34596dfc1ade63baee8504010bf7e2f4444bede",
+      "sha256": "52a7fb95fea579895b0ebf4ff6ea36131051a6d7fd34283e9a2698e991b3ff4c",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1674": {
       "etag": null,
       "lastModified": null,
-      "sha256": "609c9a3ee0e8683c1bc531694745b41dde862445ee200792487833408b9981f9",
+      "sha256": "0c6c883482dbea5e2a429fd390aeec6284c91c9f4a6763c922a2d30d209a7f05",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/361": {
       "etag": null,
       "lastModified": null,
-      "sha256": "7628fd961729a9d76e3b09cbe6d2273f188dd81c7267190d80c10e42a97fa2a6",
+      "sha256": "4ab19b86951d2b1ba0f0c8ba21a79413bf5951f6106d77352d706ce1450521e0",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1752": {
       "etag": null,
       "lastModified": null,
-      "sha256": "1e1b1df75f0928fe4f3edb4505a10010ffa66ac1b89c85bbef213dbf9fa0090a",
+      "sha256": "7229dccd3e878e3d18d963af2c9ad50187976d03cfb872ec7f2b5f257448a86b",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1": {
       "etag": null,
       "lastModified": null,
-      "sha256": "1d3e00929e73b793fc2ef7565b0016b0669044dfc5f8af3af2db12d89e40c8a9",
+      "sha256": "3e9d67ad3f078f8523c3766640a18b62898d7896aa592ddd412404b7de2f9078",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/396": {
       "etag": null,
       "lastModified": null,
-      "sha256": "8f6b2f83f81ee0224e30c7fcfd7fcd1aab55d409389f1ea7841d04f178741cac",
+      "sha256": "ff7e003334a79293cf8faecc28d88234171eeec866e1da1eec35b36296da5245",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1725": {
       "etag": null,
       "lastModified": null,
-      "sha256": "9cfd07108d888cf3907a293487083eee5ecce2f01ccb316073464351396b5a5a",
+      "sha256": "170879f8551a9a21549e8a8e4de63937412c198e2e844df56a60b0a76d5dfa0f",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/515": {
       "etag": null,
       "lastModified": null,
-      "sha256": "0c276b2f69c5d6f068510a8ecddb267db886dbd5cf547ae6e05475a6e4055462",
+      "sha256": "223c65d388ed3ec73299bf131cedcacbb88a7e4b2cc60c32f2d1ca5ba10fd391",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1669": {
       "etag": null,
       "lastModified": null,
-      "sha256": "000bf8ac1a98ee82db54e9261e7a53d34a61a8ae7e5583be8c5a0a7936d3cf20",
+      "sha256": "0dc082716de1a0f11364b2f514525655978de213556175d9316055cdc65cd1d8",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/186": {
       "etag": null,
       "lastModified": null,
-      "sha256": "63c40c115ef5800cd53afadd3417a7742060de76a16fa14d8156677055989e2c",
+      "sha256": "f2a0cc77acb0b252fdbde91100fea422695620bcfd1e442f67109e564a069068",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1668": {
       "etag": null,
       "lastModified": null,
-      "sha256": "1186d3d6628eaff5a06700465a677b20724a2616ab6df3df561fa342b83cc793",
+      "sha256": "458ac0f3534ff0b074abbfbf5901ccbef5e4fbd4b7600fe88a9ea538555241ac",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/469": {
       "etag": null,
       "lastModified": null,
-      "sha256": "cb20450392cc1ca53693690b1daa27d5f9fb5dfce3214e06bd92034f14aa1248",
+      "sha256": "f6e896bee37305d882b258e50fd18eee0e51ccb6ebaa6777714a6a8cbbe7b114",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/123": {
       "etag": null,
       "lastModified": null,
-      "sha256": "292a02ba2ed01229b3b215dc04e9a43613047c43e0ec17bdd4854c80cbf0c92f",
+      "sha256": "67dea9366128ba212fa395c5bdc827428dd47f462232eb7f3092582f3f4cee20",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1788": {
       "etag": null,
       "lastModified": null,
-      "sha256": "5834f00f212e8208d5b1ed93d1fe33367c007232bc89548fbb405da581fc131b",
+      "sha256": "c96a905f279c0556400d410d48f60f43e0558d16a5c0b4057d90b8c7534baf0d",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/41": {
       "etag": null,
       "lastModified": null,
-      "sha256": "74beef5443d66257e3581af01afe934070ce43c50815ff345c10d2fce5b45bae",
+      "sha256": "98d8c2e59ef9a8f9debfb1b88587e90b5ccc793d86d74ba54f7d6d458b7d5174",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1784": {
       "etag": null,
       "lastModified": null,
-      "sha256": "9241fc31b5bcc8b5ee70d7f261d556b3c034eeda31dffd7896b5f224a8737548",
+      "sha256": "afb6ecdb1d1ac0bcf3194696ee60b85158121ad468bf71abf9d5aa97e34f6172",
       "readOn": "2026-12-06",
       "status": 200
     },
@@ -942,14 +942,14 @@
     "https://foreverdb.net/set/122": {
       "etag": null,
       "lastModified": null,
-      "sha256": "528d867e0de39dd39c64d03af5eeda2ec30e7fdf0b918dd30221195628f8b652",
+      "sha256": "69d1b8dc5efda505f16030a22b9ca714f6b95602c0eb60b69e1628fd77eab3bd",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1787": {
       "etag": null,
       "lastModified": null,
-      "sha256": "24064b38afa0064f8ccd59b9f691987eb7db91f071b6d2160bf66cfd0b82522a",
+      "sha256": "b75d518cb0f5fccb32efb7808a054ce9b434e645b34e075aaa5e3e9a015a8115",
       "readOn": "2026-12-06",
       "status": 200
     },
@@ -984,14 +984,14 @@
     "https://foreverdb.net/set/183": {
       "etag": null,
       "lastModified": null,
-      "sha256": "39598c7fc36bdbcff1456806f97286da2d02db7e6cb5b2863a250609343cc3c4",
+      "sha256": "a63ee095d47fce74143e311b06a73e6313ecf5bc6180c44c0dab673caba9a716",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1680": {
       "etag": null,
       "lastModified": null,
-      "sha256": "69a7c3def9ed6715a6c1dc79104ce26e2ed9a8895cbee2576a6196fe3090ae29",
+      "sha256": "7291f7c85fcf9262ec2d168398066e3fe21ff23ec8aa71149ea8a7c5546ee3e8",
       "readOn": "2026-12-06",
       "status": 200
     },
@@ -1075,7 +1075,7 @@
     "https://foreverdb.net/set/467": {
       "etag": null,
       "lastModified": null,
-      "sha256": "0b9be18c6432acaa85640835c3fefb9cf29683292e823faef16f245b5812ec3f",
+      "sha256": "15fe8276a3dc4854ca371a3a0dea5e9eb2066dcf43049ac17fc556e7339b07eb",
       "readOn": "2026-12-06",
       "status": 200
     },
@@ -1096,7 +1096,7 @@
     "https://foreverdb.net/set/468": {
       "etag": null,
       "lastModified": null,
-      "sha256": "688db58874dfbad9f9999e7a64f08503c355fb7798ef8eca222c1ad38803f3bf",
+      "sha256": "e47219d39be8edc0159b892c306bc9d4ae1afab502d8ef3fda5332ab12fe4275",
       "readOn": "2026-12-06",
       "status": 200
     },
@@ -1117,56 +1117,56 @@
     "https://foreverdb.net/set/540": {
       "etag": null,
       "lastModified": null,
-      "sha256": "c6862ff6edadb7a086defec0f39604047a2704f11d1711386d64fbdd66519429",
+      "sha256": "d99e6075d12929fdf802dc1c985821511b9c912041d18b5cf85b2a8cd10a45f4",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1755": {
       "etag": null,
       "lastModified": null,
-      "sha256": "b14ec86d08a8e50032aa63c1222a17f533519ebc9809cf259b683b3b0601f0bb",
+      "sha256": "33699cbe83351bb2141f63b5a037c734538292127e8fa23c262f0852aeeeac97",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/2072": {
       "etag": null,
       "lastModified": null,
-      "sha256": "2fc9b12e48facc947872c9974395d47c19592f804314e091acf1c3ad65233ee5",
+      "sha256": "eaa98574c758b2d05469e230c5ccc0fcfa2f44030b9176293d1833bfc3689a3f",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1742": {
       "etag": null,
       "lastModified": null,
-      "sha256": "e41297823d823988d3b751960e691994b95ca9b6ba583d4f35f16355cc4ad0f1",
+      "sha256": "93eab918c2838fd42a2bdd5d9e8202c71d5dfe839472181bf83697c16b848d07",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/2074": {
       "etag": null,
       "lastModified": null,
-      "sha256": "d2b3156546b46713b055e775ecbc00c79591a834b293aab93bec551b044ea140",
+      "sha256": "10668e2bf5d37e4891193694df4a2a6fa679879f4513b8894c7676995cc76c3c",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1972": {
       "etag": null,
       "lastModified": null,
-      "sha256": "624fe64ba089d9bbf49085d7944a63f8a13b82aac15fae0602e94de2630c29f5",
+      "sha256": "1867df24f4de01959c75f372e26748f6765cba2c7e904a5a5944f710e0041d9e",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/514": {
       "etag": null,
       "lastModified": null,
-      "sha256": "13b0559c3eef048234dc862ee142bcf10cab44dcdf7d26030e3d0b7db21d0515",
+      "sha256": "54b218f0c8a9a6b72144c46408afa1522c2dae0f49f6b933e67eda824d65490e",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1675": {
       "etag": null,
       "lastModified": null,
-      "sha256": "9b79c0c6e9ae3087bb6ab7b79eba6cec32a73a76b52870a5fd78f983740c08da",
+      "sha256": "909fb9cf7e849b6b546d4524b378b8d91644a1b9ef6dd1dcb47d8c8955f99954",
       "readOn": "2026-12-06",
       "status": 200
     },
@@ -1306,84 +1306,84 @@
     "https://foreverdb.net/set/518": {
       "etag": null,
       "lastModified": null,
-      "sha256": "8c493fef0c00815f3d117652ac3011532bb6c54c6c15fdd6454d59d5272a6411",
+      "sha256": "cd30d5f6b6fecf3d6020629d19a4a8db85e84204e2fe8c08f8908b9d25e9db5f",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1681": {
       "etag": null,
       "lastModified": null,
-      "sha256": "81a1e6c9ddd6700c549e92436da81ce316c79f87cddbdf525fc16e6fbcb56f28",
+      "sha256": "02deb995178a52c548b14328e08c76795ef4b144480019516da84cb5f3ca2ad9",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/345": {
       "etag": null,
       "lastModified": null,
-      "sha256": "02a81f509452c4952008d23ab22c7486d39214efd069d486fdc80f5ed7458e35",
+      "sha256": "0008a1966efcf48c60439d10aa5e06e47aadba6297f49fe39c5acea9fd91de8c",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1760": {
       "etag": null,
       "lastModified": null,
-      "sha256": "96380f1893f42a5d40c24b8f09171ad1be4e88aecf15b44d962cacfca8c36d6b",
+      "sha256": "065a21ae97a0e73d38640ebdfc1b66d82d1ba40533b42724072ba4db7916bb45",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/391": {
       "etag": null,
       "lastModified": null,
-      "sha256": "9361c23569401a90508a9919b6c0d730b24b54451d955a9485cd4340cada92cd",
+      "sha256": "f9b60cbd8b697ac8428ebce76fbb632752b99866b795333199f60976cf7e7cde",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1734": {
       "etag": null,
       "lastModified": null,
-      "sha256": "2d134ff7a68d81afac223995d2cd7ba477693ba5d24a26980c922252101aee20",
+      "sha256": "8e57443548e108d8562c83d923c1097d901766fa25bcb9f211c93c1aa4a12dbf",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/511": {
       "etag": null,
       "lastModified": null,
-      "sha256": "be8e924f7135d72a7a48945d5037ea4499c4f5a550e3816c44d3643758ee336c",
+      "sha256": "fcde509f909d6ae41db5b36efdd5c590bd2bc27c38cd8595ab514b4838227921",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1778": {
       "etag": null,
       "lastModified": null,
-      "sha256": "25a6d9982b81e99adf01531d8ef63706f9a7c1d5c94169077cf09b3c237425e3",
+      "sha256": "fe269cc0454f76b553250ff36d1142f5edd52998ed1a3a56645abba8f1d6d898",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/281": {
       "etag": null,
       "lastModified": null,
-      "sha256": "9466519b2d85cafa04201066fbfe252175327772bfc1549266f8479029ede997",
+      "sha256": "8b75bd31f856409ca5de5e5a6922b400e2e3779bc5fc2da96035bc625aee52ec",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1761": {
       "etag": null,
       "lastModified": null,
-      "sha256": "5f9906498d654a7a143daa6017e48b2905b77ececa09601f8ae3a85d7824820b",
+      "sha256": "c6611bbeef35428c298561612984f91f5b8c67c1c1a31d9edff0fe35aea95e3a",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/383": {
       "etag": null,
       "lastModified": null,
-      "sha256": "b64f50e6678f088f67ee0bcc425e8d101dd6683e6cb21c98ff950bf203d485cd",
+      "sha256": "05d8ba73b106c4ac2e769b7bdd5a8c04c5ae0b9b17bf2c4db0c1051386bcbfec",
       "readOn": "2026-12-06",
       "status": 200
     },
     "https://foreverdb.net/set/1721": {
       "etag": null,
       "lastModified": null,
-      "sha256": "48fd9f778f3de9398ce559dfec56ff05878168e4da5b90e7500a76ddf57889be",
+      "sha256": "6d0e0453d7c37bc92821c34039ad70be7e3c5d4aaec58a026f2f58f874d6d705",
       "readOn": "2026-12-06",
       "status": 200
     },
@@ -1520,28 +1520,28 @@
       "lastModified": null,
       "sha256": "6628b89c0e7f58dd1d4aa2f14b42350fb5f84ec4bdf52467679227e3d9eb7912",
       "readOn": "2026-12-06",
-      "status": 200
+      "status": 403
     },
     "https://www.icy-veins.com/wow-forever/demonology-warlock-ranged-dps-pve-gear-best-in-slot": {
       "etag": null,
       "lastModified": null,
       "sha256": "fb20091f179d4d0d7d0f2270109234aa7aaf6ee9af003242d99c9404fdd97044",
       "readOn": "2026-12-06",
-      "status": 200
+      "status": 403
     },
     "https://www.icy-veins.com/wow-forever/destruction-warlock-ranged-dps-pve-gear-best-in-slot": {
       "etag": null,
       "lastModified": null,
       "sha256": "28d8aab7cdfce8297762dbac9779015e6285346ff0bdd96adc67d3868a3bc018",
       "readOn": "2026-12-06",
-      "status": 200
+      "status": 403
     },
     "https://www.icy-veins.com/wow-forever/arms-warrior-melee-dps-pve-gear-best-in-slot": {
       "etag": null,
       "lastModified": null,
       "sha256": "9a2c2e87c5b5612319b6edf92e57aa8c4f52c265f9728d6cc955b79f392c089f",
       "readOn": "2026-12-06",
-      "status": 200
+      "status": 403
     },
     "https://www.icy-veins.com/wow-forever/fury-warrior-melee-dps-pve-gear-best-in-slot": {
       "status": 403
@@ -2644,7 +2644,7 @@
     "https://www.wowhead.com/forever/item=277117&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "9a4e35f33889a814366b20cd8ce080eda7cc66a4bb5138213f03f8889495e139",
+      "sha256": "505dc55eb68ad68b045939b7396cd4a8692595d252ee8dc507ef5a9295daefcb",
       "readOn": "2026-12-06",
       "status": 200
     },
@@ -2679,7 +2679,7 @@
     "https://www.wowhead.com/forever/item=287041&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "9b82261e10f1c35d289bcc18d608f5681536e63c217142c90eb534b73788b8aa",
+      "sha256": "29f0b5ffad9dbf6a931780ff6f38f90c90d8e25bdbbdacfd30d496b3cb378ec6",
       "readOn": "2026-12-06",
       "status": 200
     },
@@ -38864,7 +38864,7 @@
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
-                13358
+                13116
               ],
               "names": [],
               "source": "Drop"
@@ -38874,7 +38874,7 @@
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
-                13116
+                13358
               ],
               "names": [],
               "source": "Drop"
@@ -38890,6 +38890,16 @@
               ],
               "names": [],
               "source": "( )"
+            },
+            {
+              "rank": "Great",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                18496
+              ],
+              "names": [],
+              "source": "Zone Drop ( )"
             },
             {
               "rank": "Great",
@@ -38968,6 +38978,16 @@
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
+                18530
+              ],
+              "names": [],
+              "source": "Zone Drop ( )"
+            },
+            {
+              "rank": "Option",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
                 16721
               ],
               "names": [],
@@ -38978,17 +38998,17 @@
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
-                10784
+                11726
               ],
               "names": [],
-              "source": "Zone Drop ( )"
+              "source": "( )"
             },
             {
               "rank": "Option",
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
-                18530
+                10784
               ],
               "names": [],
               "source": "Zone Drop ( )"
@@ -39088,7 +39108,7 @@
               "source": "( ): x30, x8,"
             },
             {
-              "rank": "Good",
+              "rank": "Option",
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
@@ -39098,14 +39118,14 @@
               "source": "( )"
             },
             {
-              "rank": "Good",
+              "rank": "Option",
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
-                13963
+                18368
               ],
               "names": [],
-              "source": "Quest ( )"
+              "source": "( ) ( )"
             },
             {
               "rank": "Option",
@@ -39126,6 +39146,16 @@
               ],
               "names": [],
               "source": "( ), (Exalted):"
+            },
+            {
+              "rank": "Option",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                13963
+              ],
+              "names": [],
+              "source": "Quest ( )"
             },
             {
               "rank": "Option",
@@ -39168,6 +39198,16 @@
               ],
               "names": [],
               "source": "( ):"
+            },
+            {
+              "rank": "Great",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                22207
+              ],
+              "names": [],
+              "source": "( )"
             },
             {
               "rank": "Great",
@@ -39222,7 +39262,7 @@
               "source": "( ): x30, x14, ,"
             },
             {
-              "rank": "Great",
+              "rank": "Good",
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
@@ -39236,17 +39276,7 @@
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
-                12963
-              ],
-              "names": [],
-              "source": "( )"
-            },
-            {
-              "rank": "Option",
-              "isBis": false,
-              "fromOtherToggle": false,
-              "itemIds": [
-                276746
+                17754
               ],
               "names": [],
               "source": "( )"
@@ -39270,6 +39300,16 @@
               ],
               "names": [],
               "source": "(Alliance) ( ) (Horde) ( ) Vendor:"
+            },
+            {
+              "rank": "Option",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                18524
+              ],
+              "names": [],
+              "source": "( )"
             }
           ],
           "feet": [
@@ -39284,37 +39324,7 @@
               "source": "Quest Vendor:"
             },
             {
-              "rank": "Good",
-              "isBis": false,
-              "fromOtherToggle": false,
-              "itemIds": [
-                18506
-              ],
-              "names": [],
-              "source": "( ): x12, x6, x4, x2, x4"
-            },
-            {
-              "rank": "Good",
-              "isBis": false,
-              "fromOtherToggle": false,
-              "itemIds": [
-                16675
-              ],
-              "names": [],
-              "source": "( ) Black Market"
-            },
-            {
-              "rank": "Good",
-              "isBis": false,
-              "fromOtherToggle": false,
-              "itemIds": [
-                13967
-              ],
-              "names": [],
-              "source": "( )"
-            },
-            {
-              "rank": "Good",
+              "rank": "Option",
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
@@ -39324,11 +39334,51 @@
               "source": "( )"
             },
             {
-              "rank": "Good",
+              "rank": "Option",
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
                 13402
+              ],
+              "names": [],
+              "source": "( )"
+            },
+            {
+              "rank": "Option",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                16675
+              ],
+              "names": [],
+              "source": "( ) Black Market"
+            },
+            {
+              "rank": "Option",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                18506
+              ],
+              "names": [],
+              "source": "( ): x12, x6, x4, x2, x4"
+            },
+            {
+              "rank": "Option",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                11627
+              ],
+              "names": [],
+              "source": "( )"
+            },
+            {
+              "rank": "Option",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                13967
               ],
               "names": [],
               "source": "( )"
@@ -39340,33 +39390,13 @@
               "isBis": true,
               "fromOtherToggle": false,
               "itemIds": [
-                22340
-              ],
-              "names": [],
-              "source": "( )"
-            },
-            {
-              "rank": "Great",
-              "isBis": false,
-              "fromOtherToggle": false,
-              "itemIds": [
-                22150
-              ],
-              "names": [],
-              "source": "( )"
-            },
-            {
-              "rank": "Great",
-              "isBis": false,
-              "fromOtherToggle": false,
-              "itemIds": [
                 15411
               ],
               "names": [],
               "source": "( )"
             },
             {
-              "rank": "Good",
+              "rank": "Great",
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
@@ -39376,11 +39406,51 @@
               "source": ":"
             },
             {
-              "rank": "Option",
+              "rank": "Great",
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
                 12048
+              ],
+              "names": [],
+              "source": "( )"
+            },
+            {
+              "rank": "Good",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                19534
+              ],
+              "names": [],
+              "source": "( ), : Requires Honored,"
+            },
+            {
+              "rank": "Good",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                18381
+              ],
+              "names": [],
+              "source": "( )"
+            },
+            {
+              "rank": "Good",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                22340
+              ],
+              "names": [],
+              "source": "( )"
+            },
+            {
+              "rank": "Good",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                22150
               ],
               "names": [],
               "source": "( )"
@@ -39644,6 +39714,16 @@
               "source": "(Alliance) ( ) (Horde) ( )"
             },
             {
+              "rank": "Great",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                274419
+              ],
+              "names": [],
+              "source": "( ), : Requires Revered,"
+            },
+            {
               "rank": "Option",
               "isBis": false,
               "fromOtherToggle": false,
@@ -39799,10 +39879,10 @@
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
-                15439
+                282049
               ],
               "names": [],
-              "source": "Drop"
+              "source": "( )"
             },
             {
               "rank": "Option",
@@ -39903,6 +39983,16 @@
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
+                13122
+              ],
+              "names": [],
+              "source": "Drop"
+            },
+            {
+              "rank": "Great",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
                 18511
               ],
               "names": [],
@@ -39917,16 +40007,6 @@
               ],
               "names": [],
               "source": "( )"
-            },
-            {
-              "rank": "Good",
-              "isBis": false,
-              "fromOtherToggle": false,
-              "itemIds": [
-                13122
-              ],
-              "names": [],
-              "source": "Drop"
             },
             {
               "rank": "Good",
@@ -39965,20 +40045,20 @@
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
-                16721
+                18530
               ],
               "names": [],
-              "source": "( ) Black Market"
+              "source": "Zone Drop ( )"
             },
             {
               "rank": "Option",
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
-                18530
+                16721
               ],
               "names": [],
-              "source": "Zone Drop ( )"
+              "source": "( ) Black Market"
             },
             {
               "rank": "Option",
@@ -40129,6 +40209,16 @@
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
+                13255
+              ],
+              "names": [],
+              "source": "( )"
+            },
+            {
+              "rank": "Option",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
                 21278
               ],
               "names": [],
@@ -40223,13 +40313,13 @@
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
-                12903
+                17754
               ],
               "names": [],
               "source": "( )"
             },
             {
-              "rank": "Good",
+              "rank": "Option",
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
@@ -40244,6 +40334,16 @@
               "fromOtherToggle": false,
               "itemIds": [
                 18524
+              ],
+              "names": [],
+              "source": "( )"
+            },
+            {
+              "rank": "Option",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                12903
               ],
               "names": [],
               "source": "( )"
@@ -40357,20 +40457,20 @@
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
-                19491
+                12103
               ],
               "names": [],
-              "source": ":"
+              "source": "Drop"
             },
             {
               "rank": "Good",
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
-                12103
+                19491
               ],
               "names": [],
-              "source": "Drop"
+              "source": ":"
             },
             {
               "rank": "Option",
@@ -40511,16 +40611,6 @@
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
-                280071
-              ],
-              "names": [],
-              "source": "( )"
-            },
-            {
-              "rank": "Good",
-              "isBis": false,
-              "fromOtherToggle": false,
-              "itemIds": [
                 280065
               ],
               "names": [],
@@ -40542,6 +40632,16 @@
               "fromOtherToggle": false,
               "itemIds": [
                 18473
+              ],
+              "names": [],
+              "source": "( )"
+            },
+            {
+              "rank": "Option",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                280071
               ],
               "names": [],
               "source": "( )"
@@ -40621,6 +40721,16 @@
               "source": "(Alliance) ( ) (Horde) ( )"
             },
             {
+              "rank": "Good",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                274419
+              ],
+              "names": [],
+              "source": "( ), : Requires Revered,"
+            },
+            {
               "rank": "Option",
               "isBis": false,
               "fromOtherToggle": false,
@@ -40647,10 +40757,10 @@
               "isBis": true,
               "fromOtherToggle": false,
               "itemIds": [
-                280020
+                19107
               ],
               "names": [],
-              "source": "( )"
+              "source": "Quest ( )"
             },
             {
               "rank": "BiS (Pure single target)",
@@ -40667,27 +40777,27 @@
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
-                19107
+                280020
               ],
               "names": [],
-              "source": "Quest ( )"
+              "source": "( )"
             },
             {
-              "rank": "Great",
+              "rank": "Great (Pure single target)",
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
-                2099
+                15296
               ],
               "names": [],
               "source": "Drop"
             },
             {
-              "rank": "Good (Pure single target)",
+              "rank": "Good",
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
-                15296
+                2099
               ],
               "names": [],
               "source": "Drop"
@@ -49725,20 +49835,20 @@
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
-                18386
-              ],
-              "names": [],
-              "source": "(Dire Maul)"
-            },
-            {
-              "rank": "Good",
-              "isBis": false,
-              "fromOtherToggle": false,
-              "itemIds": [
                 11841
               ],
               "names": [],
               "source": "(Blackrock Depths)"
+            },
+            {
+              "rank": "Great",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                18386
+              ],
+              "names": [],
+              "source": "(Dire Maul)"
             },
             {
               "rank": "Option",
@@ -65618,12 +65728,11 @@
               "source": ""
             },
             {
-              "rank": "BiS",
-              "isBis": true,
+              "rank": "Good",
+              "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
-                16482,
-                16547
+                272791
               ],
               "names": [],
               "source": "Rank 9 PvP"
