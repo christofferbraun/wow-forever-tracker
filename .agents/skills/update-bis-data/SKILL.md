@@ -24,8 +24,10 @@ This project combines two public World of Warcraft: Forever BiS data sources int
 2. **Secondary source — `wowhead.com/forever` (29 specs):**
    - Scraped via `WH.markup.printHtml(...)` BBCode tables and `WH.Gatherer.addData(3, ...)` metadata from `https://www.wowhead.com/forever/guide/classes/<class>/<spec>/bis-gear` (parsed by `scripts/compare-wowhead-bis.py`).
    - `hunter/survival/bis-gear` splits `[tab name="Melee Weaving"]` -> `hunter:survival` and `[tab name="Full Melee"]` -> `hunter:survival_melee`.
-3. **Item metadata fallback — Wowhead Forever XML:**
-   - Any item patched in from Wowhead that is absent from `wowtbc.gg`'s `gearData` is enriched via `https://www.wowhead.com/forever/item=<id>&xml` (extracting ilvl, quality, bind, stats, green `Equip:`/`Use:` lines, reputation requirements, and class/faction restrictions).
+3. **Item metadata & source resolution — Wowhead Forever XML:**
+   - Any item patched in from Wowhead or Endgame Tools that is absent from `wowtbc.gg`'s `gearData` (or still missing slot/source metadata via `_needs_source_enrichment()`) is enriched via `https://www.wowhead.com/forever/item=<id>&xml` (extracting ilvl, quality, bind, stats, green `Equip:`/`Use:` lines, reputation requirements, and class/faction restrictions).
+   - **Location & drop source resolution (`_infer_source_from_xml`):** parses Wowhead XML's `"source"` codes (`1` crafted, `2` drop, `3` PvP, `4` quest, `5` vendor), `"sourcemore"` zone IDs (`WOWHEAD_DUNGEON_ZONES` / `WOWHEAD_WORLD_ZONES`), boss/quest/NPC names (`n`), profession skill IDs (`WOWHEAD_PROFESSION_SKILLS`), and both linked and plain-text `Requires <Faction> - <Rank>` tooltip lines. Items whose Forever XML omits `source`/`sourcemore`, boss/quest names, or Undermine Real costs (e.g. Silithus Greater Windstone bosses, Pix Xizzix relics) are covered by `KNOWN_XML_ITEM_SOURCES`; id-less Tier 0.5 items map to `Quest / T0.5`.
+   - **No fake `"WoW: Forever"` dungeon fallback:** unknown sources must never default to `sourceType: "dungeon"` / `location: "WoW: Forever"` (which would pollute **Best Dungeons & Farming Spots** and **Where to get them**). Unresolved items default to `sourceType: "world"` / `location: "Unknown Source"`, and stale XML caches auto-refresh whenever `XML_SCHEMA_VERSION` bumps.
 4. **Combine Rules (in `scripts/update-bis-data.py`):**
    - **PvE-focused ranking (`pve_focus=True` in `scripts/bis_daily.py`):** Honor Vendor PvP gear and Battleground reputation/quest rewards (Arathi Basin / League of Arathor / The Defilers, Warsong Gulch / Silverwing Sentinels / Warsong Outriders, Alterac Valley / Stormpike Guard / Frostwolf Clan) are excluded from PvE set-bonus optimization and always ranked below PvE options, tagged `PvP option` (never `bis` tier). `100% of BiS` is anchored to the top PvE option; PvP/BG items remain listed below PvE BiS as optional alternatives.
    - **Distinct paired Ring & Trinket `#1` BiS:** `ring1`/`trinket1` are ranked before `ring2`/`trinket2`, and the first slot's `#1` item (plus its faction twin) is demoted in the second slot so paired slots never duplicate the same Unique ring or trinket at `#1`.
@@ -108,14 +110,26 @@ for sk, slots in pd["bisLists"].items():
             if any(not bis_daily.is_pvp_item(items[o["itemId"]]) for o in vis):
                 assert not bis_daily.is_pvp_item(items[vis[0]["itemId"]]), f"PvP #1 for {fac}: {sk}:{slot}"
 
-# 3. Check neutral items for any unexpected faction keywords
+# 3. Zero placeholder "WoW: Forever" / "Unknown Source" / broken droppedBy entries
+bad_sources = [
+    (k, v.get("wowId"), v.get("name"), v.get("sourceType"), v.get("location"), v.get("droppedBy"))
+    for k, v in items.items()
+    if (v.get("location") or "").strip() in ("", "WoW: Forever", "Unknown Source")
+    or "see wowhead" in str(v.get("droppedBy", "")).lower()
+    or "see wowhead" in str(v.get("location", "")).lower()
+    or re.match(r"^[,:\s()/-]+", str(v.get("droppedBy", "")))
+    or str(v.get("droppedBy", "")).strip() in ("Exalted", "Exalted with", "Revered", "Honored")
+]
+assert not bad_sources, f"Items missing clean source/location ({len(bad_sources)}): {bad_sources[:5]}"
+
+# 4. Check neutral items for any unexpected faction keywords
 kw = re.compile(r"\b(horde|alliance|theramore|darkspear|raider |high warlord|grand marshal|field marshal|warlord's|marshal's|legionnaire|knight-captain|knight-champion|outrider|sentinel's|highlander|defiler|stormpike|frostwolf|ironforge|orgrimmar|stormwind|silverwing|warsong|luminous|linkmail)\b", re.I)
 neutral_hits = [
     (it["wowId"], it["name"], it["location"])
     for it in items.values()
     if not it.get("faction") and kw.search(f"{it['name']} | {it['location']} | {it.get('note','')}")
 ]
-print(f"OK: {len(pd['bisLists'])} specs, {len(items)} items synced, 0 empty faction slots, 0 PvP #1 BiS, 0 duplicate paired #1s.")
+print(f"OK: {len(pd['bisLists'])} specs, {len(items)} items synced, 0 empty faction slots, 0 PvP #1 BiS, 0 duplicate paired #1s, 0 unresolved item sources.")
 print(f"Neutral items matching faction keywords ({len(neutral_hits)}) — confirm all are shared/neutral:")
 for row in neutral_hits:
     print(" ", row)
@@ -166,6 +180,7 @@ Commit the two catalogs and `data/bis-source-state.json` together when exit is 0
 - **New WoW: Forever phase or raid tier:** Update `pre-raid` in `scrape_wowtbc_all()` (or add a `--phase` argument if `wowtbc.gg` adds Phase 2 / MC / BWL lists) and update `SPEC_URL_MAP` in `scripts/compare-wowhead-bis.py` if Wowhead adds new guide URLs.
 - **New Horde/Alliance faction twins:** Append `(alliance_wow_id, horde_wow_id)` pairs to `FACTION_TWINS` in `scripts/update-bis-data.py` and re-run with `--offline` to verify.
 - **New stale Classic IDs linked on Wowhead:** Add the Classic Era item ID to `STALE_CLASSIC_T05_IDS` in `scripts/update-bis-data.py` so it does not duplicate the reworked WoW: Forever item.
+- **New WoW: Forever zones or items missing XML `source`/`sourcemore`:** Add new dungeon/zone IDs to `WOWHEAD_DUNGEON_ZONES` / `WOWHEAD_WORLD_ZONES` (keeping canonical `wowtbc.gg` dungeon names so drops group cleanly in Party Builder and Gear), or add curated `(sourceType, location, droppedBy)` entries to `KNOWN_XML_ITEM_SOURCES` in `scripts/update-bis-data.py` when Wowhead's Forever XML omits a boss, quest, or Undermine Real vendor price. Bump `XML_SCHEMA_VERSION` if changing XML parsing logic so cached entries refresh automatically.
 
 ## Layout screenshots
 

@@ -1280,8 +1280,8 @@ def _ensure_listed_item(items, unique, row, source_name, source_url, read_on, st
             "ilvl": None,
             "bind": "",
             "stats": "",
-            "sourceType": "dungeon",
-            "location": "WoW: Forever",
+            "sourceType": "world",
+            "location": "Unknown Source",
             "droppedBy": source_name,
         }
         items[item_id] = item
@@ -1303,8 +1303,8 @@ def _ensure_listed_item(items, unique, row, source_name, source_url, read_on, st
                 "ilvl": None,
                 "bind": "",
                 "stats": "",
-                "sourceType": "dungeon",
-                "location": "WoW: Forever",
+                "sourceType": "world",
+                "location": "Unknown Source",
                 "droppedBy": "Forever item (no fixed id yet)",
                 "note": "Forever item; no fixed item id. Stats are not taken from Classic.",
             }

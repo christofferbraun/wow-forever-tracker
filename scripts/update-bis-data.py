@@ -294,6 +294,110 @@ INV_SLOT_TO_SLOT = {
     "Thrown": "ranged",
 }
 
+# Wowhead zone IDs -> canonical location labels matching wowtbc.gg conventions.
+WOWHEAD_DUNGEON_ZONES = {
+    209: "Shadowfang Keep",
+    491: "Razorfen Kraul",
+    717: "The Stockade",
+    718: "Wailing Caverns",
+    719: "Blackfathom Deeps",
+    721: "Gnomeregan",
+    722: "Razorfen Downs",
+    796: "Scarlet Monastery",
+    1176: "Zul'Farrak",
+    1337: "Uldaman",
+    1477: "The Temple of Atal'Hakkar",
+    1581: "The Deadmines",
+    1583: "Blackrock Spire",
+    1584: "Blackrock Depths",
+    2017: "Stratholme",
+    2057: "Scholomance",
+    2100: "Maraudon",
+    2437: "Ragefire Chasm",
+    2557: "Dire Maul",
+}
+
+WOWHEAD_WORLD_ZONES = {
+    12: "Elwynn Forest",
+    14: "Durotar",
+    15: "Dustwallow Marsh",
+    16: "Azshara",
+    17: "The Barrens",
+    28: "Western Plaguelands",
+    33: "Stranglethorn Vale",
+    46: "Burning Steppes",
+    47: "The Hinterlands",
+    51: "Searing Gorge",
+    85: "Tirisfal Glades",
+    139: "Eastern Plaguelands",
+    148: "Darkshore",
+    331: "Ashenvale",
+    357: "Feralas",
+    361: "Felwood",
+    405: "Desolace",
+    406: "Stonetalon Mountains",
+    440: "Tanaris",
+    490: "Un'Goro Crater",
+    493: "Moonglade",
+    616: "Mount Hyjal",
+    618: "Winterspring",
+    1377: "Silithus",
+    1519: "Stormwind City",
+    1537: "Ironforge",
+    1637: "Orgrimmar",
+    2597: "Alterac Valley",
+    3277: "Warsong Gulch",
+    3358: "Arathi Basin",
+}
+
+WOWHEAD_PROFESSION_SKILLS = {
+    164: "Blacksmithing",
+    165: "Leatherworking",
+    171: "Alchemy",
+    197: "Tailoring",
+    202: "Engineering",
+    333: "Enchanting",
+}
+
+# Verified source metadata for items whose Wowhead Forever XML omits source/sourcemore,
+# boss/quest name, or Undermine Real vendor cost.
+KNOWN_XML_ITEM_SOURCES = {
+    10845: ("dungeon", "The Temple of Atal'Hakkar", "Avatar of Hakkar"),
+    13962: ("quest", "Quest — Blackrock Spire", "Quest: Maxwell's Mission / Warlord's Command (LBRS)"),
+    13966: ("quest", "Quest — Blackrock Spire", "Quest: General Drakkisath's Demise / For The Horde! (UBRS)"),
+    20682: ("world", "Silithus", "Prince Skaldrenox (Greater Windstone)"),
+    20685: ("world", "Silithus", "Lord Skwol (Greater Windstone)"),
+    21178: ("quest", "Quest — Silithus", "Quest: Volunteer's Battlegear (Cenarion Circle - Friendly)"),
+    21186: ("quest", "Quest — Silithus", "Quest: Stalwart's Battlegear (Cenarion Circle - Revered)"),
+    21187: ("quest", "Quest — Silithus", "Quest: Volunteer's Battlegear (Cenarion Circle - Friendly)"),
+    272428: ("vendor", "Pix Xizzix (50 Tarnished Undermine Real)", "Pix Xizzix (Booty Bay)"),
+}
+
+T05_NAME_RE = re.compile(
+    r"\b(of Heroism|Soulforge|Darkmantle|Beastmaster'?s|Sorcerer'?s|Virtuous|Deathmist|Feralheart|Five Thunders)\b",
+    re.I,
+)
+
+XML_SCHEMA_VERSION = 2
+
+
+def _infer_named_forever_source(name: str) -> tuple:
+    if T05_NAME_RE.search(name or ""):
+        return ("quest", "Quest / T0.5", "Tier 0.5 Quest Chain")
+    return ("world", "Unknown Source", "Forever item (no fixed id yet)")
+
+
+def _needs_source_enrichment(item: dict) -> bool:
+    loc = str(item.get("location") or "").strip()
+    by = str(item.get("droppedBy") or "").strip()
+    if loc in ("", "WoW: Forever", "Unknown Source"):
+        return True
+    if by in ("", "See Wowhead", "Endgame Tools", "Exalted", "Exalted with", "Revered", "Honored"):
+        return True
+    if re.match(r"^[,:\s()/-]+", by):
+        return True
+    return False
+
 
 def slugify(name: str) -> str:
     s = re.sub(r"['’]", "", (name or "").strip().lower())
@@ -707,11 +811,21 @@ def parse_wowhead_item_xml(wid: int, xml_str: str) -> dict:
             stat_parts.append(txt)
     stats_str = bis_daily.normalize_stats_text(", ".join(stat_parts))
 
-    # Extract reputation, class, side, vendor info
-    rep_m = re.search(r"Requires <a[^>]*>([^<]+)</a>\s*-\s*(\w+)", tip)
+    # Extract reputation, class, side, source & sourcemore metadata from Wowhead Forever XML
+    rep_m = re.search(
+        r"Requires\s+(?:<a[^>]*>)?([^<]+?)(?:</a>)?\s*-\s*(Friendly|Honored|Revered|Exalted)\b",
+        tip,
+    )
     cls_list = re.findall(r"Classes:[^<]*<a[^>]*>([^<]+)<", tip)
     side_m = re.search(r'"side":(\d+)', js)
     side = int(side_m.group(1)) if side_m else None
+    src_m = re.search(r'"source":(\[[^\]]*\])', js)
+    source_codes = []
+    if src_m:
+        try:
+            source_codes = [int(x) for x in json.loads(src_m.group(1)) if isinstance(x, (int, float))]
+        except Exception:
+            pass
     sm_m = re.search(r'"sourcemore":(\[.*?\])', js)
     sourcemore = []
     if sm_m:
@@ -720,26 +834,14 @@ def parse_wowhead_item_xml(wid: int, xml_str: str) -> dict:
         except Exception:
             pass
 
-    # Infer sourceType / location / droppedBy
-    source_type = "dungeon"
-    location = "WoW: Forever"
-    dropped_by = "See Wowhead"
-    if rep_m:
-        rep_name, rep_rank = rep_m.group(1).strip(), rep_m.group(2).strip()
-        source_type = "reputation"
-        location = f"Reputation ({rep_name} - {rep_rank})"
-        dropped_by = f"{rep_name} - {rep_rank}"
-    elif any(isinstance(x, dict) and x.get("p") for x in sourcemore) or name.startswith("Premier ") or re.search(r"\b(Marshal's|General's|Warlord's|Grand Marshal|High Warlord)\b", name):
-        source_type = "pvp"
-        location = "Honor Vendor"
-        dropped_by = "PvP Honor Vendor"
-    elif bind == "boe":
-        source_type = "world"
-        location = "World Drop / BoE"
-        dropped_by = "World drop / Crafted (BoE)"
+    # Infer sourceType / location / droppedBy cleanly (never default unknown items to a fake "WoW: Forever" dungeon)
+    source_type, location, dropped_by = _infer_source_from_xml(
+        wid, name, bind, rep_m, source_codes, sourcemore
+    )
 
     return {
         "wowId": wid,
+        "schemaVersion": XML_SCHEMA_VERSION,
         "name": name,
         "quality": quality,
         "slot": slot,
@@ -752,13 +854,79 @@ def parse_wowhead_item_xml(wid: int, xml_str: str) -> dict:
         "droppedBy": dropped_by,
         "xmlSide": side,
         "xmlClasses": cls_list,
-        "xmlRep": f"{rep_m.group(1)} - {rep_m.group(2)}" if rep_m else None,
+        "xmlRep": f"{rep_m.group(1).strip()} - {rep_m.group(2).strip()}" if rep_m else None,
         "unique": "Unique" in tip,
     }
 
 
+def _infer_source_from_xml(wid: int, name: str, bind: str, rep_m, source_codes: list, sourcemore: list) -> tuple:
+    if wid in KNOWN_XML_ITEM_SOURCES:
+        return KNOWN_XML_ITEM_SOURCES[wid]
+
+    if rep_m:
+        rep_name, rep_rank = rep_m.group(1).strip(), rep_m.group(2).strip()
+        return ("reputation", f"Reputation ({rep_name} - {rep_rank})", f"{rep_name} - {rep_rank}")
+
+    if (
+        any(isinstance(x, dict) and x.get("p") for x in sourcemore)
+        or 3 in source_codes
+        or name.startswith("Premier ")
+        or re.search(r"\b(Marshal's|General's|Warlord's|Grand Marshal|High Warlord)\b", name)
+    ):
+        return ("pvp", "Honor Vendor", "PvP Honor Vendor")
+
+    first_sm = next((x for x in sourcemore if isinstance(x, dict)), {})
+    sm_name = str(first_sm.get("n") or "").strip()
+    sm_zone = first_sm.get("z")
+    sm_cat = first_sm.get("c")
+    sm_skill = first_sm.get("s")
+    sm_type = first_sm.get("t")
+
+    # Crafted (source code 1 or spell entity t=6 / profession skill id)
+    if 1 in source_codes or sm_type == 6 or sm_skill in WOWHEAD_PROFESSION_SKILLS:
+        prof = WOWHEAD_PROFESSION_SKILLS.get(sm_skill) or "Profession"
+        return ("crafting", f"Crafting ({prof})", prof)
+
+    # Quest reward (source code 4 or quest entity t=5)
+    if 4 in source_codes or sm_type == 5:
+        zone_id = sm_zone or sm_cat
+        zone = WOWHEAD_DUNGEON_ZONES.get(zone_id) or WOWHEAD_WORLD_ZONES.get(zone_id)
+        loc = f"Quest — {zone}" if zone else "Quest"
+        by = f"Quest: {sm_name}" if sm_name else (f"Quest ({zone})" if zone else "Quest Reward")
+        return ("quest", loc, by)
+
+    # Vendor (source code 5)
+    if 5 in source_codes:
+        if sm_name == "Pix Xizzix":
+            return ("vendor", "Pix Xizzix (Tarnished Undermine Real)", "Pix Xizzix (Booty Bay)")
+        zone = WOWHEAD_WORLD_ZONES.get(sm_zone) or WOWHEAD_DUNGEON_ZONES.get(sm_zone)
+        loc = f"Vendor — {zone}" if zone else "Vendor"
+        return ("vendor", loc, sm_name or "Vendor")
+
+    # Drop (source code 2)
+    if 2 in source_codes or sm_zone in WOWHEAD_DUNGEON_ZONES:
+        if sm_zone in WOWHEAD_DUNGEON_ZONES:
+            dung = WOWHEAD_DUNGEON_ZONES[sm_zone]
+            return ("dungeon", dung, sm_name or dung)
+        if sm_zone in WOWHEAD_WORLD_ZONES:
+            zone = WOWHEAD_WORLD_ZONES[sm_zone]
+            return ("world", zone, sm_name or f"{zone} Drop")
+        if bind == "boe":
+            return ("world", "World Drop / BoE", "World drop / Crafted (BoE)")
+        return ("world", "World Drop", sm_name or "World Drop")
+
+    if bind == "boe":
+        return ("world", "World Drop / BoE", "World drop / Crafted (BoE)")
+
+    return ("world", "Unknown Source", "See Wowhead")
+
+
 def fetch_missing_xml_items(wow_ids: list, xml_cache: dict, url_cache=None) -> dict:
-    to_fetch = [wid for wid in sorted(set(wow_ids)) if str(wid) not in xml_cache]
+    to_fetch = [
+        wid for wid in sorted(set(wow_ids))
+        if str(wid) not in xml_cache
+        or (xml_cache.get(str(wid)) or {}).get("schemaVersion", 0) < XML_SCHEMA_VERSION
+    ]
     if not to_fetch:
         return xml_cache
 
@@ -953,16 +1121,31 @@ def make_item_from_xml(wid: int, xml_meta: dict, wh_item_meta: dict, wh_source_h
         item_id = f"{base_slug}_{wid}"
     unique_ids_by_slug[item_id] = wid
 
-    location = xml_meta.get("location") or "WoW: Forever"
+    location = xml_meta.get("location") or "Unknown Source"
     dropped_by = xml_meta.get("droppedBy") or "See Wowhead"
-    source_type = xml_meta.get("sourceType") or "dungeon"
+    source_type = xml_meta.get("sourceType") or "world"
     if wh_source_hint and dropped_by == "See Wowhead":
-        hint_clean = re.sub(r"^[\s:\-()]+|[\s:\-()]+$", "", wh_source_hint)
-        if hint_clean and len(hint_clean) >= 3:
+        hint_clean = re.sub(r"^[\s,:;()/\-]+|[\s,:;()/\-]+$", "", wh_source_hint)
+        # Ignore broken scrape fragments like ", : Requires Honored, / ( )" or bare "Exalted with"
+        noisy_hint = (
+            not hint_clean
+            or len(hint_clean) < 3
+            or hint_clean.lower() in ("exalted", "exalted with", "revered", "revered with", "honored", "honored with", "friendly")
+            or hint_clean.count(",") >= 2 and "requires" in hint_clean.lower()
+        )
+        if not noisy_hint:
+            dung_match = next(
+                (d for d in WOWHEAD_DUNGEON_ZONES.values() if d.lower() == hint_clean.lower()),
+                None,
+            )
             if re.fullmatch(r"\d+", hint_clean):
                 source_type = "vendor"
                 location = f"Pix Xizzix ({hint_clean} Tarnished Undermine Real)"
                 dropped_by = "Pix Xizzix (STV)"
+            elif dung_match:
+                source_type = "dungeon"
+                location = dung_match
+                dropped_by = dung_match
             elif "leatherworking" in hint_clean.lower() or "tailoring" in hint_clean.lower() or "blacksmithing" in hint_clean.lower():
                 source_type = "crafting"
                 location = f"Crafting ({hint_clean})"
@@ -1114,6 +1297,7 @@ def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict,
         if item_id in unique_ids_by_slug:
             item_id = f"{key}_forever"
         unique_ids_by_slug[item_id] = None
+        st_f, loc_f, by_f = _infer_named_forever_source(name)
         obj = {
             "id": item_id,
             "wowId": None,
@@ -1124,9 +1308,9 @@ def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict,
             "ilvl": None,
             "bind": "",
             "stats": "",
-            "sourceType": "dungeon",
-            "location": "WoW: Forever",
-            "droppedBy": "Forever item (no fixed id yet)",
+            "sourceType": st_f,
+            "location": loc_f,
+            "droppedBy": by_f,
             "note": note,
         }
         items_by_id[obj["id"]] = obj
@@ -1942,24 +2126,32 @@ def main():
         planner_data, bis_lists_data, sorted(work), deep_parsed, weights, bonuses_by_spec,
         STALE_CLASSIC_T05_IDS, TWIN_OF, infer_tier, day, source_rows, previous_items,
     )
-    # Enrich any blank-slot items that have a wowId (e.g. Endgame Tools additions) via Wowhead Forever XML
-    blank_slot_wids = sorted({
+    # Enrich any blank-slot or missing-source items that have a wowId via Wowhead Forever XML
+    enrich_wids = sorted({
         int(it["wowId"])
         for it in planner_data["items"].values()
-        if it.get("wowId") and (not (it.get("slot") or "").strip() or it.get("armorType") == "Item" and not it.get("ilvl"))
+        if it.get("wowId") and (
+            not (it.get("slot") or "").strip()
+            or (it.get("armorType") == "Item" and not it.get("ilvl"))
+            or _needs_source_enrichment(it)
+            or int(it["wowId"]) in KNOWN_XML_ITEM_SOURCES
+        )
     })
-    if blank_slot_wids:
+    if enrich_wids:
         if not args.offline:
-            print(f"Enriching {len(blank_slot_wids)} blank-slot Forever items via Wowhead XML...", file=sys.stderr)
-            fetch_missing_xml_items(blank_slot_wids, xml_cache, url_cache=url_cache)
+            print(f"Enriching {len(enrich_wids)} Forever items (slots/sources) via Wowhead XML...", file=sys.stderr)
+            fetch_missing_xml_items(enrich_wids, xml_cache, url_cache=url_cache)
             if cache_dir:
                 (cache_dir / "wowhead-xml.json").write_text(json.dumps(xml_cache), "utf-8")
         enriched_any = False
         for it in planner_data["items"].values():
             wid = it.get("wowId")
-            if not wid or int(wid) not in blank_slot_wids:
+            if not wid or int(wid) not in enrich_wids:
                 continue
             xm = xml_cache.get(str(int(wid))) or {}
+            if not xm and int(wid) in KNOWN_XML_ITEM_SOURCES:
+                st_k, loc_k, by_k = KNOWN_XML_ITEM_SOURCES[int(wid)]
+                xm = {"sourceType": st_k, "location": loc_k, "droppedBy": by_k}
             if not xm:
                 continue
             if xm.get("slot") and not (it.get("slot") or "").strip():
@@ -1973,13 +2165,19 @@ def main():
                 it["quality"] = xm["quality"]
             if xm.get("bind") and not it.get("bind"):
                 it["bind"] = xm["bind"]
-            if xm.get("stats"):
+            if xm.get("stats") and not (it.get("stats") or "").strip():
                 it["stats"] = xm["stats"]
                 enriched_any = True
-            if xm.get("location") and it.get("location") == "WoW: Forever":
-                it["location"] = xm["location"]
-                it["sourceType"] = xm.get("sourceType") or it.get("sourceType")
-                it["droppedBy"] = xm.get("droppedBy") or it.get("droppedBy")
+            if xm.get("location") and (_needs_source_enrichment(it) or int(wid) in KNOWN_XML_ITEM_SOURCES):
+                if (
+                    it.get("location") != xm["location"]
+                    or it.get("sourceType") != (xm.get("sourceType") or it.get("sourceType"))
+                    or it.get("droppedBy") != (xm.get("droppedBy") or it.get("droppedBy"))
+                ):
+                    it["location"] = xm["location"]
+                    it["sourceType"] = xm.get("sourceType") or it.get("sourceType")
+                    it["droppedBy"] = xm.get("droppedBy") or it.get("droppedBy")
+                    enriched_any = True
             fac = determine_faction(it, xm)
             if fac:
                 it["faction"] = fac
@@ -1989,6 +2187,13 @@ def main():
                 planner_data, bis_lists_data, sorted(work), {}, weights, bonuses_by_spec,
                 STALE_CLASSIC_T05_IDS, TWIN_OF, infer_tier, day, source_rows, previous_items,
             )
+    # Clean up any id-less Forever items still carrying the old "WoW: Forever" fallback
+    for it in planner_data["items"].values():
+        if not it.get("wowId") and it.get("location") == "WoW: Forever":
+            st_f, loc_f, by_f = _infer_named_forever_source(it.get("name") or "")
+            it["sourceType"] = st_f
+            it["location"] = loc_f
+            it["droppedBy"] = by_f
     if prev_planner and work != set(WOWTBC_SPECS):
         for spec in WOWTBC_SPECS:
             if spec in work or spec not in prev_planner.get("bisLists", {}):
