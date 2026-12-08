@@ -1,10 +1,10 @@
 {
   "source": "https://wowtbc.gg/warcraftforever/bis-list/",
   "secondarySource": "https://www.wowhead.com/forever/guides/classes",
-  "scrapedAt": "2026-12-08T01:04:08Z",
-  "wowheadScrapedAt": "2026-12-08T01:04:09Z",
+  "scrapedAt": "2026-12-08T12:30:53Z",
+  "wowheadScrapedAt": "2026-12-08T12:30:53Z",
   "phase": "pre-raid",
-  "sources": [{"name": "wowtbc.gg", "url": "https://wowtbc.gg/warcraftforever/bis-list/", "readOn": "2026-12-05"}, {"name": "Wowhead Forever", "url": "https://www.wowhead.com/forever/guides/classes", "readOn": "2026-12-08"}, {"name": "Swing Timer stat weights", "url": "https://swingtimer.com/data/answers/stat-weights.json", "readOn": "2026-12-05", "computed": "2026-12-03"}, {"name": "Endgame Tools", "url": "https://endgametools.com/en/wow-forever/bis", "readOn": "2026-12-08"}, {"name": "ForeverDB sets", "url": "https://foreverdb.net/sets", "readOn": "2026-12-08"}, {"name": "ForeverDB news", "url": "https://foreverdb.net/news", "readOn": "2026-12-08"}, {"name": "Icy Veins Forever", "url": "https://www.icy-veins.com/wow-forever", "readOn": "2026-12-08", "readable": false}],
+  "sources": [{"name": "wowtbc.gg", "url": "https://wowtbc.gg/warcraftforever/bis-list/", "readOn": "2026-12-08"}, {"name": "Wowhead Forever", "url": "https://www.wowhead.com/forever/guides/classes", "readOn": "2026-12-08"}, {"name": "Swing Timer stat weights", "url": "https://swingtimer.com/data/answers/stat-weights.json", "readOn": "2026-12-05", "computed": "2026-12-03"}, {"name": "Endgame Tools", "url": "https://endgametools.com/en/wow-forever/bis", "readOn": "2026-12-08"}, {"name": "ForeverDB sets", "url": "https://foreverdb.net/sets", "readOn": "2026-12-08"}, {"name": "ForeverDB news", "url": "https://foreverdb.net/news", "readOn": "2026-12-08"}, {"name": "Icy Veins Forever", "url": "https://www.icy-veins.com/wow-forever", "readOn": "2026-12-08", "readable": false}],
   "scoring": "PvE-focused stat-weights where published; PvP/BG kept as optional alternatives",
   "specs": {
     "druid:balance": { "name": "Balance", "url": "https://wowtbc.gg/warcraftforever/bis-list/balance-druid/", "slots": {
