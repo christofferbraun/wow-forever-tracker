@@ -49,6 +49,7 @@ SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
 ROOT = SCRIPT_DIR.parent
 PLANNER_OUT = ROOT / "public" / "planner-data.json"
 BIS_LISTS_OUT = ROOT / "src" / "bis-lists.json"
+RAID_PREVIEW_PATH = ROOT / "public" / "raid-loot-preview.json"
 STATE_PATH = ROOT / "data" / "bis-source-state.json"
 USER_AGENT = "Mozilla/5.0 (compatible; WoWForeverBisUpdater/1.0)"
 # Distinct status for ` --changed-only` when every checked source is unchanged.
@@ -696,6 +697,35 @@ def _wowtbc_spec_from_page(spec_key, slug, display_name, pc):
         "url": f"https://wowtbc.gg/warcraftforever/bis-list/{slug}/",
         "slots": norm_slots,
     }
+    extra_phases = {}
+    for pkey, pval in bl.items():
+        if pkey == "pre-raid" or not isinstance(pval, dict):
+            continue
+        pgear = pval.get("gear") or {}
+        phase_slots = {}
+        for raw_slot, entries in pgear.items():
+            slot_id = normalize_wowtbc_slot(raw_slot)
+            if slot_id not in SLOT_ORDER or not isinstance(entries, list):
+                continue
+            p_opts = []
+            for idx, entry in enumerate(entries):
+                if not isinstance(entry, dict) or not (entry.get("name") or entry.get("id")):
+                    continue
+                ename = (entry.get("name") or "").strip()
+                if not ename and entry.get("id") and int(entry["id"]) in gear:
+                    ename = (gear[int(entry["id"])].get("name") or "").strip()
+                if ename:
+                    p_opts.append({
+                        "name": ename,
+                        "isBis": (idx == 0 and not entry.get("alternative")),
+                        "rank": idx + 1,
+                    })
+            if p_opts:
+                phase_slots[slot_id] = p_opts
+        if phase_slots:
+            extra_phases[pkey] = phase_slots
+    if extra_phases:
+        spec["extraPhases"] = extra_phases
     return spec, gear, enchants
 
 
@@ -1705,6 +1735,101 @@ def format_bis_lists_json(out: dict) -> str:
     )
 
 
+def _norm_item_name(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", (name or "").lower())
+
+
+def _load_raid_preview_names() -> set:
+    if not RAID_PREVIEW_PATH.exists():
+        return set()
+    try:
+        preview = json.loads(RAID_PREVIEW_PATH.read_text("utf-8"))
+    except Exception:
+        return set()
+    names = set()
+    for s in preview.get("tierSets") or []:
+        for it in s.get("items") or []:
+            n = _norm_item_name(it.get("name"))
+            if n:
+                names.add(n)
+    for key in ("offsetArmor", "weapons", "jewelry"):
+        for it in preview.get(key) or []:
+            n = _norm_item_name(it.get("name"))
+            if n:
+                names.add(n)
+    return names
+
+
+def compute_raid_guide_status(planner_data: dict, wowtbc_raw: dict):
+    """Detect non-pre-raid wowtbc.gg phases and cross-reference raid preview items against live guides."""
+    preview_names = _load_raid_preview_names()
+    detected_phases = set()
+    matches = {}
+    matched_specs = set()
+    seen = set()
+
+    def record(norm_name, entry):
+        key = (norm_name, entry["spec"], entry["slot"], entry["phase"])
+        if key in seen:
+            return
+        seen.add(key)
+        matches.setdefault(norm_name, []).append(entry)
+        matched_specs.add(entry["spec"])
+
+    # 1. Scan active merged bisLists (wowtbc.gg + Wowhead + Endgame Tools)
+    items = planner_data.get("items") or {}
+    active_phase = (planner_data.get("meta") or {}).get("phase") or "pre-raid"
+    for spec_key, slots in (planner_data.get("bisLists") or {}).items():
+        for slot_id, sdef in slots.items():
+            for idx, opt in enumerate(sdef.get("options") or []):
+                it = items.get(opt.get("itemId")) or {}
+                norm = _norm_item_name(it.get("name"))
+                if not norm or norm not in preview_names:
+                    continue
+                src = "Wowhead" if opt.get("wowheadBis") else (it.get("sources") or [{}])[0].get("name") or "BiS Guide"
+                record(norm, {
+                    "spec": spec_key,
+                    "slot": slot_id,
+                    "rank": idx + 1,
+                    "isBis": idx == 0 or opt.get("tier") == "bis",
+                    "phase": active_phase,
+                    "source": src,
+                })
+
+    # 2. Scan any extra non-pre-raid phases published on wowtbc.gg
+    for spec_key, sdata in (wowtbc_raw.get("specs") or {}).items():
+        for pkey, pslots in (sdata.get("extraPhases") or {}).items():
+            detected_phases.add(pkey)
+            for slot_id, opts in pslots.items():
+                for opt in opts:
+                    norm = _norm_item_name(opt.get("name"))
+                    if not norm or norm not in preview_names:
+                        continue
+                    record(norm, {
+                        "spec": spec_key,
+                        "slot": slot_id,
+                        "rank": opt.get("rank") or 1,
+                        "isBis": bool(opt.get("isBis")),
+                        "phase": pkey,
+                        "source": "wowtbc.gg",
+                    })
+
+    ordered_phases = ["pre-raid"] + sorted(detected_phases)
+    if not detected_phases and not matches:
+        return ordered_phases, None
+
+    for norm in matches:
+        matches[norm].sort(key=lambda e: (0 if e["isBis"] else 1, e["rank"], e["spec"], e["slot"]))
+
+    status = {
+        "detectedPhases": sorted(detected_phases),
+        "matchedItemCount": len(matches),
+        "matchedSpecCount": len(matched_specs),
+        "matches": {k: matches[k] for k in sorted(matches)},
+    }
+    return ordered_phases, status
+
+
 def _load_json(path):
     if not path.exists():
         return None
@@ -2276,6 +2401,12 @@ def main():
     planner_data["meta"]["conflicts"] = (prior_conflicts + conflicts)[:40]
     planner_data["meta"]["itemCount"] = len(planner_data["items"])
     planner_data["meta"]["specCount"] = len(planner_data["bisLists"])
+    avail_phases, raid_status = compute_raid_guide_status(planner_data, wowtbc_raw)
+    planner_data["meta"]["availablePhases"] = avail_phases
+    if raid_status:
+        planner_data["meta"]["raidGuideStatus"] = raid_status
+    else:
+        planner_data["meta"].pop("raidGuideStatus", None)
     bis_lists_data["sources"] = family
     bis_lists_data["scoring"] = "PvE-focused stat-weights where published; PvP/BG kept as optional alternatives"
     validation = bis_daily.validate_catalogs(planner_data, bis_lists_data, prev_planner)
@@ -2305,6 +2436,8 @@ def main():
         "httpRequests": _wh_mod.http_count(),
         "seconds": round(time.time() - started, 2),
         "deep": deep,
+        "raidPhasesDetected": (raid_status or {}).get("detectedPhases", []),
+        "raidPreviewMatches": (raid_status or {}).get("matchedItemCount", 0),
         "weights": {spec: {"variant": row["variant"], "engine": row["engine"], "reference": row["reference"]} for spec, row in weights.items()},
     }
     print(

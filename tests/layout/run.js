@@ -62,7 +62,7 @@ const CHROME_ARGS = [
 const VIEWPORTS = [
   [390, 844], [768, 1024], [900, 900], [1024, 768], [1100, 800], [1200, 800], [1300, 800], [1500, 900], [1915, 937], [1920, 1080],
 ];
-const TABS = ['roster', 'activity', 'stats', 'gear', 'planning', 'shame', 'milestones'];
+const TABS = ['roster', 'activity', 'stats', 'gear', 'planning', 'preview', 'shame', 'milestones'];
 // Windows where the wide layout's side panels must fit without scrolling.
 const NO_SCROLL = new Set(['1920x1080', '1915x937']);
 const ROW_TOLERANCE = 2;
@@ -243,6 +243,7 @@ async function settle(page, view) {
   }, null, { timeout: 15_000 }).catch(() => {});
   if (view === 'roster') await page.waitForSelector('#rows .row', { timeout: 10_000 }).catch(() => {});
   if (view === 'planning') await page.waitForSelector('#pl-body:not([hidden])', { timeout: 10_000 }).catch(() => {});
+  if (view === 'preview') await page.waitForSelector('#pv-body:not([hidden])', { timeout: 10_000 }).catch(() => {});
   await page.waitForSelector('#raid-card:not([hidden])', { timeout: 5_000 }).catch(() => {});
   await page.evaluate(() => document.fonts && document.fonts.ready).catch(() => {});
   await page.evaluate(() => window.scrollTo(0, 0)).catch(() => {});

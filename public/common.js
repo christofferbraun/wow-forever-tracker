@@ -76,7 +76,7 @@ window.WF = (() => {
   // data, prefetch on hover). Timed polls pass { fresh: true } so they always ask the server, and
   // any write (non-GET) clears the cache. Admin endpoints are never cached.
   const CACHE_MS = 15_000;
-  const CACHEABLE = /^\/(api\/(players|gear|stats|planning|activity\?[^/]*)|planner-data\.json)$/;
+  const CACHEABLE = /^\/(api\/(players|gear|stats|planning|activity\?[^/]*)|planner-data\.json|raid-loot-preview\.json)$/;
   const cache = new Map(); // url -> { at, done, promise: Promise<{ ok, status, text }> }
 
   function request(url, opts) {

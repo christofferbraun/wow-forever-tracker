@@ -474,7 +474,7 @@ function requiredElements({ page, wide }) {
     out.push({ check: 'required', msg: `${label} (${sel}) ${why}` });
   };
 
-  const publicPage = /^(roster|activity|stats|gear|planning|shame|milestones|signed-in-roster|signed-in-profile|talents-dual|talents-single)$/.test(page);
+  const publicPage = /^(roster|activity|stats|gear|planning|preview|shame|milestones|signed-in-roster|signed-in-profile|talents-dual|talents-single)$/.test(page);
   if (publicPage) {
     need('Updated pill', '#poll-status', { viewport: true });
     need('sign-in button', '#acct .acct-btn', { viewport: true });
@@ -509,6 +509,11 @@ function requiredElements({ page, wide }) {
     need('most wanted', '#wanted-card');
   }
   if (page === 'planning') need('Planning tab body', '#pl-body');
+  if (page === 'preview') {
+    need('Preview class tabs', '#pv-classes .pv-class-tab');
+    need('Preview raid gear body', '#pv-body');
+    need('Preview tier sets', '#pv-content .pv-set-card');
+  }
   if (page === 'signed-in-profile') need('profile characters', '#profile-card .pf-row');
   if (page === 'talents-dual' || page === 'talents-single') need('talent trees', '.cp-body .tt-tree');
   if (page === 'admin') {
