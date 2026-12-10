@@ -1,0 +1,3629 @@
+{
+  "meta": {
+    "title": "WoW Forever — Raid Loot Guide",
+    "sourceName": "rothirr.com/forever/raidloot",
+    "sourceUrl": "https://rothirr.com/forever/raidloot/",
+    "totalItems": 280,
+    "defaults": "Unless noted, all items are Epic, Bind on Pickup (BoP), and Require Level 60.",
+    "shorthand": [
+      [
+        "Str",
+        "Strength"
+      ],
+      [
+        "Agi",
+        "Agility"
+      ],
+      [
+        "Sta",
+        "Stamina"
+      ],
+      [
+        "Int",
+        "Intellect"
+      ],
+      [
+        "Spi",
+        "Spirit"
+      ],
+      [
+        "Def",
+        "Defense"
+      ],
+      [
+        "SP",
+        "Spell Power (dmg & healing)"
+      ],
+      [
+        "Heal/Dmg",
+        "Healing & spell damage"
+      ],
+      [
+        "MP5 / HP5",
+        "Mana / Health per 5 sec"
+      ],
+      [
+        "Pen",
+        "Magical Resistance pierced"
+      ],
+      [
+        "Haste",
+        "Attack & casting speed"
+      ],
+      [
+        "-X% D/P",
+        "Reduces chance to be Dodged or Parried"
+      ]
+    ]
+  },
+  "raidTiers": [
+    {
+      "id": "t1-launch",
+      "order": 1,
+      "label": "Tier 1 · Launch Raids",
+      "shortLabel": "T1 · Launch",
+      "patch": "Dec 2026",
+      "raids": [
+        "The Barrow Deeps (10)",
+        "Hyjal Summit (20)",
+        "Onyxia’s Lair (40)"
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "id": "warrior",
+      "name": "Warrior",
+      "classId": 1,
+      "primaryArmor": "Plate",
+      "wearableArmor": [
+        "Plate",
+        "Mail",
+        "Leather",
+        "Cloth"
+      ],
+      "weapons": [
+        "2H Mace",
+        "2H Axe",
+        "2H Sword",
+        "Polearm",
+        "Staff",
+        "1H Mace",
+        "1H Axe",
+        "1H Sword",
+        "1H Fist",
+        "MH Fist",
+        "MH Dagger",
+        "MH Sword",
+        "MH Mace",
+        "Shield",
+        "Bow",
+        "Thrown"
+      ]
+    },
+    {
+      "id": "paladin",
+      "name": "Paladin",
+      "classId": 2,
+      "primaryArmor": "Plate",
+      "wearableArmor": [
+        "Plate",
+        "Mail",
+        "Leather",
+        "Cloth"
+      ],
+      "weapons": [
+        "2H Mace",
+        "2H Axe",
+        "2H Sword",
+        "Polearm",
+        "1H Mace",
+        "1H Axe",
+        "1H Sword",
+        "MH Sword",
+        "MH Mace",
+        "Shield"
+      ]
+    },
+    {
+      "id": "hunter",
+      "name": "Hunter",
+      "classId": 3,
+      "primaryArmor": "Mail",
+      "wearableArmor": [
+        "Mail",
+        "Leather",
+        "Cloth"
+      ],
+      "weapons": [
+        "2H Axe",
+        "2H Sword",
+        "Polearm",
+        "Staff",
+        "1H Axe",
+        "1H Sword",
+        "1H Fist",
+        "MH Fist",
+        "MH Dagger",
+        "MH Sword",
+        "Bow",
+        "Thrown"
+      ]
+    },
+    {
+      "id": "rogue",
+      "name": "Rogue",
+      "classId": 4,
+      "primaryArmor": "Leather",
+      "wearableArmor": [
+        "Leather",
+        "Cloth"
+      ],
+      "weapons": [
+        "1H Mace",
+        "1H Sword",
+        "1H Fist",
+        "MH Fist",
+        "MH Dagger",
+        "MH Sword",
+        "MH Mace",
+        "Bow",
+        "Thrown"
+      ]
+    },
+    {
+      "id": "priest",
+      "name": "Priest",
+      "classId": 5,
+      "primaryArmor": "Cloth",
+      "wearableArmor": [
+        "Cloth"
+      ],
+      "weapons": [
+        "Staff",
+        "1H Mace",
+        "MH Mace",
+        "MH Dagger",
+        "Wand"
+      ]
+    },
+    {
+      "id": "shaman",
+      "name": "Shaman",
+      "classId": 7,
+      "primaryArmor": "Mail",
+      "wearableArmor": [
+        "Mail",
+        "Leather",
+        "Cloth"
+      ],
+      "weapons": [
+        "2H Mace",
+        "2H Axe",
+        "Staff",
+        "1H Mace",
+        "1H Axe",
+        "1H Fist",
+        "MH Fist",
+        "MH Dagger",
+        "MH Mace",
+        "Shield",
+        "Totem"
+      ]
+    },
+    {
+      "id": "mage",
+      "name": "Mage",
+      "classId": 8,
+      "primaryArmor": "Cloth",
+      "wearableArmor": [
+        "Cloth"
+      ],
+      "weapons": [
+        "Staff",
+        "1H Sword",
+        "MH Sword",
+        "MH Dagger",
+        "Wand"
+      ]
+    },
+    {
+      "id": "warlock",
+      "name": "Warlock",
+      "classId": 9,
+      "primaryArmor": "Cloth",
+      "wearableArmor": [
+        "Cloth"
+      ],
+      "weapons": [
+        "Staff",
+        "1H Sword",
+        "MH Sword",
+        "MH Dagger",
+        "Wand"
+      ]
+    },
+    {
+      "id": "druid",
+      "name": "Druid",
+      "classId": 11,
+      "primaryArmor": "Leather",
+      "wearableArmor": [
+        "Leather",
+        "Cloth"
+      ],
+      "weapons": [
+        "2H Mace",
+        "Staff",
+        "1H Mace",
+        "MH Mace",
+        "1H Fist",
+        "MH Fist",
+        "MH Dagger"
+      ]
+    }
+  ],
+  "tierSets": [
+    {
+      "className": "Warrior",
+      "name": "Battlegear of Glory",
+      "spec": "DPS",
+      "armorType": "Plate",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "text": "+1% attack speed and casting speed."
+        },
+        {
+          "pieces": 3,
+          "text": "Reduces the cooldown of Intimidating Shout by 30 sec."
+        },
+        {
+          "pieces": 4,
+          "text": "+24 Attack Power, and +36 Attack Power against Humanoids."
+        },
+        {
+          "pieces": 5,
+          "text": "Reduces the cooldown of Bloodrage by 30 sec."
+        }
+      ],
+      "items": [
+        {
+          "slot": "Head",
+          "name": "Helm of Glory",
+          "armor": "599",
+          "stats": "+29 Str, +20 Sta",
+          "resist": "+10 Nature",
+          "effects": "+1.0% Crit · +1.0% Haste",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Shoulder",
+          "name": "Shoulders of Glory",
+          "armor": "553",
+          "stats": "+18 Str, +12 Agi, +18 Sta",
+          "resist": "+7 Nature",
+          "effects": "-1.0% D/P",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Chest",
+          "name": "Breastplate of Glory",
+          "armor": "738",
+          "stats": "+20 Str, +21 Sta",
+          "resist": "+10 Nature",
+          "effects": "+1.7% Hit · -1.6% D/P",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Hands",
+          "name": "Gauntlets of Glory",
+          "armor": "461",
+          "stats": "+16 Str, +13 Agi, +16 Sta",
+          "resist": "+7 Nature",
+          "effects": "-1.2% D/P",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Legs",
+          "name": "Legplates of Glory",
+          "armor": "646",
+          "stats": "+24 Str, +16 Agi, +25 Sta",
+          "resist": "+10 Nature",
+          "effects": "+1.0% Hit",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Feet",
+          "name": "Greaves of Glory",
+          "armor": "507",
+          "stats": "+23 Str, +15 Sta",
+          "resist": "+7 Nature",
+          "effects": "+1.0% Crit",
+          "flags": [],
+          "raidTier": "t1-launch"
+        }
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "className": "Warrior",
+      "name": "Battleplate of Glory",
+      "spec": "Tank",
+      "armorType": "Plate",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "text": "+7 Defense."
+        },
+        {
+          "pieces": 3,
+          "text": "Reduces the cooldown of Challenging Shout by 300 sec."
+        },
+        {
+          "pieces": 4,
+          "text": "Reduces the chance for melee attacks to be Dodged or Parried by 1.2%."
+        },
+        {
+          "pieces": 5,
+          "text": "Reduces the cooldown of Last Stand by 60 sec."
+        }
+      ],
+      "items": [
+        {
+          "slot": "Head",
+          "name": "Greathelm of Glory",
+          "armor": "599",
+          "stats": "+16 Str, +31 Sta",
+          "resist": "+10 Nature",
+          "effects": "+11 Def · -1.2% D/P",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Shoulder",
+          "name": "Pauldrons of Glory",
+          "armor": "553",
+          "stats": "+14 Str, +23 Sta",
+          "resist": "+7 Nature",
+          "effects": "+8 Def · -1.0% D/P",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Chest",
+          "name": "Chestguard of Glory",
+          "armor": "738",
+          "stats": "+19 Str, +7 Agi, +29 Sta",
+          "resist": "+10 Nature",
+          "effects": "+9 Def · +1.0% Hit",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Hands",
+          "name": "Handguards of Glory",
+          "armor": "461",
+          "stats": "+16 Str, +7 Agi, +22 Sta",
+          "resist": "+7 Nature",
+          "effects": "+9 Def",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Legs",
+          "name": "Legguards of Glory",
+          "armor": "646",
+          "stats": "+20 Str, +21 Sta",
+          "resist": "+10 Nature",
+          "effects": "+12 Def · +1.0% Parry",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Feet",
+          "name": "Sabatons of Glory",
+          "armor": "507",
+          "stats": "+14 Str, +22 Sta",
+          "resist": "+7 Nature",
+          "effects": "+9 Def · -0.8% D/P",
+          "flags": [],
+          "raidTier": "t1-launch"
+        }
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "className": "Paladin",
+      "name": "Justice Battlegear",
+      "spec": "Retribution",
+      "armorType": "Plate",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "text": "+1% attack speed and casting speed."
+        },
+        {
+          "pieces": 3,
+          "text": "Reduces the cooldown of Hammer of Justice by 5 sec."
+        },
+        {
+          "pieces": 4,
+          "text": "+24 Attack Power, and +36 Attack Power against Undead."
+        },
+        {
+          "pieces": 5,
+          "text": "Reduces the cooldown of Judgement by 0.5 sec."
+        }
+      ],
+      "items": [
+        {
+          "slot": "Head",
+          "name": "Justice Crown",
+          "armor": "599",
+          "stats": "+21 Str, +17 Sta, +20 Int",
+          "resist": "+10 Nature",
+          "effects": "+19 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Shoulder",
+          "name": "Justice Spaulders",
+          "armor": "553",
+          "stats": "+16 Str, +12 Sta, +12 Int",
+          "resist": "+7 Nature",
+          "effects": "+1.0% Hit · +11 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Chest",
+          "name": "Justice Breastplate",
+          "armor": "738",
+          "stats": "+17 Str, +20 Sta, +16 Int",
+          "resist": "+10 Nature",
+          "effects": "-1.5% D/P · +14 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Hands",
+          "name": "Justice Gauntlets",
+          "armor": "461",
+          "stats": "+13 Str, +16 Sta, +12 Int",
+          "resist": "+7 Nature",
+          "effects": "+1.0% Hit · +14 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Legs",
+          "name": "Justice Leggings",
+          "armor": "646",
+          "stats": "+19 Str, +20 Sta, +19 Int",
+          "resist": "+10 Nature",
+          "effects": "+1.0% Crit · +9 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Feet",
+          "name": "Justice Greaves",
+          "armor": "507",
+          "stats": "+16 Str, +11 Sta, +10 Int",
+          "resist": "+7 Nature",
+          "effects": "+1.0% Crit · +13 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        }
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "className": "Paladin",
+      "name": "Justice Battleplate",
+      "spec": "Protection",
+      "armorType": "Plate",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "text": "+7 Defense."
+        },
+        {
+          "pieces": 3,
+          "text": "Reduces the cast time on Turn Undead by 1.5 sec."
+        },
+        {
+          "pieces": 4,
+          "text": "Reduces the chance for melee attacks to be Dodged or Parried by 1.2%."
+        },
+        {
+          "pieces": 5,
+          "text": "Reduces the duration of Forbearance any time you gain it by 10.0 sec."
+        }
+      ],
+      "items": [
+        {
+          "slot": "Head",
+          "name": "Justice Greathelm",
+          "armor": "599",
+          "stats": "+27 Sta, +20 Int",
+          "resist": "+10 Nature",
+          "effects": "+7 Def · +2.0% Block · +20 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Shoulder",
+          "name": "Justice Pauldrons",
+          "armor": "553",
+          "stats": "+21 Sta, +15 Int",
+          "resist": "+7 Nature",
+          "effects": "+5 Def · +11 SP · +12 Block Value",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Chest",
+          "name": "Justice Chestguard",
+          "armor": "738",
+          "stats": "+27 Sta, +19 Int",
+          "resist": "+10 Nature",
+          "effects": "+7 Def · +2.0% Block · +15 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Hands",
+          "name": "Justice Handguards",
+          "armor": "461",
+          "stats": "+19 Sta, +14 Int",
+          "resist": "+7 Nature",
+          "effects": "+5 Def · +20 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Legs",
+          "name": "Justice Legguards",
+          "armor": "646",
+          "stats": "+25 Sta, +22 Int",
+          "resist": "+10 Nature",
+          "effects": "+7 Def · +1.3% Hit · +12 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Feet",
+          "name": "Justice Sabatons",
+          "armor": "507",
+          "stats": "+21 Sta, +15 Int",
+          "resist": "+7 Nature",
+          "effects": "+5 Def · -0.8% D/P · +11 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        }
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "className": "Paladin",
+      "name": "Justice Armor",
+      "spec": "Holy",
+      "armorType": "Plate",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "text": "+10 Spirit."
+        },
+        {
+          "pieces": 3,
+          "text": "Reduces the cooldown of Blessing of Protection by 30 sec."
+        },
+        {
+          "pieces": 4,
+          "text": "+26 Healing / +9 Spell Damage."
+        },
+        {
+          "pieces": 5,
+          "text": "Reduces the cooldown of Holy Shock by 1 sec."
+        }
+      ],
+      "items": [
+        {
+          "slot": "Head",
+          "name": "Justice Headpiece",
+          "armor": "599",
+          "stats": "+21 Sta, +20 Int, +14 Spi",
+          "resist": "+10 Nature",
+          "effects": "+40 Heal / +13 Dmg",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Shoulder",
+          "name": "Justice Epaulets",
+          "armor": "553",
+          "stats": "+16 Sta, +11 Int, +10 Spi",
+          "resist": "+7 Nature",
+          "effects": "+1.0% Crit · +22 Heal / +7 Dmg",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Chest",
+          "name": "Justice Tunic",
+          "armor": "738",
+          "stats": "+20 Sta, +21 Int",
+          "resist": "+10 Nature",
+          "effects": "+1.0% Crit · +35 Heal / +12 Dmg",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Hands",
+          "name": "Justice Gloves",
+          "armor": "461",
+          "stats": "+16 Sta, +23 Int",
+          "resist": "+7 Nature",
+          "effects": "+26 Heal / +9 Dmg",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Legs",
+          "name": "Justice Legplates",
+          "armor": "646",
+          "stats": "+20 Sta, +17 Int, +15 Spi",
+          "resist": "+10 Nature",
+          "effects": "+1.0% Crit · +33 Heal / +11 Dmg",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Feet",
+          "name": "Justice Treads",
+          "armor": "507",
+          "stats": "+16 Sta, +12 Int",
+          "resist": "+7 Nature",
+          "effects": "+1.0% Crit · +20 Heal / +7 Dmg · 5 MP5",
+          "flags": [],
+          "raidTier": "t1-launch"
+        }
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "className": "Hunter",
+      "name": "Wildstalker Armor",
+      "spec": "DPS",
+      "armorType": "Mail",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "text": "+1% attack speed and casting speed."
+        },
+        {
+          "pieces": 3,
+          "text": "Reduces the cooldown of Trap abilities by 3 sec."
+        },
+        {
+          "pieces": 4,
+          "text": "+24 Attack Power, and +36 Attack Power against Beasts."
+        },
+        {
+          "pieces": 5,
+          "text": "Reduces the cooldown of Aimed Shot, Multi-Shot, and Strider Kick by 1 sec."
+        }
+      ],
+      "items": [
+        {
+          "slot": "Head",
+          "name": "Wildstalker's Helm",
+          "armor": "338",
+          "stats": "+21 Agi, +20 Sta, +19 Int",
+          "resist": "+10 Nature",
+          "effects": "+1.0% Crit",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Shoulder",
+          "name": "Wildstalker's Spaulders",
+          "armor": "312",
+          "stats": "+24 Agi, +11 Sta, +8 Int",
+          "resist": "+7 Nature",
+          "effects": "+1.0% Crit",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Chest",
+          "name": "Wildstalker's Breastplate",
+          "armor": "416",
+          "stats": "+27 Agi, +20 Sta, +15 Int",
+          "resist": "+10 Nature",
+          "effects": "+1.0% Crit",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Hands",
+          "name": "Wildstalker's Gauntlets",
+          "armor": "260",
+          "stats": "+16 Agi, +12 Sta, +13 Int, +8 Spi",
+          "resist": "+7 Nature",
+          "effects": "+1.0% Crit",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Legs",
+          "name": "Wildstalker's Legguards",
+          "armor": "364",
+          "stats": "+21 Agi, +19 Sta, +20 Int",
+          "resist": "+10 Nature",
+          "effects": "+1.0% Crit",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Feet",
+          "name": "Wildstalker's Greaves",
+          "armor": "286",
+          "stats": "+16 Agi, +12 Sta, +11 Int, +13 Spi",
+          "resist": "+7 Nature",
+          "effects": "+1.0% Hit",
+          "flags": [],
+          "raidTier": "t1-launch"
+        }
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "className": "Rogue",
+      "name": "Grimstitch Armor",
+      "spec": "DPS",
+      "armorType": "Leather",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "text": "+1.0% Hit."
+        },
+        {
+          "pieces": 3,
+          "text": "Reduces the cooldown of Kidney Shot by 3 sec."
+        },
+        {
+          "pieces": 4,
+          "text": "+24 Attack Power, and +36 Attack Power against Humanoids."
+        },
+        {
+          "pieces": 5,
+          "text": "Reduces the cost of Eviscerate and Death Mark by 5 Energy."
+        }
+      ],
+      "items": [
+        {
+          "slot": "Head",
+          "name": "Grimstitch Mask",
+          "armor": "160",
+          "stats": "+17 Str, +20 Agi, +21 Sta",
+          "resist": "+10 Nature",
+          "effects": "+1.6% Hit",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Shoulder",
+          "name": "Grimstitch Spaulders",
+          "armor": "148",
+          "stats": "+10 Str, +18 Agi, +17 Sta",
+          "resist": "+7 Nature",
+          "effects": "+1.0% Crit",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Chest",
+          "name": "Grimstitch Chestpiece",
+          "armor": "197",
+          "stats": "+27 Agi, +20 Sta",
+          "resist": "+10 Nature",
+          "effects": "+1.5% Hit · +1.0% Crit",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Hands",
+          "name": "Grimstitch Gloves",
+          "armor": "123",
+          "stats": "+11 Str, +16 Agi, +16 Sta",
+          "resist": "+7 Nature",
+          "effects": "+1.0% Crit",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Legs",
+          "name": "Grimstitch Pants",
+          "armor": "173",
+          "stats": "+17 Str, +20 Agi, +21 Sta",
+          "resist": "+10 Nature",
+          "effects": "+1.6% Hit",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Feet",
+          "name": "Grimstitch Boots",
+          "armor": "136",
+          "stats": "+23 Agi, +16 Sta",
+          "resist": "+7 Nature",
+          "effects": "+1.2% Hit",
+          "flags": [],
+          "raidTier": "t1-launch"
+        }
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "className": "Priest",
+      "name": "Raiments of Conviction",
+      "spec": "Shadow / DPS",
+      "armorType": "Cloth",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "text": "+1.0% Hit."
+        },
+        {
+          "pieces": 3,
+          "text": "Increases the duration of Shackle Undead by 10 sec."
+        },
+        {
+          "pieces": 4,
+          "text": "+14 Spell Power, and +21 Spell Damage against Undead."
+        },
+        {
+          "pieces": 5,
+          "text": "Reduces the cooldown of Shadow Word: Death by 3 sec."
+        }
+      ],
+      "items": [
+        {
+          "slot": "Head",
+          "name": "Crown of Conviction",
+          "armor": "81",
+          "stats": "+20 Sta, +17 Int",
+          "resist": "+10 Nature",
+          "effects": "+1.2% Hit · +27 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Shoulder",
+          "name": "Mantle of Conviction",
+          "armor": "75",
+          "stats": "+16 Sta, +18 Int",
+          "resist": "+7 Nature",
+          "effects": "+1.0% Hit · +14 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Chest",
+          "name": "Garb of Conviction",
+          "armor": "100",
+          "stats": "+21 Sta, +16 Int",
+          "resist": "+10 Nature",
+          "effects": "+1.7% Hit · +23 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Hands",
+          "name": "Gloves of Conviction",
+          "armor": "63",
+          "stats": "+16 Sta, +12 Int",
+          "resist": "+7 Nature",
+          "effects": "+12 SP · 6 Spell Pen",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Legs",
+          "name": "Pants of Conviction",
+          "armor": "88",
+          "stats": "+21 Sta, +20 Int, +11 Spi",
+          "resist": "+10 Nature",
+          "effects": "+1.0% Crit · +16 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Feet",
+          "name": "Treads of Conviction",
+          "armor": "69",
+          "stats": "+16 Sta, +13 Int, +12 Spi",
+          "resist": "+7 Nature",
+          "effects": "+1.0% Hit · +14 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        }
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "className": "Priest",
+      "name": "Vestments of Conviction",
+      "spec": "Healing",
+      "armorType": "Cloth",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "text": "+10 Spirit."
+        },
+        {
+          "pieces": 3,
+          "text": "Reduces the cooldown of Fear Ward by 60 sec."
+        },
+        {
+          "pieces": 4,
+          "text": "+26 Healing / +9 Spell Damage."
+        },
+        {
+          "pieces": 5,
+          "text": "Reduces the cooldown of Penance and Prayer of Mending by 1 sec."
+        }
+      ],
+      "items": [
+        {
+          "slot": "Head",
+          "name": "Halo of Conviction",
+          "armor": "81",
+          "stats": "+21 Sta, +20 Int, +14 Spi",
+          "resist": "+10 Nature",
+          "effects": "+40 Heal / +13 Dmg",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Shoulder",
+          "name": "Pauldrons of Conviction",
+          "armor": "75",
+          "stats": "+16 Sta, +12 Int, +14 Spi",
+          "resist": "+7 Nature",
+          "effects": "+35 Heal / +12 Dmg",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Chest",
+          "name": "Robes of Conviction",
+          "armor": "100",
+          "stats": "+20 Sta, +15 Int, +15 Spi",
+          "resist": "+10 Nature",
+          "effects": "+1.0% Crit · +37 Heal / +12 Dmg",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Hands",
+          "name": "Handguards of Conviction",
+          "armor": "63",
+          "stats": "+16 Sta, +13 Int, +12 Spi",
+          "resist": "+7 Nature",
+          "effects": "+22 Heal / +7 Dmg · 5 MP5",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Legs",
+          "name": "Leggings of Conviction",
+          "armor": "88",
+          "stats": "+20 Sta, +17 Int, +21 Spi",
+          "resist": "+10 Nature",
+          "effects": "+35 Heal / +12 Dmg",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Feet",
+          "name": "Boots of Conviction",
+          "armor": "69",
+          "stats": "+16 Sta, +23 Int",
+          "resist": "+7 Nature",
+          "effects": "+26 Heal / +9 Dmg",
+          "flags": [],
+          "raidTier": "t1-launch"
+        }
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "className": "Shaman",
+      "name": "The Spiritcaller's Rage",
+      "spec": "Enhancement",
+      "armorType": "Mail",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "text": "+1% attack speed and casting speed."
+        },
+        {
+          "pieces": 3,
+          "text": "Increases the radius of beneficial Air and Earth totems by 10 yds."
+        },
+        {
+          "pieces": 4,
+          "text": "+24 Attack Power, and +36 Attack Power against Elementals."
+        },
+        {
+          "pieces": 5,
+          "text": "Reduces the cooldown of Stormstrike by 0.5 sec."
+        }
+      ],
+      "items": [
+        {
+          "slot": "Head",
+          "name": "Spiritcaller Crown",
+          "armor": "338",
+          "stats": "+20 Str, +8 Agi, +21 Sta, +12 Int",
+          "resist": "+10 Nature",
+          "effects": "+20 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Shoulder",
+          "name": "Spiritcaller Spaulders",
+          "armor": "312",
+          "stats": "+15 Str, +21 Sta, +11 Int",
+          "resist": "+7 Nature",
+          "effects": "+13 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Chest",
+          "name": "Spiritcaller Armor",
+          "armor": "416",
+          "stats": "+20 Str, +25 Sta, +19 Int",
+          "resist": "+10 Nature",
+          "effects": "+12 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Hands",
+          "name": "Spiritcaller Grips",
+          "armor": "260",
+          "stats": "+16 Str, +16 Sta, +14 Int",
+          "resist": "+7 Nature",
+          "effects": "+13 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Legs",
+          "name": "Spiritcaller Leggings",
+          "armor": "364",
+          "stats": "+19 Str, +13 Agi, +20 Sta, +16 Int",
+          "resist": "+10 Nature",
+          "effects": "+12 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Feet",
+          "name": "Spiritcaller Treads",
+          "armor": "286",
+          "stats": "+16 Str, +16 Sta, +13 Int",
+          "resist": "+7 Nature",
+          "effects": "+14 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        }
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "className": "Shaman",
+      "name": "The Spiritcaller's Storm",
+      "spec": "Elemental",
+      "armorType": "Mail",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "text": "+1.0% Hit."
+        },
+        {
+          "pieces": 3,
+          "text": "Reduces the cooldown of Earthbind Totem by 2 sec."
+        },
+        {
+          "pieces": 4,
+          "text": "+14 Spell Power, and +21 Spell Damage against Elementals."
+        },
+        {
+          "pieces": 5,
+          "text": "Reduces the cooldown of Lightning Mastery by 30 sec."
+        }
+      ],
+      "items": [
+        {
+          "slot": "Head",
+          "name": "Spiritcaller Headdress",
+          "armor": "338",
+          "stats": "+21 Sta, +12 Int",
+          "resist": "+10 Nature",
+          "effects": "+1.0% Hit · +23 SP · 5 Spell Pen",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Shoulder",
+          "name": "Spiritcaller Mantle",
+          "armor": "312",
+          "stats": "+16 Sta, +16 Int",
+          "resist": "+7 Nature",
+          "effects": "+1.0% Crit · +13 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Chest",
+          "name": "Spiritcaller Embrace",
+          "armor": "416",
+          "stats": "+20 Sta, +17 Int, +12 Spi",
+          "resist": "+10 Nature",
+          "effects": "+1.0% Crit · +23 Nature Dmg",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Hands",
+          "name": "Spiritcaller Gloves",
+          "armor": "260",
+          "stats": "+16 Sta, +13 Int, +12 Spi",
+          "resist": "+7 Nature",
+          "effects": "+1.0% Hit · +14 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Legs",
+          "name": "Spiritcaller Kilt",
+          "armor": "364",
+          "stats": "+21 Sta, +20 Int",
+          "resist": "+10 Nature",
+          "effects": "+29 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Feet",
+          "name": "Spiritcaller Boots",
+          "armor": "286",
+          "stats": "+16 Sta, +12 Int",
+          "resist": "+7 Nature",
+          "effects": "+27 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        }
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "className": "Shaman",
+      "name": "The Spiritcaller",
+      "spec": "Restoration",
+      "armorType": "Mail",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "text": "+10 Spirit."
+        },
+        {
+          "pieces": 3,
+          "text": "Increases the radius of beneficial Fire and Water totems by 10 yds."
+        },
+        {
+          "pieces": 4,
+          "text": "+26 Healing / +9 Spell Damage."
+        },
+        {
+          "pieces": 5,
+          "text": "Reduces the cooldown of Riptide by 1 sec."
+        }
+      ],
+      "items": [
+        {
+          "slot": "Head",
+          "name": "Spiritcaller Helmet",
+          "armor": "338",
+          "stats": "+20 Sta, +17 Int, +16 Spi",
+          "resist": "+10 Nature",
+          "effects": "5 MP5 · +33 Heal / +44 Dmg (printed verbatim)",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Shoulder",
+          "name": "Spiritcaller Epaulets",
+          "armor": "312",
+          "stats": "+16 Sta, +16 Int, +13 Spi",
+          "resist": "+7 Nature",
+          "effects": "+26 Heal / +9 Dmg",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Chest",
+          "name": "Spiritcaller Breastplate",
+          "armor": "416",
+          "stats": "+21 Sta, +20 Int, +17 Spi",
+          "resist": "+10 Nature",
+          "effects": "+35 Heal / +12 Dmg",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Hands",
+          "name": "Spiritcaller Gauntlets",
+          "armor": "260",
+          "stats": "+16 Sta, +23 Int",
+          "resist": "+7 Nature",
+          "effects": "+26 Heal / +9 Dmg",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Legs",
+          "name": "Spiritcaller Pants",
+          "armor": "364",
+          "stats": "+21 Sta, +20 Int, +14 Spi",
+          "resist": "+10 Nature",
+          "effects": "+1.0% Crit · +24 Heal / +8 Dmg",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Feet",
+          "name": "Spiritcaller Greaves",
+          "armor": "286",
+          "stats": "+16 Sta, +13 Int, +12 Spi",
+          "resist": "+7 Nature",
+          "effects": "+37 Heal / +12 Dmg",
+          "flags": [],
+          "raidTier": "t1-launch"
+        }
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "className": "Mage",
+      "name": "Manaflare Regalia",
+      "spec": "DPS",
+      "armorType": "Cloth",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "text": "+1.0% Hit."
+        },
+        {
+          "pieces": 3,
+          "text": "Reduces the cooldown of Counterspell by 5 sec."
+        },
+        {
+          "pieces": 4,
+          "text": "+14 Spell Power, and +21 Spell Damage against Elementals."
+        },
+        {
+          "pieces": 5,
+          "text": "Reduces Arcane Power cooldown by 60 sec, causes Combustion to last until you have dealt 4 critical strikes, and increases your chance to trigger Fingers of Frost by 5%."
+        }
+      ],
+      "items": [
+        {
+          "slot": "Head",
+          "name": "Manaflare Crown",
+          "armor": "81",
+          "stats": "+18 Sta, +21 Int",
+          "resist": "+10 Nature",
+          "effects": "+1.0% Crit · +27 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Shoulder",
+          "name": "Manaflare Mantle",
+          "armor": "75",
+          "stats": "+16 Sta, +13 Int",
+          "resist": "+7 Nature",
+          "effects": "+1.0% Hit · +14 SP · 4 Spell Pen",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Chest",
+          "name": "Manaflare Robes",
+          "armor": "100",
+          "stats": "+21 Sta, +15 Int",
+          "resist": "+10 Nature",
+          "effects": "+1.1% Hit · +1.0% Crit · +20 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Hands",
+          "name": "Manaflare Gloves",
+          "armor": "63",
+          "stats": "+13 Sta, +16 Int, +11 Spi",
+          "resist": "+7 Nature",
+          "effects": "+1.0% Hit · +14 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Legs",
+          "name": "Manaflare Pants",
+          "armor": "88",
+          "stats": "+17 Sta, +20 Int, +10 Spi",
+          "resist": "+10 Nature",
+          "effects": "+21 SP · 5 Spell Pen",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Feet",
+          "name": "Manaflare Boots",
+          "armor": "69",
+          "stats": "+16 Sta, +12 Int",
+          "resist": "+7 Nature",
+          "effects": "+27 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        }
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "className": "Warlock",
+      "name": "Demonheart Raiment",
+      "spec": "DPS",
+      "armorType": "Cloth",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "text": "+1.0% Hit."
+        },
+        {
+          "pieces": 3,
+          "text": "Reduces the cast time of Banish by 1.5 sec."
+        },
+        {
+          "pieces": 4,
+          "text": "+14 Spell Power, and +21 Spell Damage against Demons."
+        },
+        {
+          "pieces": 5,
+          "text": "Your Life Tap generates 20% more Mana at no additional Health cost."
+        }
+      ],
+      "items": [
+        {
+          "slot": "Head",
+          "name": "Demonheart Skullcap",
+          "armor": "81",
+          "stats": "+20 Sta, +17 Int",
+          "resist": "+10 Nature",
+          "effects": "+1.1% Hit · +21 SP · 4 Spell Pen",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Shoulder",
+          "name": "Demonheart Spaulders",
+          "armor": "75",
+          "stats": "+14 Sta, +13 Int",
+          "resist": "+7 Nature",
+          "effects": "+1.0% Hit · +1.0% Crit · +14 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Chest",
+          "name": "Demonheart Robes",
+          "armor": "100",
+          "stats": "+21 Sta, +16 Int",
+          "resist": "+10 Nature",
+          "effects": "+2.0% Hit · +20 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Hands",
+          "name": "Demonheart Gloves",
+          "armor": "63",
+          "stats": "+16 Sta, +15 Int",
+          "resist": "+7 Nature",
+          "effects": "+1.0% Crit · +14 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Legs",
+          "name": "Demonheart Leggings",
+          "armor": "88",
+          "stats": "+17 Sta, +20 Int, +11 Spi",
+          "resist": "+10 Nature",
+          "effects": "+1.2% Hit · +21 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Feet",
+          "name": "Demonheart Boots",
+          "armor": "69",
+          "stats": "+21 Sta, +16 Int",
+          "resist": "+7 Nature",
+          "effects": "+18 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        }
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "className": "Druid",
+      "name": "Grovekeeper Ferocity",
+      "spec": "Feral DPS",
+      "armorType": "Leather",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "text": "+1% attack speed and casting speed."
+        },
+        {
+          "pieces": 3,
+          "text": "Hibernate is castable in Cat Form with cast time reduced by 1.5 sec while in Cat Form, but gains a 15 sec cooldown."
+        },
+        {
+          "pieces": 4,
+          "text": "+24 Attack Power, and +36 Attack Power against Demons."
+        },
+        {
+          "pieces": 5,
+          "text": "Reduces the cooldown of Shifting Power by 1.0 sec."
+        }
+      ],
+      "items": [
+        {
+          "slot": "Head",
+          "name": "Grovekeeper Antlers",
+          "armor": "160",
+          "stats": "+21 Str, +14 Agi, +20 Sta, +19 Int",
+          "resist": "+10 Nature",
+          "effects": "",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Shoulder",
+          "name": "Grovekeeper Mantle",
+          "armor": "148",
+          "stats": "+16 Str, +9 Agi, +20 Sta, +13 Int",
+          "resist": "+7 Nature",
+          "effects": "",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Chest",
+          "name": "Grovekeeper Leathers",
+          "armor": "197",
+          "stats": "+19 Str, +20 Agi, +21 Sta, +14 Int",
+          "resist": "+10 Nature",
+          "effects": "",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Hands",
+          "name": "Grovekeeper Mitts",
+          "armor": "123",
+          "stats": "+13 Str, +16 Agi, +16 Sta, +12 Int",
+          "resist": "+7 Nature",
+          "effects": "",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Legs",
+          "name": "Grovekeeper Kilt",
+          "armor": "173",
+          "stats": "+20 Str, +15 Agi, +22 Sta, +17 Int",
+          "resist": "+10 Nature",
+          "effects": "",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Feet",
+          "name": "Grovekeeper Sandals",
+          "armor": "136",
+          "stats": "+12 Str, +20 Agi, +16 Sta, +8 Int",
+          "resist": "+7 Nature",
+          "effects": "",
+          "flags": [],
+          "raidTier": "t1-launch"
+        }
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "className": "Druid",
+      "name": "Grovekeeper Rage",
+      "spec": "Feral Tank",
+      "armorType": "Leather",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "text": "+7 Defense."
+        },
+        {
+          "pieces": 3,
+          "text": "Reduces the cooldown on Challenging Roar by 300 sec."
+        },
+        {
+          "pieces": 4,
+          "text": "Reduces the chance for melee attacks to be Dodged or Parried by 1.2%."
+        },
+        {
+          "pieces": 5,
+          "text": "Reduces the cooldown of Barkskin by 20 sec."
+        }
+      ],
+      "items": [
+        {
+          "slot": "Head",
+          "name": "Grovekeeper Headdress",
+          "armor": "160",
+          "stats": "+18 Str, +24 Sta",
+          "resist": "+10 Nature",
+          "effects": "+11 Def · +1.0% Dodge",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Shoulder",
+          "name": "Grovekeeper Spaulders",
+          "armor": "148",
+          "stats": "+14 Str, +9 Agi, +24 Sta",
+          "resist": "+7 Nature",
+          "effects": "+8 Def",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Chest",
+          "name": "Grovekeeper Armor",
+          "armor": "197",
+          "stats": "+17 Str, +11 Agi, +27 Sta",
+          "resist": "+10 Nature",
+          "effects": "+8 Def · +1 Feral Combat",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Hands",
+          "name": "Grovekeeper Gauntlets",
+          "armor": "123",
+          "stats": "+16 Str, +20 Sta",
+          "resist": "+7 Nature",
+          "effects": "+8 Def · -1.0% D/P",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Legs",
+          "name": "Grovekeeper Leggings",
+          "armor": "173",
+          "stats": "+20 Str, +16 Agi, +24 Sta",
+          "resist": "+10 Nature",
+          "effects": "+8 Def",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Feet",
+          "name": "Grovekeeper Treads",
+          "armor": "136",
+          "stats": "+16 Str, +20 Sta",
+          "resist": "+7 Nature",
+          "effects": "+8 Def · +0.8% Hit",
+          "flags": [],
+          "raidTier": "t1-launch"
+        }
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "className": "Druid",
+      "name": "Grovekeeper Raiment",
+      "spec": "Restoration",
+      "armorType": "Leather",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "text": "+10 Spirit."
+        },
+        {
+          "pieces": 3,
+          "text": "Increases Rebirth range by 15 yards and reduces its Mana cost by 50%."
+        },
+        {
+          "pieces": 4,
+          "text": "+26 Healing / +9 Spell Damage."
+        },
+        {
+          "pieces": 5,
+          "text": "Reduces the cooldown of Swiftmend by 3.0 sec."
+        }
+      ],
+      "items": [
+        {
+          "slot": "Head",
+          "name": "Grovekeeper Cover",
+          "armor": "160",
+          "stats": "+20 Sta, +17 Int, +16 Spi",
+          "resist": "+10 Nature",
+          "effects": "+33 Heal / +11 Dmg · 5 MP5",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Shoulder",
+          "name": "Grovekeeper Pauldrons",
+          "armor": "148",
+          "stats": "+16 Sta, +13 Int, +12 Spi",
+          "resist": "+7 Nature",
+          "effects": "+26 Heal / +9 Dmg · 4 MP5",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Chest",
+          "name": "Grovekeeper Chestguard",
+          "armor": "197",
+          "stats": "+21 Sta, +20 Int, +17 Spi",
+          "resist": "+10 Nature",
+          "effects": "+35 Heal / +12 Dmg",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Hands",
+          "name": "Grovekeeper Handguards",
+          "armor": "123",
+          "stats": "+16 Sta, +16 Int, +8 Spi",
+          "resist": "+7 Nature",
+          "effects": "+1.0% Crit · +15 Heal / +5 Dmg",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Legs",
+          "name": "Grovekeeper Legguards",
+          "armor": "173",
+          "stats": "+21 Sta, +20 Int, +17 Spi",
+          "resist": "+10 Nature",
+          "effects": "+35 Heal / +12 Dmg",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Feet",
+          "name": "Grovekeeper Boots",
+          "armor": "136",
+          "stats": "+16 Sta, +23 Int",
+          "resist": "+7 Nature",
+          "effects": "+26 Heal / +9 Dmg",
+          "flags": [],
+          "raidTier": "t1-launch"
+        }
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "className": "Druid",
+      "name": "Grovekeeper Eclipse",
+      "spec": "Balance",
+      "armorType": "Leather",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "text": "+1.0% Hit."
+        },
+        {
+          "pieces": 3,
+          "text": "Reduces the cooldown of Nature's Grasp by 15 sec."
+        },
+        {
+          "pieces": 4,
+          "text": "+14 Spell Power, and +21 Spell Damage against Demons."
+        },
+        {
+          "pieces": 5,
+          "text": "Increases the duration of Insect Swarm by 4 sec."
+        }
+      ],
+      "items": [
+        {
+          "slot": "Head",
+          "name": "Grovekeeper Cowl",
+          "armor": "160",
+          "stats": "+23 Sta, +20 Int, +13 Spi",
+          "resist": "+10 Nature",
+          "effects": "+1.0% Hit · +18 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Shoulder",
+          "name": "Grovekeeper Shoulderpads",
+          "armor": "148",
+          "stats": "+16 Sta, +17 Int",
+          "resist": "+7 Nature",
+          "effects": "+14 SP · 5 Spell Pen",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Chest",
+          "name": "Grovekeeper Vest",
+          "armor": "197",
+          "stats": "+20 Sta, +17 Int, +16 Spi",
+          "resist": "+10 Nature",
+          "effects": "+1.2% Hit · +18 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Hands",
+          "name": "Grovekeeper Grips",
+          "armor": "123",
+          "stats": "+16 Sta, +16 Int",
+          "resist": "+7 Nature",
+          "effects": "+22 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Legs",
+          "name": "Grovekeeper Trousers",
+          "armor": "173",
+          "stats": "+21 Sta, +20 Int, +14 Spi",
+          "resist": "+10 Nature",
+          "effects": "+22 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        },
+        {
+          "slot": "Feet",
+          "name": "Grovekeeper Stompers",
+          "armor": "136",
+          "stats": "+16 Sta, +13 Int, +12 Spi",
+          "resist": "+7 Nature",
+          "effects": "+1.0% Hit · +14 SP",
+          "flags": [],
+          "raidTier": "t1-launch"
+        }
+      ],
+      "raidTier": "t1-launch"
+    }
+  ],
+  "offsetArmor": [
+    {
+      "armorType": "Plate",
+      "slot": "Head",
+      "name": "Greathelm of the Colossus",
+      "armor": "599 (+230)",
+      "stats": "+32 Str",
+      "effects": "+1.0% Hit · +1 yd melee attack range",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Head",
+      "name": "Helm of the Empty Vessel",
+      "armor": "599",
+      "stats": "+20 Str, +12 Agi, +22 Sta, +18 Int",
+      "effects": "+14 SP",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Shoulder",
+      "name": "Patient Terror Pauldrons",
+      "armor": "553",
+      "stats": "+19 Sta, +14 Int, +16 Spi",
+      "effects": "+24 Heal / +8 Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Chest",
+      "name": "Convergence Plate",
+      "armor": "846",
+      "stats": "+26 Str, +12 Agi, +23 Sta, +16 Int",
+      "effects": "+24 Holy Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Chest",
+      "name": "Dynastic Breastplate",
+      "armor": "738",
+      "stats": "+24 Str, +27 Sta",
+      "effects": "+1.5% Crit",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Chest",
+      "name": "Ironoak Breastplate",
+      "armor": "738 (+200)",
+      "stats": "+10 Str, +32 Sta",
+      "effects": "+11 Def",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Wrist",
+      "name": "Bracers of Royal Authority",
+      "armor": "323",
+      "stats": "+22 Str, +10 Sta, +5 Spi",
+      "effects": "",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Wrist",
+      "name": "Dawnbloom Bracers",
+      "armor": "323",
+      "stats": "+12 Sta, +16 Int",
+      "effects": "+18 Heal / +6 Dmg (doubled during the Day)",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Wrist",
+      "name": "Deepwell Armguards",
+      "armor": "323",
+      "stats": "+13 Sta, +10 Int",
+      "effects": "+26 Heal / +9 Dmg · 4 MP5",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Wrist",
+      "name": "Vambraces of Bound Spirit",
+      "armor": "323",
+      "stats": "+9 Str, +18 Sta",
+      "effects": "+4 Def · +0.8% Parry",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Hands",
+      "name": "Chillhowl's Dominion",
+      "armor": "529",
+      "stats": "+24 Str, +12 Sta",
+      "effects": "+6 Def · +2% threat generated",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Hands",
+      "name": "Grips of Fading Life",
+      "armor": "461",
+      "stats": "+26 Str, -20 Sta",
+      "effects": "+1.5% Crit · 9 HP5",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Hands",
+      "name": "Huntmaster's Gauntlets",
+      "armor": "461",
+      "stats": "+22 Str, +10 Agi, +15 Sta, +11 Int",
+      "effects": "+12 SP",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Hands",
+      "name": "Suffocating Gauntlets",
+      "armor": "461",
+      "stats": "+16 Str, +24 Sta",
+      "effects": "+7 Def · +2.0% Block",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Hands",
+      "name": "Venomclasp Gauntlets",
+      "armor": "461",
+      "stats": "+18 Sta",
+      "effects": "+1.0% Crit · +31 Heal / +10 Dmg · Healing spells have a 7% chance to remove 1 Poison from target",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Waist",
+      "name": "Belt of Fallen Kingdoms",
+      "armor": "415",
+      "stats": "+14 Str, +21 Sta",
+      "effects": "+7 Def · +1.0% Parry",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Waist",
+      "name": "Frost Giant Belt",
+      "armor": "415",
+      "stats": "+24 Str, +10 Sta, +20 Frost",
+      "effects": "",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Waist",
+      "name": "Girdle of the Drowned",
+      "armor": "415",
+      "stats": "+16 Str, +14 Sta, +13 Int",
+      "effects": "+1.0% Hit · +14 SP",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Waist",
+      "name": "Rootbound Girdle",
+      "armor": "415",
+      "stats": "+21 Sta",
+      "effects": "+6 Def · +1.0% Hit · +21 SP",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Waist",
+      "name": "Shattering Star Girdle",
+      "armor": "415",
+      "stats": "+16 Str, +24 Sta",
+      "effects": "+0.5% Hit · +1.0% Crit",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Legs",
+      "name": "Legguards of the Last Stand",
+      "armor": "646",
+      "stats": "+31 Sta, +21 Int",
+      "effects": "+10 Def · +1.0% Block · +14 SP",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Legs",
+      "name": "Legplates of Mourning",
+      "armor": "646",
+      "stats": "+19 Sta, +25 Int",
+      "effects": "+31 Heal / +10 Dmg · 8 MP5",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Legs",
+      "name": "Talusguard Legplates",
+      "armor": "646 (+80)",
+      "stats": "+25 Str, +27 Sta",
+      "effects": "+9 Def · +1.0% Block (doubled in Mountainous areas)",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Legs",
+      "name": "Undertow Legplates",
+      "armor": "646",
+      "stats": "+27 Str, +12 Int",
+      "effects": "+1.5% Crit · +26 Holy Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Feet",
+      "name": "Broodweaver's Sabatons",
+      "armor": "581",
+      "stats": "+15 Sta, +14 Int",
+      "effects": "+66 Heal / +22 Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Feet",
+      "name": "Earthshaker Sabatons",
+      "armor": "507",
+      "stats": "+18 Str, +19 Sta, +9 Nature, +8 Fire",
+      "effects": "-1.0% D/P",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Feet",
+      "name": "Fallen Grove Sabatons",
+      "armor": "507",
+      "stats": "+21 Sta, +13 Spi",
+      "effects": "+29 Heal / +10 Dmg · 10 MP5 in Wasteland areas",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Feet",
+      "name": "Monolith Sabatons",
+      "armor": "507",
+      "stats": "+21 Str, +15 Sta, +10 Shadow",
+      "effects": "+10 Def",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Plate",
+      "slot": "Feet",
+      "name": "Rootbreaker Boots",
+      "armor": "507",
+      "stats": "+18 Str, +13 Agi, +14 Sta, +11 Nature",
+      "effects": "+30 AP vs Elementals",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Head",
+      "name": "Crown of the Crescent Hunt",
+      "armor": "338",
+      "stats": "+32 Agi, +20 Sta, +14 Int, +13 Spi",
+      "effects": "",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Head",
+      "name": "Crystalheart Skullcap",
+      "armor": "338",
+      "stats": "+24 Int, +23 Spi",
+      "effects": "+55 Heal / +18 Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Head",
+      "name": "Dreamcaller's Visage",
+      "armor": "338",
+      "stats": "+27 Sta, +13 Int",
+      "effects": "+40 Heal / +13 Dmg · 8 MP5",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Head",
+      "name": "Helm of the Murkwatch",
+      "armor": "338",
+      "stats": "+23 Sta, +17 Int, +12 Spi",
+      "effects": "+1.0% Hit · +23 SP",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Head",
+      "name": "Howling Peak Helm",
+      "armor": "338",
+      "stats": "+27 Agi, +19 Sta, +21 Int, +10 Frost",
+      "effects": "",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Head",
+      "name": "Phantomspeaker Mask",
+      "armor": "338",
+      "stats": "+18 Sta, +23 Int, +21 Spi",
+      "effects": "+31 Heal / +10 Dmg · Additional +18 Heal / +6 Dmg in Haunted areas",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Shoulder",
+      "name": "Gravesilk Mantle",
+      "armor": "312",
+      "stats": "+20 Sta, +15 Int",
+      "effects": "+33 Heal / +11 Dmg · 4 MP5",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Shoulder",
+      "name": "Pauldrons of the Hollow God",
+      "armor": "312",
+      "stats": "+15 Sta, +21 Int",
+      "effects": "+1.5% Hit · +12 SP",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Shoulder",
+      "name": "Skyhowl Spaulder",
+      "armor": "312",
+      "stats": "+16 Int",
+      "effects": "+28 SP · 5 Spell Pen",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Chest",
+      "name": "Blightbark Hauberk",
+      "armor": "416",
+      "stats": "+24 Sta, +21 Spi",
+      "effects": "+27 SP · +16 Spell Dmg vs Elementals",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Chest",
+      "name": "Gloomhide Chestguard",
+      "armor": "416",
+      "stats": "+15 Int, +31 Spi",
+      "effects": "+1.0% Crit · +46 Heal / +15 Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Wrist",
+      "name": "Spiritbound Wristguards",
+      "armor": "182",
+      "stats": "+10 Sta, +18 Spi",
+      "effects": "+29 Heal / +10 Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Wrist",
+      "name": "Stormroot Bindings",
+      "armor": "182",
+      "stats": "+10 Sta, +10 Spi, +7 Nature",
+      "effects": "+21 SP",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Hands",
+      "name": "Gemcutter's Grips",
+      "armor": "260",
+      "stats": "+21 Str, +14 Sta, +10 Arcane",
+      "effects": "+1.0% Crit · +18 AP vs Elementals",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Hands",
+      "name": "Longwatch Handguards",
+      "armor": "260",
+      "stats": "+27 Agi, +13 Int",
+      "effects": "+1.0% Crit",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Hands",
+      "name": "Soulwake Gauntlets",
+      "armor": "260",
+      "stats": "+18 Sta, +18 Spi",
+      "effects": "+1.0% Crit · +24 Heal / +8 Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Hands",
+      "name": "Starbreaker Gauntlets",
+      "armor": "298",
+      "stats": "+23 Str, +19 Sta",
+      "effects": "+1.0% Crit · +19 Nature Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Hands",
+      "name": "Thunderwake Handguards",
+      "armor": "260",
+      "stats": "+18 Sta, +14 Int",
+      "effects": "+1.0% Hit · +20 SP",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Waist",
+      "name": "Belt of Faded Steps",
+      "armor": "234",
+      "stats": "+14 Str, +18 Sta, +14 Int",
+      "effects": "+1.0% Crit",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Waist",
+      "name": "Starcaller Cord",
+      "armor": "234",
+      "stats": "+17 Sta, +20 Int",
+      "effects": "+18 SP · 3 Spell Pen",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Legs",
+      "name": "Kaldorei Resistance Leggings",
+      "armor": "364",
+      "stats": "+23 Str, +12 Agi, +24 Sta, +16 Int",
+      "effects": "+30 AP vs Demons",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Legs",
+      "name": "Leggings of Borrowed Flesh",
+      "armor": "364",
+      "stats": "+31 Agi, +21 Int, +10 Spi",
+      "effects": "+1.0% Crit · -5% hit chance of Charm effects against you",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Legs",
+      "name": "Legguards of Bitter Cold",
+      "armor": "364",
+      "stats": "+26 Str, +18 Sta, +17 Int",
+      "effects": "+1.0% Crit (doubled in Snowy areas)",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Legs",
+      "name": "Overgrowth Leggings",
+      "armor": "364",
+      "stats": "+24 Sta, +21 Int",
+      "effects": "+1.0% Hit · +27 SP",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Legs",
+      "name": "Prestor's Stride",
+      "armor": "364",
+      "stats": "+25 Agi, +20 Sta, +15 Int, +15 Fire",
+      "effects": "+30 AP vs Humanoids",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Legs",
+      "name": "Starfall Leggings",
+      "armor": "364",
+      "stats": "+21 Sta, +22 Spi, +18 Arcane",
+      "effects": "+40 Heal / +13 Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Feet",
+      "name": "Boots of Gentle Rain",
+      "armor": "286",
+      "stats": "+15 Sta, +16 Int",
+      "effects": "+33 Heal / +11 Dmg · 6 MP5",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Feet",
+      "name": "Legionstriders",
+      "armor": "286",
+      "stats": "+24 Sta, +10 Int",
+      "effects": "+32 AP · +18 AP vs Demons",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Feet",
+      "name": "Pulsewalker Boots",
+      "armor": "286",
+      "stats": "+24 Agi, +16 Sta",
+      "effects": "+1.0% Crit · +18 AP vs Elementals",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Feet",
+      "name": "Snowrunners",
+      "armor": "286",
+      "stats": "+16 Sta, +13 Int",
+      "effects": "+21 SP (doubled in Snowy areas)",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Mail",
+      "slot": "Feet",
+      "name": "Thornrot Treads",
+      "armor": "286 (+80)",
+      "stats": "+18 Sta",
+      "effects": "+18 Heal / +6 Dmg · -1% Mana cost of spells",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Head",
+      "name": "Cowl of Winter's Grace",
+      "armor": "160",
+      "stats": "+23 Sta, +21 Int, +15 Frost",
+      "effects": "+1.0% Crit · +24 Heal / +8 Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Head",
+      "name": "Mask of Festering Madness",
+      "armor": "160",
+      "stats": "+27 Agi, +22 Sta, +5 Shadow",
+      "effects": "+1.2% Hit · -15% Disease duration on you",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Head",
+      "name": "Mask of the Dreadmother",
+      "armor": "160",
+      "stats": "+19 Str, +14 Agi, +27 Sta",
+      "effects": "+10 Def · -10% Poison duration on you",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Head",
+      "name": "Moonmist Mask",
+      "armor": "160",
+      "stats": "+14 Sta, +19 Int, +27 Spi",
+      "effects": "+29 Heal / +10 Dmg · -2% threat generated",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Shoulder",
+      "name": "Auroral Epaulets",
+      "armor": "148",
+      "stats": "+21 Int",
+      "effects": "+1.0% Hit · +26 SP",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Shoulder",
+      "name": "Mantle of the Greatstag",
+      "armor": "148",
+      "stats": "+11 Agi, +24 Sta, +16 Spi",
+      "effects": "+7 Def",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Shoulder",
+      "name": "Spaulders of Lost Paths",
+      "armor": "148",
+      "stats": "+18 Agi, +16 Sta, +8 Nature",
+      "effects": "+1.0% Dodge · +1.0% Hit",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Shoulder",
+      "name": "Sunken Spaulders",
+      "armor": "148",
+      "stats": "+15 Sta, +21 Spi",
+      "effects": "+1.0% Crit · +24 Heal / +8 Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Shoulder",
+      "name": "Twin Fang Mantle",
+      "armor": "148",
+      "stats": "+16 Str, +14 Agi, +18 Sta, +11 Int",
+      "effects": "+0.5% Hit",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Chest",
+      "name": "Echoesworn Brigandine",
+      "armor": "197",
+      "stats": "+26 Sta, +20 Int, +18 Spi",
+      "effects": "+37 Heal / +12 Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Chest",
+      "name": "Scarletfang Vest",
+      "armor": "197",
+      "stats": "+33 Agi",
+      "effects": "+2.0% Hit · 6 Spell Pen",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Chest",
+      "name": "Tunic of the Restless",
+      "armor": "197",
+      "stats": "+30 Agi, +22 Sta, +12 Shadow",
+      "effects": "+1.0% Hit · +21 AP vs Undead",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Chest",
+      "name": "Vest of the Lightless Sky",
+      "armor": "197",
+      "stats": "+23 Str, +18 Agi, +23 Sta",
+      "effects": "+1.0% Crit",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Wrist",
+      "name": "Astral Bindings",
+      "armor": "86",
+      "stats": "+18 Sta",
+      "effects": "+6 Def · -0.9% D/P · +20 AP",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Wrist",
+      "name": "Bands of the Abyss",
+      "armor": "86",
+      "stats": "+16 Agi, +13 Sta",
+      "effects": "+16 AP · +24 AP vs Undead",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Wrist",
+      "name": "Sporebloom Bracers",
+      "armor": "86",
+      "stats": "+13 Sta, +10 Nature",
+      "effects": "+26 Heal / +9 Dmg · 30 HP5 in Swamp areas",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Hands",
+      "name": "Gloves of Unbound Thought",
+      "armor": "123",
+      "stats": "+14 Sta, +26 Int",
+      "effects": "+0.5% Crit · +12 SP",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Hands",
+      "name": "Grips of Influence",
+      "armor": "123",
+      "stats": "+17 Sta, +14 Int, +5 Shadow",
+      "effects": "8 Spell Pen",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Hands",
+      "name": "Hands of the Ancestors",
+      "armor": "123",
+      "stats": "+16 Int, +16 Spi",
+      "effects": "+53 Heal / +18 Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Hands",
+      "name": "Rothide Handguards",
+      "armor": "123",
+      "stats": "+18 Sta, +14 Int, +10 Shadow",
+      "effects": "+37 Heal / +12 Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Hands",
+      "name": "Vaelorian's Clutches",
+      "armor": "123",
+      "stats": "+17 Agi, +16 Sta, +10 Fire",
+      "effects": "+33 AP vs Demons · +2.0% Off-Hand Hit",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Waist",
+      "name": "Springtide Sash",
+      "armor": "111",
+      "stats": "+16 Sta, +24 Int",
+      "effects": "+24 Heal / +8 Dmg · 4 MP5",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Waist",
+      "name": "Wildkeeper's Cord",
+      "armor": "111",
+      "stats": "+18 Sta, +14 Int",
+      "effects": "+1.5% Hit · 5 MP5",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Waist",
+      "name": "Winterhide Cinch",
+      "armor": "111",
+      "stats": "+14 Str, +13 Agi, +14 Sta, +13 Int",
+      "effects": "-0.9% D/P",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Legs",
+      "name": "Cabochon-Stitched Leggings",
+      "armor": "173",
+      "stats": "+23 Sta, +24 Int, +10 Arcane",
+      "effects": "+1.0% Crit · +15 SP",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Legs",
+      "name": "Greatbear Legguards",
+      "armor": "173",
+      "stats": "+19 Str, +14 Agi, +27 Sta",
+      "effects": "+10 Def · -1.0% D/P",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Legs",
+      "name": "Leggings of Forgotten Duty",
+      "armor": "173",
+      "stats": "+37 Sta",
+      "effects": "+14 Def · -0.5% D/P",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Legs",
+      "name": "Leggings of the White Summit",
+      "armor": "173",
+      "stats": "+22 Str, +27 Sta, +17 Frost",
+      "effects": "+1.0% Crit",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Legs",
+      "name": "Miststalker Leggings",
+      "armor": "173",
+      "stats": "+26 Int",
+      "effects": "+1.0% Crit · +36 SP",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Feet",
+      "name": "Boots of Hidden Tracks",
+      "armor": "153",
+      "stats": "+20 Agi, +26 Sta",
+      "effects": "+2 effective stealth level",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Feet",
+      "name": "Foreststalker Treads",
+      "armor": "136",
+      "stats": "+18 Agi, +20 Sta",
+      "effects": "+1.0% Crit · +1 effective stealth level in Forest & Grassland areas",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Feet",
+      "name": "Grovewalker Treads",
+      "armor": "136",
+      "stats": "+15 Str, +20 Agi",
+      "effects": "+5% movement speed in Forest & Grassland areas",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Leather",
+      "slot": "Feet",
+      "name": "Stillwater Striders",
+      "armor": "136",
+      "stats": "+24 Agi, +16 Sta",
+      "effects": "+1.0% Crit (doubled while in or on Water)",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Head",
+      "name": "Crown of the Hollow Queen",
+      "armor": "81",
+      "stats": "+23 Sta, +18 Int",
+      "effects": "+29 SP · 3 Spell Pen",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Head",
+      "name": "Hood of Twisted Renewal",
+      "armor": "81",
+      "stats": "+21 Int, +21 Spi",
+      "effects": "+2.0% Crit",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Head",
+      "name": "Shawl of the Seventh Vision",
+      "armor": "81",
+      "stats": "+26 Sta, +15 Spi",
+      "effects": "+1.0% Hit · +37 Shadow Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Shoulder",
+      "name": "Frozen Shoulderpads",
+      "armor": "75",
+      "stats": "+17 Sta, +12 Int, +15 Frost",
+      "effects": "+26 Frost Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Shoulder",
+      "name": "Spritewing Mantle",
+      "armor": "75",
+      "stats": "+25 Sta, +14 Int",
+      "effects": "+1.0% Crit · +24 Heal / +8 Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Chest",
+      "name": "Garb of Endless Gleam",
+      "armor": "100",
+      "stats": "+26 Sta, +18 Spi, +12 Arcane",
+      "effects": "+1.0% Crit · +29 Heal / +10 Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Chest",
+      "name": "Robe of Unseen Whispers",
+      "armor": "100",
+      "stats": "+23 Sta, +18 Int, +19 Spi",
+      "effects": "+40 Heal / +13 Dmg",
+      "flags": [
+        "Req Lv 55"
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Chest",
+      "name": "Robe of Veiled Stars",
+      "armor": "100",
+      "stats": "+21 Sta, +13 Int",
+      "effects": "+37 Heal / +12 Dmg · -4% threat generated",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Chest",
+      "name": "Robe of Withered Boughs",
+      "armor": "100",
+      "stats": "+20 Sta, +17 Int",
+      "effects": "+30 SP · -15% hit chance of Root & Snare effects against you",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Wrist",
+      "name": "Black Court Bindings",
+      "armor": "50",
+      "stats": "+10 Sta",
+      "effects": "+1.0% Hit · +33 Fire Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Wrist",
+      "name": "Manaflow Bracers",
+      "armor": "44",
+      "stats": "+11 Sta, +9 Int",
+      "effects": "5 MP5 · +17 Frost Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Wrist",
+      "name": "Moonwake Bands",
+      "armor": "44",
+      "stats": "+10 Sta, +10 Int, +12 Spi",
+      "effects": "+15 SP",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Wrist",
+      "name": "Rootsilk Cuffs",
+      "armor": "44 (+110)",
+      "stats": "+13 Sta, +12 Int",
+      "effects": "+22 Heal / +7 Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Wrist",
+      "name": "Specterskin Bracers",
+      "armor": "44",
+      "stats": "+10 Sta, +13 Spi, +10 Shadow",
+      "effects": "+26 Heal / +9 Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Hands",
+      "name": "Last Seer's Handwraps",
+      "armor": "63",
+      "stats": "+15 Sta, +21 Int, +10 Spi",
+      "effects": "+33 Heal / +11 Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Hands",
+      "name": "Mirewoven Mitts",
+      "armor": "63",
+      "stats": "+18 Sta, +12 Int, +12 Spi",
+      "effects": "+26 Shadow Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Waist",
+      "name": "Cincture of Possession",
+      "armor": "56",
+      "stats": "+16 Sta, +13 Int",
+      "effects": "+7 SP · 5 Spell Pen",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Waist",
+      "name": "Sash of the Broodmother",
+      "armor": "56",
+      "stats": "+16 Sta, +15 Spi, +10 Fire",
+      "effects": "+42 Heal / +14 Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Waist",
+      "name": "Stagspeaker Sash",
+      "armor": "56",
+      "stats": "+15 Sta, +12 Int, +21 Spi",
+      "effects": "+29 Heal / +10 Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Waist",
+      "name": "Webwoven Sash",
+      "armor": "56",
+      "stats": "+16 Sta, +24 Spi",
+      "effects": "+1.0% Hit · +13 SP",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Legs",
+      "name": "Dreadspun Legwraps",
+      "armor": "88",
+      "stats": "+20 Sta, +20 Spi, +12 Shadow",
+      "effects": "+1.0% Crit · +21 SP",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Legs",
+      "name": "Moonscribe Trousers",
+      "armor": "88",
+      "stats": "+17 Sta, +31 Int, +10 Spi",
+      "effects": "+26 SP",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Legs",
+      "name": "Moonwoven Leggings",
+      "armor": "88",
+      "stats": "+22 Sta, +15 Int",
+      "effects": "12 MP5 · +22 Heal / +7 Dmg (doubled at Night)",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Legs",
+      "name": "Wildweave Pants",
+      "armor": "88",
+      "stats": "+18 Sta, +23 Int, +10 Fire",
+      "effects": "+1.0% Hit · +26 SP",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "armorType": "Cloth",
+      "slot": "Feet",
+      "name": "Moonstep Slippers",
+      "armor": "69",
+      "stats": "+24 Sta",
+      "effects": "+31 Heal / +10 Dmg · 7 MP5",
+      "flags": [],
+      "raidTier": "t1-launch"
+    }
+  ],
+  "weapons": [
+    {
+      "group": "Two-Hand Melee",
+      "slot": "Two-Hand",
+      "type": "2H Mace",
+      "name": "Abysswalker Greathammer",
+      "damage": "177–266",
+      "speed": "3.60",
+      "dps": "61.5",
+      "stats": "+26 Str, +24 Sta",
+      "effects": "+33 AP vs Undead · Chance on hit: Deal 151–185 Holy dmg (3× to Undead & Demons)",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "Two-Hand Melee",
+      "slot": "Two-Hand",
+      "type": "2H Mace",
+      "name": "Ancient Verdict",
+      "damage": "159–239",
+      "speed": "3.40",
+      "dps": "58.5",
+      "stats": "+20 Str, +30 Sta, +15 Nature",
+      "effects": "+7 Def",
+      "flags": [
+        "BoE"
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "Two-Hand Melee",
+      "slot": "Two-Hand",
+      "type": "2H Axe",
+      "name": "Blackmaw Chopper",
+      "damage": "157–236",
+      "speed": "3.20",
+      "dps": "61.4",
+      "stats": "+31 Agi, +22 Sta, +14 Int",
+      "effects": "+1.4% Hit",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "Two-Hand Melee",
+      "slot": "Two-Hand",
+      "type": "2H Axe",
+      "name": "Wyr'raendor, the Rotcleaver",
+      "damage": "167–251",
+      "speed": "3.40",
+      "dps": "61.5",
+      "stats": "+27 Str, +23 Sta",
+      "effects": "+30 AP vs Elementals · Chance on hit: Deal 105–147 Nature dmg to target & nearest ally (3× to Plants & Undead)",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "Two-Hand Melee",
+      "slot": "Two-Hand",
+      "type": "2H Sword",
+      "name": "Hexcalibur",
+      "damage": "157–236",
+      "speed": "3.20",
+      "dps": "61.4",
+      "stats": "+27 Str, +19 Sta, +19 Int",
+      "effects": "Chance on hit: +50 SP for 10 sec · \"The bearer heard destiny. Others heard madness.\"",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "Two-Hand Melee",
+      "slot": "Two-Hand",
+      "type": "Polearm",
+      "name": "Dreampiercer",
+      "damage": "147–222",
+      "speed": "3.00",
+      "dps": "61.5",
+      "stats": "+21 Str, +18 Sta, +14 Spi",
+      "effects": "Chance on hit: Dispels a magic effect on the current foe",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "Two-Hand Melee",
+      "slot": "Two-Hand",
+      "type": "Polearm",
+      "name": "Halberd of Regret",
+      "damage": "118–177",
+      "speed": "2.40",
+      "dps": "61.5",
+      "stats": "+16 Str, +10 Agi, +30 Sta, +12 Shadow",
+      "effects": "+10 Def",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "Two-Hand Melee",
+      "slot": "Two-Hand",
+      "type": "Polearm",
+      "name": "Strataspike",
+      "damage": "177–266",
+      "speed": "3.60",
+      "dps": "61.5",
+      "stats": "+24 Agi, +16 Sta, +23 Int",
+      "effects": "+1.0% Crit · +21 AP vs Giants",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "Staves",
+      "slot": "Two-Hand",
+      "type": "Staff",
+      "name": "Gallowsbough",
+      "damage": "120–181",
+      "speed": "3.30",
+      "dps": "45.6",
+      "stats": "+22 Sta, +31 Int, +21 Spi",
+      "effects": "+176 Heal / +58 Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "Staves",
+      "slot": "Two-Hand",
+      "type": "Staff",
+      "name": "Soulrip Staff",
+      "damage": "113–170",
+      "speed": "3.10",
+      "dps": "45.6",
+      "stats": "+21 Sta, +15 Int, +31 Spi",
+      "effects": "+94 SP · Equip: Chance on harmful spell cast to deal 82–114 Shadow dmg & drain 98 Mana (3× dmg to Undead)",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "One-Hand & Main-Hand",
+      "slot": "One-Hand / Main-Hand",
+      "type": "1H Mace",
+      "name": "Deepscar Knucklebreaker",
+      "damage": "89–166",
+      "speed": "2.70",
+      "dps": "47.2",
+      "stats": "+13 Sta",
+      "effects": "+0.5% Crit · +18 AP · +15 AP vs Humanoids",
+      "flags": [
+        "Unique-Equipped"
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "One-Hand & Main-Hand",
+      "slot": "One-Hand / Main-Hand",
+      "type": "1H Axe",
+      "name": "Dreadmire Hatchet",
+      "damage": "89–166",
+      "speed": "2.70",
+      "dps": "47.2",
+      "stats": "+11 Str, +13 Sta",
+      "effects": "+21 AP vs Elementals",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "One-Hand & Main-Hand",
+      "slot": "One-Hand / Main-Hand",
+      "type": "1H Sword",
+      "name": "Rumination",
+      "damage": "82–154",
+      "speed": "2.50",
+      "dps": "47.2",
+      "stats": "",
+      "effects": "+20 AP · Misses with Rumination have a 50% chance to strike again",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "One-Hand & Main-Hand",
+      "slot": "One-Hand / Main-Hand",
+      "type": "1H Fist",
+      "name": "Stormwraith's Talon",
+      "damage": "69–129",
+      "speed": "2.10",
+      "dps": "47.1",
+      "stats": "+6 Agi, +15 Sta",
+      "effects": "+0.5% Crit",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "One-Hand & Main-Hand",
+      "slot": "One-Hand / Main-Hand",
+      "type": "1H Fist",
+      "name": "Bandalar's Grasp",
+      "damage": "57–107",
+      "speed": "2.60",
+      "dps": "31.5",
+      "stats": "+11 Sta, +10 Spi",
+      "effects": "+94 SP · +18 Spell Dmg vs Demons",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "One-Hand & Main-Hand",
+      "slot": "One-Hand / Main-Hand",
+      "type": "MH Dagger",
+      "name": "Dream's Divide",
+      "damage": "37–70",
+      "speed": "1.80",
+      "dps": "29.7",
+      "stats": "+11 Sta, +7 Int",
+      "effects": "+1.0% Hit · +90 SP",
+      "flags": [
+        "BoE",
+        "Req Lv 57"
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "One-Hand & Main-Hand",
+      "slot": "One-Hand / Main-Hand",
+      "type": "MH Sword",
+      "name": "Eventide Blade",
+      "damage": "48–90",
+      "speed": "2.20",
+      "dps": "31.4",
+      "stats": "+10 Sta",
+      "effects": "+1.0% Crit · +94 SP · +12 Spell Dmg vs Undead",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "One-Hand & Main-Hand",
+      "slot": "One-Hand / Main-Hand",
+      "type": "MH Mace",
+      "name": "Matron's Call",
+      "damage": "50–94",
+      "speed": "2.30",
+      "dps": "31.3",
+      "stats": "+11 Sta, +10 Spi",
+      "effects": "+176 Heal / +58 Dmg · Healing spells have a chance to summon an Onyxia Whelpling to protect you for 15 sec",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "One-Hand & Main-Hand",
+      "slot": "One-Hand / Main-Hand",
+      "type": "MH Fist",
+      "name": "The Tangleclaw",
+      "damage": "53–98",
+      "speed": "2.40",
+      "dps": "31.5",
+      "stats": "+10 Sta, +8 Int",
+      "effects": "+94 SP · 3 Spell Pen · +14 Spell Dmg vs Beasts",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "Shields",
+      "slot": "Shield",
+      "type": "Shield",
+      "name": "Barrow Bastion",
+      "armor": "2,468",
+      "block": "44",
+      "stats": "+15 Sta, +10 Nature",
+      "effects": "+6 Def · +1.0% Dodge",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "Shields",
+      "slot": "Shield",
+      "type": "Shield",
+      "name": "Bulwark of Lost Seasons",
+      "armor": "2,468",
+      "block": "44",
+      "stats": "",
+      "effects": "+12 Def · Deals 1–113 damage whenever you block (damage range & school change with the Season)",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "Ranged & Thrown",
+      "slot": "Ranged",
+      "type": "Bow",
+      "name": "Crystalstring Hornbow",
+      "damage": "69–130",
+      "speed": "2.70",
+      "dps": "36.9",
+      "stats": "+6 Sta",
+      "effects": "+1.0% Hit · +14 AP",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "Ranged & Thrown",
+      "slot": "Ranged",
+      "type": "Wand",
+      "name": "Sorrow's Reflection",
+      "damage": "96–180 Nature",
+      "speed": "1.80",
+      "dps": "76.7",
+      "stats": "+4 Sta",
+      "effects": "+0.5% Crit · +22 Heal / +7 Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "Ranged & Thrown",
+      "slot": "Ranged",
+      "type": "Wand",
+      "name": "Wand of Forgotten Wails",
+      "damage": "107–199 Shadow",
+      "speed": "2.00",
+      "dps": "76.5",
+      "stats": "+5 Sta, +7 Int",
+      "effects": "+13 SP",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "Ranged & Thrown",
+      "slot": "Ranged",
+      "type": "Wand",
+      "name": "Wand of Pale Light",
+      "damage": "91–170 Holy",
+      "speed": "1.70",
+      "dps": "76.8",
+      "stats": "+10 Sta",
+      "effects": "+22 Heal / +7 Dmg",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "Ranged & Thrown",
+      "slot": "Ranged",
+      "type": "Thrown",
+      "name": "Starlight Throwing Knives",
+      "damage": "47–89",
+      "speed": "1.60",
+      "dps": "42.5",
+      "stats": "+9 Str",
+      "effects": "+4 Def · +1% threat generated",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "Relics / Totems",
+      "slot": "Relic",
+      "type": "Totem",
+      "name": "Totem of Elders",
+      "stats": "",
+      "effects": "Fire Nova damage extends the duration of your Flame Shock on the target by 1 sec (+2 sec extra against Beasts)",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "group": "Relics / Totems",
+      "slot": "Relic",
+      "type": "Totem",
+      "name": "Totem of The Undergrove",
+      "stats": "",
+      "effects": "Shock casts against Undead reduce the remaining cooldown on Stormstrike by 0.5 sec",
+      "flags": [],
+      "raidTier": "t1-launch"
+    }
+  ],
+  "jewelry": [
+    {
+      "slot": "Neck",
+      "name": "Gharalis' Nightmare",
+      "stats": "",
+      "effects": "+42 AP vs Undead · +23 Spell Dmg vs Undead · -10% hit chance of Charm effects against you",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Neck",
+      "name": "Oath of Elune",
+      "stats": "+8 Str, +18 Sta",
+      "effects": "+5 Def · +1.0% Dodge",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Neck",
+      "name": "Riptide Pendant",
+      "stats": "+13 Str, +10 Sta, +10 Frost",
+      "effects": "+1.0% Crit",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Neck",
+      "name": "Seed of Unreason",
+      "stats": "+9 Spi",
+      "effects": "+1.0% Crit · +36 AP",
+      "flags": [],
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Back",
+      "name": "Astral Veil",
+      "stats": "+10 Sta, +10 Int",
+      "effects": "+1.1% Hit · +18 SP",
+      "flags": [],
+      "armor": "50",
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Back",
+      "name": "Cloak of the Unerring",
+      "stats": "+15 Str, +7 Agi, +12 Sta",
+      "effects": "+1.0% Hit",
+      "flags": [],
+      "armor": "50",
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Back",
+      "name": "Decayer's Drape",
+      "stats": "+8 Sta",
+      "effects": "+1.0% Hit · 7 Spell Pen",
+      "flags": [],
+      "armor": "50",
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Back",
+      "name": "Drape of the Black Thorn",
+      "stats": "+18 Sta",
+      "effects": "+1.0% Crit · +14 AP",
+      "flags": [],
+      "armor": "50",
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Back",
+      "name": "Omenfur Pelt",
+      "stats": "+18 Agi, +16 Sta",
+      "effects": "+0.5% Hit",
+      "flags": [],
+      "armor": "50",
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Back",
+      "name": "Phantom Commander Cloak",
+      "stats": "+22 Agi",
+      "effects": "+10 AP · -5% hit chance of Fear effects against you",
+      "flags": [],
+      "armor": "50",
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Back",
+      "name": "Regent's Veil",
+      "stats": "+7 Str, +20 Sta",
+      "effects": "+4 Def · 15 HP5",
+      "flags": [],
+      "armor": "50",
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Back",
+      "name": "Shroud of Bygone Thrones",
+      "stats": "+11 Str, +11 Agi, +12 Sta, +11 Int",
+      "effects": "",
+      "flags": [],
+      "armor": "50",
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Finger",
+      "name": "Basaltus' Seal",
+      "stats": "+18 Sta",
+      "effects": "+6 Def · +21 Shield Block Value",
+      "flags": [
+        "Unique-Equipped"
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Finger",
+      "name": "Gloomrunner's Ring",
+      "stats": "+13 Agi, +13 Sta",
+      "effects": "+1.5% Hit",
+      "flags": [
+        "Unique-Equipped"
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Finger",
+      "name": "Loop of Lingering Echoes",
+      "stats": "+8 Int",
+      "effects": "+1.0% Crit · +36 AP (+12 extra AP in Haunted areas)",
+      "flags": [
+        "Unique-Equipped"
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Finger",
+      "name": "Nordrassil's Ward",
+      "stats": "+8 Str, +18 Sta, +80 Armor",
+      "effects": "+8 Def",
+      "flags": [
+        "Unique-Equipped"
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Finger",
+      "name": "Purified Loop",
+      "stats": "+13 Sta, +8 Int",
+      "effects": "+6 Def · +21 Holy Dmg",
+      "flags": [
+        "Unique-Equipped"
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Finger",
+      "name": "Ring of Feral Hunger",
+      "stats": "+13 Str, +12 Sta, +10 Int",
+      "effects": "+13 SP",
+      "flags": [
+        "Unique-Equipped"
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Finger",
+      "name": "Ring of Last Light",
+      "stats": "+15 Str, +10 Sta",
+      "effects": "+1.0% Crit",
+      "flags": [
+        "Unique-Equipped"
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Finger",
+      "name": "Ring of Violet Diamonds",
+      "stats": "+16 Str",
+      "effects": "-1.0% D/P · +19 SP",
+      "flags": [
+        "Unique-Equipped"
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Finger",
+      "name": "Votive Ring",
+      "stats": "+10 Sta, +10 Int, +11 Spi",
+      "effects": "+33 Heal / +11 Dmg",
+      "flags": [
+        "Unique-Equipped"
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Trinket",
+      "name": "Bark of the Scale",
+      "stats": "+20 Nature",
+      "effects": "15 HP5 · Restores 235 Health on killing a Dragonkin that grants XP (10s ICD).\nSet — Scale of the Gods (0/2) (w/ Shard of the Scale): (2) +53 Spell Dmg vs Dragonkin, and +10 All Resistances",
+      "flags": [
+        "Unique-Equipped"
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Trinket",
+      "name": "Old Gloomlurker Eye",
+      "stats": "+15 Nature",
+      "effects": "+35 Spell Dmg vs Elementals · Use: +4 effective stealth detection level for 10 sec (5 min CD)",
+      "flags": [
+        "Unique-Equipped"
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Trinket",
+      "name": "Prism of Duality",
+      "stats": "",
+      "effects": "+1.2% Hit · Equip: Chance on harmful spellcast to deal 123–185 Nature or Arcane dmg (3× to Elves)",
+      "flags": [
+        "Unique-Equipped"
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Trinket",
+      "name": "Seed of Eternity",
+      "stats": "+10 Sta",
+      "effects": "+10 Def · Use: Increases healing received by up to 252 for 20 sec (6 min CD)",
+      "flags": [
+        "Unique-Equipped"
+      ],
+      "raidTier": "t1-launch"
+    },
+    {
+      "slot": "Trinket",
+      "name": "The Hanging Thread",
+      "stats": "+20 Shadow",
+      "effects": "+30 AP · Use: Negates the next Knockback effect taken within 10 sec, but prevents jumping while active (3 min CD)",
+      "flags": [
+        "Unique-Equipped"
+      ],
+      "raidTier": "t1-launch"
+    }
+  ]
+}

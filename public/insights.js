@@ -1,10 +1,10 @@
 'use strict';
 
-/* Tabs (Roster / Activity / Stats / Gear / Planning) plus the Activity and Stats views; gear.js & planning.js draw theirs. */
+/* Tabs (Roster / Activity / Stats / Gear / Planning / Preview) plus the Activity and Stats views; gear.js, planning.js & preview.js draw theirs. */
 (() => {
   const { h, ago, fullDate, api, prefetch, feedItem, condenseFeed, nameTag, classColor, MAX_LEVEL } = window.WF;
   const $ = (id) => document.getElementById(id);
-  const VIEWS = ['roster', 'activity', 'stats', 'gear', 'planning', 'shame', 'milestones', 'profile']; // profile: no tab, opened from the sign-in button
+  const VIEWS = ['roster', 'activity', 'stats', 'gear', 'planning', 'preview', 'shame', 'milestones', 'profile']; // profile: no tab, opened from the sign-in button
   // Shame and Milestones are tabs only where their header cards are hidden (see styles.css).
   const WIDE = window.matchMedia('(min-width: 1500px) and (min-aspect-ratio: 4/3)');
   const NARROW_ONLY = ['shame', 'milestones'];
@@ -58,7 +58,7 @@
   }
   function hideTip() { tip.hidden = true; }
 
-  for (const id of ['view-stats', 'view-gear', 'view-planning']) {
+  for (const id of ['view-stats', 'view-gear', 'view-planning', 'view-preview']) {
     $(id).addEventListener('pointermove', (e) => {
       const el = e.target.closest('[data-tip]');
       if (el) showTip(el.dataset.tip, e.clientX, e.clientY);
@@ -378,6 +378,7 @@
     stats: () => ['/api/stats'],
     gear: () => ['/api/gear'],
     planning: () => ['/api/players', '/api/gear', '/api/planning', '/planner-data.json'],
+    preview: () => ['/raid-loot-preview.json', '/planner-data.json'],
   };
   const tabIntent = (e) => {
     const a = e.target.closest?.('nav.tabs a[data-view]');

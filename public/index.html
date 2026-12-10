@@ -38,6 +38,7 @@
         <a href="#stats" data-view="stats">Stats</a>
         <a href="#gear" data-view="gear">Gear</a>
         <a href="#planning" data-view="planning">Planning</a>
+        <a href="#preview" data-view="preview">Raid Sets Preview</a>
         <!-- Only when the header cards beside the title aren't shown (phones, narrow or tall windows). -->
         <a href="#shame" data-view="shame" class="tab-narrow">Shame</a>
         <a href="#milestones" data-view="milestones" class="tab-narrow">Milestones</a>
@@ -370,6 +371,71 @@
         <section id="pl-view-guild" class="pl-subview"></section>
       </div>
     </div>
+
+    <div class="view" id="view-preview" hidden>
+      <section class="card pv-head-card" id="pv-head-card">
+        <div class="pv-head-top">
+          <div class="pv-head-title">
+            <h2>Raid Sets Preview</h2>
+            <p class="card-sub" id="pv-subtitle">280 Epic Raid Items · Class Tier Sets, Off-Set Armor, Weapons, Shields &amp; Jewelry</p>
+          </div>
+          <div class="pv-head-meta">
+            <span class="pv-guide-pill" id="pv-guide-status">Checking live guides…</span>
+            <a class="btn small ghost" href="https://rothirr.com/forever/raidloot/" target="_blank" rel="noopener">Source: rothirr.com ↗</a>
+          </div>
+        </div>
+        <nav class="pv-classes" id="pv-classes" role="tablist" aria-label="Browse raid gear by class"></nav>
+      </section>
+
+      <p class="empty" id="pv-loading" hidden>Loading raid loot preview…</p>
+
+      <div id="pv-body" hidden>
+        <section class="card pv-controls" aria-label="Filter raid gear">
+          <div class="pv-ctrl-row">
+            <input type="search" id="pv-search" class="pv-search" placeholder="Search item name, stat, effect, or set bonus…" autocomplete="off" aria-label="Search raid loot">
+            <select id="pv-raid-tier" class="pl-select" aria-label="Filter by raid tier">
+              <option value="all">All Raid Tiers</option>
+            </select>
+            <select id="pv-slot" class="pl-select" aria-label="Filter by slot">
+              <option value="all">All Slots</option>
+            </select>
+            <select id="pv-sort" class="pl-select" aria-label="Sort raid loot">
+              <option value="tier-desc">Sort: Raid Tier (Newest)</option>
+              <option value="tier-asc">Sort: Raid Tier (Oldest)</option>
+              <option value="slot">Sort: Slot</option>
+              <option value="name">Sort: Name (A–Z)</option>
+              <option value="guide">Sort: Guide Status</option>
+            </select>
+            <select id="pv-armor-filter" class="pl-select" aria-label="Filter by armor type" hidden>
+              <option value="all">All Armor Types</option>
+              <option value="Plate">Plate</option>
+              <option value="Mail">Mail</option>
+              <option value="Leather">Leather</option>
+              <option value="Cloth">Cloth</option>
+            </select>
+          </div>
+          <div class="pv-ctrl-row pv-ctrl-secondary">
+            <div class="pl-pills" id="pv-cat-pills" role="group" aria-label="Gear categories"></div>
+            <div class="pv-toggles">
+              <label class="pl-toggle pv-guide-toggle" id="pv-guide-only-wrap" title="Automatically activates once raid items appear on live BiS guides">
+                <input type="checkbox" id="pv-guide-only">
+                <span id="pv-guide-only-label">On Live Guides (0)</span>
+                <span class="pv-auto-tag" id="pv-guide-auto-tag" hidden>Auto</span>
+              </label>
+              <label class="pl-toggle" id="pv-lower-armor-wrap" hidden>
+                <input type="checkbox" id="pv-lower-armor">
+                <span id="pv-lower-armor-label">Include lower armor</span>
+              </label>
+              <button type="button" id="pv-clear" class="btn small ghost" hidden>Clear filters</button>
+            </div>
+          </div>
+        </section>
+
+        <div id="pv-content" class="pv-stack"></div>
+
+        <section class="card pv-legend-card" id="pv-legend-card" aria-label="Stat shorthand and defaults"></section>
+      </div>
+    </div>
     <!-- Battle.net sign-in: your claimed characters (account.js). Opened from the button at the top. -->
     <div class="view" id="view-profile" hidden>
       <section class="card profile-card" id="profile-card" aria-label="Your characters"></section>
@@ -401,6 +467,7 @@
   <script src="/insights.js"></script>
   <script src="/gear.js"></script>
   <script src="/planning.js"></script>
+  <script src="/preview.js"></script>
   <script src="/character.js"></script>
 </body>
 </html>
