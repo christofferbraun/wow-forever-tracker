@@ -479,7 +479,19 @@ function requiredElements({ page, wide }) {
     need('Updated pill', '#poll-status', { viewport: true });
     need('sign-in button', '#acct .acct-btn', { viewport: true });
     need('tab bar', 'nav.tabs', { viewport: true });
-    need('raid countdown', '#raid-card', { viewport: true, test: (el) => /Raids open|opens in|Raids are open/i.test(el.textContent || '') });
+    need('raid countdown', '#raid-card', {
+      viewport: true,
+      test: (el) => {
+        const label = (el.querySelector('#raid-label')?.textContent || '').trim();
+        const count = (el.querySelector('#raid-count')?.textContent || '').trim();
+        const ticking = /^\d+d \d{2}h \d{2}m \d{2}s$|^\d{2}:\d{2}:\d{2}$/.test(count);
+        if (!ticking) return false;
+        // Opening countdown while a raid is still in the future; weekly reset once they have opened.
+        if (el.dataset.kind === 'reset') return /^raid reset in$/i.test(label);
+        if (el.dataset.kind === 'opening') return /^(raids open in|next raids open in|.+ opens in)$/i.test(label);
+        return false;
+      },
+    });
     if (wide) {
       need('GitHub card', '#gh-card', { viewport: true });
       need('hall of shame card', '.top-left > .card', { viewport: true });
@@ -585,6 +597,25 @@ function pollStatusStability() {
   return out;
 }
 
-module.exports = { overlaps, horizontalOverflow, rosterAlignment, textOverflow, sidePanelScroll, talentsPanel, rosterMedals, signInState, requiredElements, pollStatusStability };
+/** Tab labels stay on one line, so the active tab keeps its pill shape. */
+function tabLabels() {
+  const out = [];
+  for (const a of document.querySelectorAll('nav.tabs a')) {
+    const cs = getComputedStyle(a);
+    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+    const r = a.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) continue;
+    const parsed = parseFloat(cs.lineHeight);
+    const lh = Number.isFinite(parsed) ? parsed : (parseFloat(cs.fontSize) || 14) * 1.2;
+    const pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    if (r.height > pad + lh * 1.6) {
+      a.setAttribute('data-layout-fail', '1');
+      out.push({ check: 'tab-label', msg: `tab "${(a.textContent || '').trim()}" wraps onto more than one line (${Math.round(r.width)}×${Math.round(r.height)}px)` });
+    }
+  }
+  return out;
+}
+
+module.exports = { overlaps, horizontalOverflow, rosterAlignment, textOverflow, sidePanelScroll, talentsPanel, rosterMedals, signInState, requiredElements, pollStatusStability, tabLabels };
 
 

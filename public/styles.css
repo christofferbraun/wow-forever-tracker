@@ -441,7 +441,7 @@ label.check input { width: 16px; height: 16px; accent-color: var(--gold); margin
   display: flex; gap: 4px; width: fit-content; margin: 16px auto 0; padding: 4px;
   background: var(--panel); border: 1px solid var(--line); border-radius: 999px; backdrop-filter: blur(6px);
 }
-.tabs a { padding: 7px 20px; border-radius: 999px; color: var(--muted); font-weight: 600; font-size: 14px; text-decoration: none; }
+.tabs a { padding: 7px 20px; border-radius: 999px; color: var(--muted); font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; }
 .tabs a:hover { color: var(--text); text-decoration: none; }
 .tabs a[aria-current="page"] { background: linear-gradient(180deg, var(--gold-hi), var(--gold-lo)); color: #1b1408; }
 .view[hidden] { display: none; }
@@ -923,27 +923,35 @@ li.row-ph { display: block; color: transparent; user-select: none; }
 
   #view-roster #stats, #view-roster #class-mix, #view-roster #role-mix { display: none; }
   #overview, #class-card, #role-card { display: block; }
-  /* Title-area dock: GitHub | tabs | raids. A grid so the three never overlap,
-     wrapping the cards under the tabs when the title column is too narrow. */
+  /* Title-area dock: GitHub | tabs | raids. Flexible gaps centre the tabs between the
+     cards. The tab labels never shrink, and the raid card gives up width (ellipsis)
+     before it can overlap them. Below, the cards wrap onto their own row. */
   .hero { position: relative; container-type: inline-size; }
   .hero-dock {
-    display: grid;
-    grid-template-columns: minmax(0, auto) minmax(0, 1fr) minmax(0, auto);
-    align-items: end;
-    column-gap: 12px;
-    row-gap: 10px;
+    display: flex;
+    align-items: flex-end;
     width: 100%;
     min-width: 0;
     margin-top: 12px;
   }
-  .tabs { grid-column: 2; grid-row: 1; justify-self: center; min-width: 0; }
+  /* Equal flexible gaps, at least the old 12px column gap, so the tabs stay centered
+     in the space between the two cards when everything fits on one line. */
+  .hero-dock::before,
+  .hero-dock::after { content: ''; flex: 1 1 0px; min-width: 12px; }
+  .hero-dock::before { order: 2; }
+  .hero-dock::after { order: 4; }
+  .tabs { order: 3; flex: 0 0 auto; width: max-content; min-width: max-content; margin: 0; }
   .hero-dock .tabs a { padding-left: 12px; padding-right: 12px; }
   #gh-card, #raid-card {
     position: static; width: auto; max-width: 100%; min-width: 0; margin: 0;
     height: 76px; padding: 10px 16px; gap: 12px; align-items: center;
   }
-  #gh-card { display: flex; grid-column: 1; grid-row: 1; justify-self: start; text-align: left; }
-  #raid-card { grid-column: 3; grid-row: 1; justify-self: end; }
+  #gh-card { display: flex; order: 1; flex: 0 0 auto; text-align: left; }
+  #raid-card { order: 5; flex: 0 1 auto; max-width: max-content; }
+  #raid-card .raid-text { overflow: hidden; }
+  #raid-card .raid-label,
+  #raid-card .raid-count,
+  #raid-card .raid-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #raid-card .raid-count { font-size: 18px; line-height: 1.2; }
   /* Short GitHub label by default in this layout; the long one only when it truly fits. */
   .gh-text .gh-long { display: none; }
@@ -952,12 +960,21 @@ li.row-ph { display: block; color: transparent; user-select: none; }
     .gh-text .gh-long { display: inline; }
     .gh-text .gh-short { display: none; }
   }
-  /* When both cards cannot sit beside the tabs, put the tabs on their own row. */
-  @container (max-width: 1000px) {
-    .hero-dock { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    .tabs { grid-column: 1 / -1; grid-row: 1; }
-    #gh-card { grid-column: 1; grid-row: 2; }
-    #raid-card { grid-column: 2; grid-row: 2; }
+  /* When both cards cannot sit beside the tabs, put the tabs on their own row.
+     1040px is the narrowest title column where the opening countdown still fits
+     on one line beside the tabs; below that the cards move under them. */
+  @container (max-width: 1040px) {
+    .hero-dock {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: end;
+      column-gap: 12px;
+      row-gap: 10px;
+    }
+    .hero-dock::before, .hero-dock::after { content: none; }
+    .tabs { grid-column: 1 / -1; grid-row: 1; justify-self: center; order: 0; }
+    #gh-card { grid-column: 1; grid-row: 2; justify-self: start; order: 0; flex: none; }
+    #raid-card { grid-column: 2; grid-row: 2; justify-self: end; order: 0; flex: none; max-width: 100%; }
   }
   .side .card { margin-bottom: 12px; padding: 12px 16px 8px; }
   .side .card-head { margin-bottom: 4px; }

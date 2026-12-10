@@ -278,10 +278,12 @@ listed exactly. `npm run test:signin` runs the sign-in checks against a mocked B
 
 ## Raid countdown
 
-The "Raids open in" card in the header counts down to the raid openings listed in `src/raids.js`
-(UTC times per region; the page shows them in each visitor's local time and uses the guild's region).
-It switches to "Raids are open" when they open and hides itself three days later. Edit the list and push
-to change it.
+The header card counts down to the raid openings listed in `src/raids.js` (UTC times per region; the page
+shows them in each visitor's local time and uses the guild's region). Once those raids have opened, the
+card stays up and counts down to the weekly reset instead, then rolls to the next week. The reset is a
+fixed UTC instant so daylight saving doesn't move it: North America/LatAm Tuesday 15:00 UTC, Europe
+Wednesday 04:00 UTC, Korea and Taiwan Wednesday 23:00 UTC (Thursday morning there). Edit the opening
+list and push to change it.
 
 ## Visitor stats (admin only)
 
@@ -514,11 +516,14 @@ since the wide layout turns those two into header cards), the character panel's 
 one-spec character (`talents-dual`, `talents-single`; made-up talent trees from the fixtures), the roster and the
 Profile view signed in through a mocked Battle.net (`signed-in-roster`, `signed-in-profile`), plus `/admin` through a
 test login. The clock is frozen at 2026-12-02 17:00 UTC so the raid countdown and "Updated … ago" stay
-still for screenshots. Checks:
+still for screenshots. That instant is still before the raids open, so the shots show the opening
+countdown; the weekly reset is checked on the same page afterwards and does not change the shots. Checks:
 
 | Check | Fails when |
 |---|---|
 | `overlap`, `viewport` | the title, banner, tab bar, tabs, header cards, side panels or content cards overlap each other, or stick out of the window |
+| `tab-label` | a tab's label wraps onto more than one line (the active tab should stay a single-line pill) |
+| `raid-countdown` | the card is not counting down to the opening while raids are still ahead, or (once they have opened) to the weekly reset, including rolling a passed reset forward one week |
 | `page-overflow` | the page scrolls sideways (the message names the widest elements) |
 | `column-misaligned` | a roster column's left edge (right edge on phones) differs from the usual position by more than 2px in some rows, or in the header row |
 | `text-overflow`, `text-clipped` | text spills out of its box, or is cut off without an ellipsis (a scrollable box and the heat map's hour labels are fine) |
@@ -581,7 +586,7 @@ src/visits.js        Cookieless visitor log (data/visits.json for the current mo
 src/probe.js         Admin API probe: raw Blizzard responses for one character
 src/character.js     Character panel data: fetch, trim and cache gear, stats, talents…
 src/talents.js       Talent tree layouts and talent icons from Blizzard's static data
-src/raids.js         Raid opening schedule for the header countdown
+src/raids.js         Raid openings and the weekly reset for the header countdown
 src/roles.js         Role guess from talents
 src/refresh.js       Background refresh of talents, statistics, completed quests and gear after each logout
 src/itemlevel.js     Item level: cached per-item levels (Wowhead Forever tooltips) and the equipped formula

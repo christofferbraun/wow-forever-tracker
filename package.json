@@ -11,6 +11,7 @@
     "test:layout:pinned": "bash tests/layout/pinned.sh",
     "test:layout:update-baselines": "bash tests/layout/pinned.sh --update-baseline",
     "test:health": "node tests/health.js",
+    "test:raids": "node tests/raids.js",
     "test:signin": "node tests/signin.js",
     "test:history": "node tests/history.js"
   },

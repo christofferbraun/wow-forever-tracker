@@ -32,6 +32,7 @@ jobs:
       - run: npm ci
       - run: npm run test:history
       - run: npm run test:signin
+      - run: npm run test:raids
       - name: Layout tests
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.regenerate_baselines != true }}
         run: npm run test:layout:pinned

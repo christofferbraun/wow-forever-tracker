@@ -42,7 +42,11 @@ const SCREENSHOT_CSS = path.join(__dirname, 'screenshot.css');
 const FONT_CSS = fs.readFileSync(path.join(FONTS_DIR, 'faces.css'), 'utf8');
 const ADMIN_PASSWORD = 'layout-test-password-123';
 // Frozen clock for the raid countdown and "Updated … ago", so visual baselines stay still.
+// The openings are still ahead of this instant, so the screenshots show "Raids open in".
+// The weekly reset those screenshots don't show is checked separately (see checkWeeklyReset);
+// at this clock the next US reset is the Tuesday after, 15:00 UTC.
 const LAYOUT_NOW = '2026-12-02T17:00:00.000Z';
+const LAYOUT_NEXT_RESET = '2026-12-08T15:00:00.000Z';
 const VISUAL_VPS = new Set(['390x844', '1915x937']);
 // Channel delta ignored as antialiasing, then the share of pixels that may exceed it.
 // Measured text-edge noise in the pinned image stays under this. A moved row or a
@@ -301,6 +305,83 @@ async function compareVisual(page, pageName, vp, { update, fontsLoaded }) {
   return [{ check: 'visual', msg: `${pageName} @ ${vp} changed: ${r.summary}. See ${path.relative(ROOT, diffOut)} (and visual-${file}).` }];
 }
 
+/**
+ * The frozen clock is still before the raids open, so the screenshots show that countdown.
+ * This switches the same page to "raids have opened" and checks the weekly reset: the label,
+ * a ticking count, rollover to the next week, no overlap, single-line tabs, and that the long
+ * "raids are open" subtitle which used to crush the tab bar can no longer overlap it.
+ */
+async function checkWeeklyReset(page) {
+  const issues = [];
+  const before = await page.evaluate(async (expectReset) => {
+    const card = document.getElementById('raid-card');
+    const site = await (await fetch('/api/site')).json();
+    return {
+      kind: card?.dataset.kind || '',
+      label: (document.getElementById('raid-label')?.textContent || '').trim(),
+      hidden: !card || card.hidden,
+      nextReset: site.nextReset,
+      raidRegion: site.raidRegion,
+      expectReset,
+    };
+  }, Date.parse(LAYOUT_NEXT_RESET));
+  if (before.hidden || before.kind !== 'opening' || !/^raids open in$/i.test(before.label)) {
+    issues.push({ check: 'raid-countdown', msg: `before the openings the card should count down (kind=${before.kind || 'none'}, label=${JSON.stringify(before.label)}, hidden=${before.hidden})` });
+  }
+  if (before.raidRegion !== 'us') issues.push({ check: 'raid-countdown', msg: `raid region is ${before.raidRegion}, expected us` });
+  if (before.nextReset !== before.expectReset) {
+    issues.push({ check: 'raid-countdown', msg: `next US reset is ${before.nextReset ? new Date(before.nextReset).toISOString() : before.nextReset}, expected ${LAYOUT_NEXT_RESET} while the openings are still ahead` });
+  }
+
+  const shown = await page.evaluate(() => {
+    const WEEK = 7 * 24 * 3600e3;
+    const now = Date.now();
+    const opened = now - 86_400_000;
+    const nextReset = now + 4 * 86_400_000 + 3 * 3_600_000 + 5 * 60_000 + 6_000;
+    const past = [
+      { name: 'The Barrow Deeps', size: 10, at: opened },
+      { name: 'Hyjal Summit', size: 20, at: opened },
+      { name: "Onyxia's Lair", size: 40, at: opened },
+    ];
+    window.WFRaids.set(past, now, { nextReset, raidRegion: 'us' });
+    const card = document.getElementById('raid-card');
+    const sub = document.getElementById('raid-sub');
+    const read = () => ({
+      label: document.getElementById('raid-label').textContent.trim(),
+      count: document.getElementById('raid-count').textContent.trim(),
+      kind: card.dataset.kind || '',
+      hidden: card.hidden,
+      at: Number(card.dataset.at),
+      sub: sub.textContent,
+      subCut: sub.scrollWidth > sub.clientWidth + 1,
+      countCut: document.getElementById('raid-count').scrollWidth > document.getElementById('raid-count').clientWidth + 1,
+    });
+    const live = read();
+    window.WFRaids.set(past, now, { nextReset: now - 1000, raidRegion: 'us' });
+    const rolled = Number(card.dataset.at);
+    const rolledCount = document.getElementById('raid-count').textContent.trim();
+    window.WFRaids.set(past, now, { nextReset, raidRegion: 'us' });
+    sub.textContent = "10, 20 & 40-man · The Barrow Deeps, Hyjal Summit, Onyxia's Lair";
+    return { live, rolled, rolledCount, expectAt: nextReset, expectRoll: now - 1000 + WEEK };
+  });
+  const live = shown.live;
+  if (live.hidden || live.kind !== 'reset' || !/^raid reset in$/i.test(live.label)) {
+    issues.push({ check: 'raid-countdown', msg: `after the openings the card should count down to the weekly reset (kind=${live.kind || 'none'}, label=${JSON.stringify(live.label)}, hidden=${live.hidden})` });
+  }
+  if (live.count !== '4d 03h 05m 06s') issues.push({ check: 'raid-countdown', msg: `reset countdown is ${JSON.stringify(live.count)}, expected "4d 03h 05m 06s"` });
+  if (live.at !== shown.expectAt) issues.push({ check: 'raid-countdown', msg: `reset instant ${live.at} is not the one the server sent (${shown.expectAt})` });
+  if (live.subCut || live.countCut) issues.push({ check: 'raid-countdown', msg: `reset card text is cut off (${JSON.stringify(live.sub)} / ${JSON.stringify(live.count)})` });
+  if (!live.sub) issues.push({ check: 'raid-countdown', msg: 'reset card has no subtitle for when the reset is' });
+  if (shown.rolled !== shown.expectRoll || shown.rolledCount !== '6d 23h 59m 59s') {
+    issues.push({ check: 'raid-countdown', msg: `a reset that has passed should roll forward one week (at ${shown.rolled}, expected ${shown.expectRoll}, count ${JSON.stringify(shown.rolledCount)})` });
+  }
+  issues.push(...await page.evaluate(checks.overlaps, { groups: PUBLIC_GROUPS }));
+  issues.push(...await page.evaluate(checks.tabLabels));
+  issues.push(...await page.evaluate(checks.horizontalOverflow));
+  issues.push(...await page.evaluate(checks.textOverflow));
+  return issues;
+}
+
 async function screenshot(page, name) {
   try {
     fs.mkdirSync(FAIL_DIR, { recursive: true });
@@ -428,6 +509,7 @@ async function main() {
         const shown = await pg.evaluate((t) => { const el = document.getElementById(`view-${t}`); return Boolean(el) && !el.hidden; }, tab);
         if (!shown) { issues.push({ check: 'tab', msg: `#${tab} did not open its view` }); return; }
         issues.push(...await pg.evaluate(checks.overlaps, { groups: PUBLIC_GROUPS }));
+        issues.push(...await pg.evaluate(checks.tabLabels));
         issues.push(...await pg.evaluate(checks.horizontalOverflow));
         if (tab === 'roster') issues.push(...await pg.evaluate(checks.rosterAlignment, { tol: ROW_TOLERANCE }));
         if (tab === 'roster') issues.push(...await pg.evaluate(checks.rosterMedals, { requireFixtures: !opts.url }));
@@ -438,6 +520,15 @@ async function main() {
         issues.push(...errors);
         errors = [];
       });
+    }
+
+    // Weekly reset countdown. The screenshots above stay on the pre-opening clock.
+    if (!opts.url) {
+      const issues = await checkWeeklyReset(page).catch((err) => [{ check: 'harness', msg: `could not test the raid reset: ${err.message.split('\n')[0]}` }]);
+      let shot = null;
+      if (issues.length) shot = await screenshot(page, `raid-reset-${tag(w, h)}`);
+      await page.evaluate(() => document.querySelectorAll('[data-layout-fail]').forEach((e) => e.removeAttribute('data-layout-fail'))).catch(() => {});
+      results.push({ page: 'raid-reset', vp: tag(w, h), issues, shot, skipped: false });
     }
 
     // Character panel, Talents tab: a two-spec and a one-spec character (from the fixture caches).
@@ -484,6 +575,7 @@ async function main() {
           await pg.waitForSelector('#acct .acct-btn.signed-in', { timeout: 10_000 }).catch(() => {});
           issues.push(...await pg.evaluate(checks.signInState, { signedIn: true, owned: server.owned, view }));
           issues.push(...await pg.evaluate(checks.overlaps, { groups: [...PUBLIC_GROUPS, ['profile row', '.pf-row'], ['profile control', '.pf-controls > *']] }));
+          issues.push(...await pg.evaluate(checks.tabLabels));
           issues.push(...await pg.evaluate(checks.horizontalOverflow));
           issues.push(...await pg.evaluate(checks.textOverflow));
           if (view === 'roster') issues.push(...await pg.evaluate(checks.rosterAlignment, { tol: ROW_TOLERANCE }));
@@ -516,7 +608,7 @@ async function main() {
   await browser.close();
   await server.stop(opts.keep);
 
-  report(results, viewports, [...tabs, ...(!opts.url && !opts.tabs ? ['talents-dual', 'talents-single', 'signed-in-roster', 'signed-in-profile'] : []), ...(!opts.url && opts.admin ? ['admin'] : [])], fontsLoaded, Date.now() - started, opts, server);
+  report(results, viewports, [...tabs, ...(!opts.url ? ['raid-reset'] : []), ...(!opts.url && !opts.tabs ? ['talents-dual', 'talents-single', 'signed-in-roster', 'signed-in-profile'] : []), ...(!opts.url && opts.admin ? ['admin'] : [])], fontsLoaded, Date.now() - started, opts, server);
 }
 
 function report(results, viewports, pages, fontsLoaded, ms, opts, server) {

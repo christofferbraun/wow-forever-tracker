@@ -560,7 +560,7 @@
       const site = await api('/api/site');
       $('site-title').textContent = site.title;
       document.title = site.title;
-      if (window.WFRaids) window.WFRaids.set(site.raids, site.now);
+      if (window.WFRaids) window.WFRaids.set(site.raids, site.now, site);
       else window.WFRaidsPending = site;
     } catch { /* keep defaults */ }
   }

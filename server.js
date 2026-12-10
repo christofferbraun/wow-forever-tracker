@@ -15,7 +15,7 @@ const Visits = require('./src/visits');
 const { probeCharacter } = require('./src/probe');
 const { CharacterDetails, NotVisibleError } = require('./src/character');
 const TalentTrees = require('./src/talents');
-const { raidsFor } = require('./src/raids');
+const { raidsFor, nextWeeklyReset } = require('./src/raids');
 const { guessRole, ROLE_OVERRIDE_OPTIONS, parseOverride } = require('./src/roles');
 const { Refresher } = require('./src/refresh');
 const leaderboards = require('./src/leaderboards');
@@ -360,10 +360,11 @@ app.get('/api/health', (req, res) => {
 
 app.get('/api/site', (req, res) => {
   const region = store.meta.guild?.region || config.defaultRegion;
+  const now = Date.now();
   res.set('Cache-Control', 'no-store');
   res.json({
     title: config.siteTitle, subtitle: config.siteSubtitle, regions: config.regions, defaultRegion: config.defaultRegion,
-    raids: raidsFor(region), raidRegion: region, now: Date.now(),
+    raids: raidsFor(region), raidRegion: region, nextReset: nextWeeklyReset(region, now), now,
   });
 });
 
