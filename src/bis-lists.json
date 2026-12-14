@@ -1,8 +1,8 @@
 {
   "source": "https://wowtbc.gg/warcraftforever/bis-list/",
   "secondarySource": "https://www.wowhead.com/forever/guides/classes",
-  "scrapedAt": "2026-12-14T12:34:06Z",
-  "wowheadScrapedAt": "2026-12-14T12:34:06Z",
+  "scrapedAt": "2026-12-14T15:51:05Z",
+  "wowheadScrapedAt": "2026-12-14T15:51:05Z",
   "phase": "pre-raid",
   "sources": [{"name": "wowtbc.gg", "url": "https://wowtbc.gg/warcraftforever/bis-list/", "readOn": "2026-12-14"}, {"name": "Wowhead Forever", "url": "https://www.wowhead.com/forever/guides/classes", "readOn": "2026-12-14"}, {"name": "Swing Timer stat weights", "url": "https://swingtimer.com/data/answers/stat-weights.json", "readOn": "2026-12-14", "computed": "2026-12-13"}, {"name": "Endgame Tools", "url": "https://endgametools.com/en/wow-forever/bis", "readOn": "2026-12-14"}, {"name": "ForeverDB sets", "url": "https://foreverdb.net/sets", "readOn": "2026-12-14"}, {"name": "ForeverDB news", "url": "https://foreverdb.net/news", "readOn": "2026-12-14"}, {"name": "Icy Veins Forever", "url": "https://www.icy-veins.com/wow-forever", "readOn": "2026-12-08", "readable": false}],
   "scoring": "PvE-focused stat-weights where published; PvP/BG kept as optional alternatives",

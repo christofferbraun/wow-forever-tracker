@@ -1349,16 +1349,24 @@ def build_combined_dataset(wowtbc_raw: dict, wowhead_raw: dict, xml_cache: dict,
     def ensure_item(wid: int) -> dict:
         if wid in wowid_to_itemid:
             return items_by_id[wowid_to_itemid[wid]]
+        xm = xml_cache.get(str(wid))
+        published = (previous_items or {}).get(wid)
         if wid in wt_gear:
             obj = make_item_from_wowtbc(wt_gear[wid], unique_ids_by_slug)
-        elif previous_items and wid in previous_items:
-            obj = copy.deepcopy(previous_items[wid])
+        elif published:
+            obj = copy.deepcopy(published)
             obj.pop("_set", None)
         else:
-            obj = make_item_from_xml(wid, xml_cache.get(str(wid)) or {}, wh_items_meta.get(wid), wh_source_hints.get(wid, ""), unique_ids_by_slug)
-        fac = determine_faction(obj, xml_cache.get(str(wid)))
-        if fac:
+            obj = make_item_from_xml(wid, xm or {}, wh_items_meta.get(wid), wh_source_hints.get(wid, ""), unique_ids_by_slug)
+        fac = determine_faction(obj, xm)
+        # Name rules run when this pass did not load Wowhead XML. They must not
+        # replace a faction already published from that XML. Paladin-only
+        # "Premier Champion's Lamellar Gloves" matches the Horde title
+        # "Champion's" and would disappear for Alliance paladins.
+        if fac and (xm or wid in EXPLICIT_FACTION or not (published or {}).get("faction")):
             obj["faction"] = fac
+        elif (published or {}).get("faction") and not xm and wid not in EXPLICIT_FACTION:
+            obj["faction"] = published["faction"]
         items_by_id[obj["id"]] = obj
         wowid_to_itemid[wid] = obj["id"]
         return obj

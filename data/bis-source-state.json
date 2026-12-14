@@ -6,425 +6,425 @@
       "lastModified": "Sun, 13 Dec 2026 16:43:03 GMT",
       "sha256": "119b6c84abdcdbfe26923ad0425cafc24494d0b2c4395bbbc4484bf1c2695081",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/beast-mastery-hunter/page-data.json": {
       "etag": "\"7e480bcd050c040c719a55a83804f96f-ssl\"",
       "lastModified": null,
       "sha256": "6dc2111cbe5ddf385407a0117bbba6c2b5d468b50f167a05f939bb0664197233",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/marksmanship-hunter/page-data.json": {
       "etag": "\"ce3dd17264d82fd149b9ac751a83ee4e-ssl\"",
       "lastModified": null,
       "sha256": "08b1caa5a306d48562df24e4067e31264cb322955800a1fe33bef945b322887b",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/feral-dps-druid/page-data.json": {
       "etag": "\"a8c4db73d424a1028e45fab841aa2862-ssl\"",
       "lastModified": null,
       "sha256": "64847d7a177f74185882caa857d2ca096bfb5b206a9ec52abf2c8be52c56fc33",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/survival-melee-hunter/page-data.json": {
       "etag": "\"d741fa95412411f6e45611e04b3e07a4-ssl\"",
       "lastModified": null,
       "sha256": "a46cff3d3319882cd4ec59d36b8e453cff30e21bd9fefa445b05f43f91ffde4c",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/balance-druid/page-data.json": {
       "etag": "\"45aae4873b4cf967dd68769d388ed002-ssl\"",
       "lastModified": null,
       "sha256": "a8a1df63accf79cb11b97ebc0ffedcd207916b4e2771a793c325e496ce51c994",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/arcane-mage/page-data.json": {
       "etag": "\"23b7bb7d7e0ca7acbae4c032f56c0eac-ssl\"",
       "lastModified": null,
       "sha256": "6c2b62049f40a03e033bf838254aca43d56f3439ac46fba6f23816d43d51b659",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/frost-mage/page-data.json": {
       "etag": "\"be5ebe99d8b725ceb17cdd8b12c40296-ssl\"",
       "lastModified": null,
       "sha256": "2f17abeb2deac6e183214ef627add5a82942ef3aea0580c426ece0ebaf72cc24",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/fire-mage/page-data.json": {
       "etag": "\"09aa07c3c608f0954b47f668f3257408-ssl\"",
       "lastModified": null,
       "sha256": "dcbd8f45df61b3ce5f2bd6e02eb340eb70ea972abab2e11eb34b59a4d5461bd8",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/holy-paladin/page-data.json": {
       "etag": "\"4bb9f83e0a37d3522796ce9cc0d3b0e9-ssl\"",
       "lastModified": null,
       "sha256": "c5c0a5c33be86e1bdc55c02cc7e2b7ffda5f74e198eb8bacc18cf4120501e889",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/retribution-paladin/page-data.json": {
       "etag": "\"288b85c3a2b8e18bf65096fe383a3a55-ssl\"",
       "lastModified": null,
       "sha256": "9aea4a0dafd8b743f1114eaa2f5b2e3ce6de471c22874e2104fa3bc996e99a34",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/protection-paladin/page-data.json": {
       "etag": "\"04952bacd56019720357588a40867c4c-ssl\"",
       "lastModified": null,
       "sha256": "fe56bf950b313e7de3d7a8a38978bba77039a645b2a67df186bb38516fe95997",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/shockadin-paladin/page-data.json": {
       "etag": "\"9c00530cc83e867aee7d8dd84755fad2-ssl\"",
       "lastModified": null,
       "sha256": "d0375c58b097342390981bd28ded7987f1d8d40935e3a26f05cbe28acc136036",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/holy-priest/page-data.json": {
       "etag": "\"69bef99bd2fe7de566805ad86fa5c53b-ssl\"",
       "lastModified": null,
       "sha256": "6a3be8ea8d4636239803a1626aa52dba9ba1b930db790469897457c617564423",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/restoration-druid/page-data.json": {
       "etag": "\"dace5f425e7368c4bd4cac05932add9d-ssl\"",
       "lastModified": null,
       "sha256": "03480b392129bd26479ef08cf524644011de23ec7faf7c2097cb826a1c287599",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/shadow-priest/page-data.json": {
       "etag": "\"079cb86c2b51837aafe5d872d4f5d61a-ssl\"",
       "lastModified": null,
       "sha256": "343e38bc7c7f69707839ade0bb8db64a7ea42fd5533330fce206c4a648a55e22",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/survival-hunter/page-data.json": {
       "etag": "\"4ead7ce06d3382068d21fe1e87abcc73-ssl\"",
       "lastModified": null,
       "sha256": "b00dbac102560f14fd4d3f8b7de6f752373aa003f0d34400d894c3b4ed9e97c2",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/assassination-rogue/page-data.json": {
       "etag": "\"7d75afed7c90c816bcac696840b025b4-ssl\"",
       "lastModified": null,
       "sha256": "82de96256861d59e2cfe77986102909dafaac56b7fe6b57973177601b7ad2708",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/feral-tank-druid/page-data.json": {
       "etag": "\"c9c2e8033788160b55337f2199a8f15f-ssl\"",
       "lastModified": null,
       "sha256": "276eeeca164725ae73738c250a3c2870adf04e16f97d6a46e23a62edf610e629",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/subtlety-rogue/page-data.json": {
       "etag": "\"69ff913a20ba621ea130d00bc491fd3b-ssl\"",
       "lastModified": null,
       "sha256": "efd8faef61eb45f608877253b73174732b851e9fcf408e465f4955887707dc5b",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/elemental-shaman/page-data.json": {
       "etag": "\"8a47c47c8675684c3e88b60bedb07b7e-ssl\"",
       "lastModified": null,
       "sha256": "4cbf74c78a5e0d1ce75f768eb2b6a655e312e3813ffcf75e09efcaa65bba9f07",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/enhancement-shaman/page-data.json": {
       "etag": "\"4d5e3f88bffc7a45da0f851d6499f092-ssl\"",
       "lastModified": null,
       "sha256": "63e223f8e705ccf295285e98812df92d295e57dd38dffa3aa1ddc15db8bc4a6c",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/destruction-warlock/page-data.json": {
       "etag": "\"e4fcd64908beff77a0e75218687593b5-ssl\"",
       "lastModified": null,
       "sha256": "7aa3d49874c92eb346ff2d9df33d3e926662829fbd936f9c5a89020973ce0bd1",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/discipline-priest/page-data.json": {
       "etag": "\"54d655deda4edb60823aa860f5e3e014-ssl\"",
       "lastModified": null,
       "sha256": "f27ace1eb5c8d8b411d01e3fa0223405be6621ebd3dda856b9951fa88438345e",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/arms-warrior/page-data.json": {
       "etag": "\"02160364c1f893fe3df4f6ca45f62f7c-ssl\"",
       "lastModified": null,
       "sha256": "62b966a31f00e73d62d65706599e4957b4d79857c332f02bbf4adeb9470d3085",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/restoration-shaman/page-data.json": {
       "etag": "\"066fe5584398a3acd460bd366a9e9522-ssl\"",
       "lastModified": null,
       "sha256": "57690b8160771509dc4364fd0f06d07416ea86e289cef78241cae7b0e22140d9",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/affliction-warlock/page-data.json": {
       "etag": "\"f68e14f786fb1f8ad463a70508e29778-ssl\"",
       "lastModified": null,
       "sha256": "89175f789a0557f5513c51e84a2f78a9f00957a2d72fdec164f9d7c54a4c8a04",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/demonology-warlock/page-data.json": {
       "etag": "\"6571c9cfa50cb0b1d9e31436f7fce9c7-ssl\"",
       "lastModified": null,
       "sha256": "044c16bbcac7d6ab91eadccb6d7ea5b1422fc40322b797254cdd0521000a68c1",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/combat-rogue/page-data.json": {
       "etag": "\"9b58549d23cf92ae5ea17b3b3f49e547-ssl\"",
       "lastModified": null,
       "sha256": "0b9ea01e50dc0ed0ba6a91bab9ea1396e30b35fde7e19152e14b0bc7e3ba7ee1",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/fury-warrior/page-data.json": {
       "etag": "\"9ebf169c02fb27ea704f05352ad49fd3-ssl\"",
       "lastModified": null,
       "sha256": "401dc83d7311ebe62f43be2dfcba5a0e533381c04fb9be2d65b848896de661be",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/protection-warrior/page-data.json": {
       "etag": "\"5a9de87029a77d80302a4f61535374f5-ssl\"",
       "lastModified": null,
       "sha256": "4bc97b77304d90eee3056362691b2128acde075dcb2c9836aba2479c9b6f3d5a",
       "readOn": "2026-12-14",
-      "status": 200
+      "status": 304
     },
     "https://www.wowhead.com/forever/guide/classes/druid/restoration/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "b878c7e79b8ceacc6af7aa008fb780ab8fdcccd6b6f74098c7091c2d18a61ba5",
+      "sha256": "60e195e63c361b43eb83888b8f8f2c729969b1872ea804a36f8e9282e6773dad",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/druid/feral/bis-gear-tank": {
       "etag": null,
       "lastModified": null,
-      "sha256": "3c2b441337428e8a2f9b0566b648068f8207aabdbd7ecc37722f4c54d980a114",
+      "sha256": "ec811dcad138cf531e5072c3634a6ac72817871d03d8b38e9dac936302860609",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/hunter/beast-mastery/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "74b15ad262391770a12f7f1bbf2ce8ddd83a023e440f11bf01c387e94ccc1447",
+      "sha256": "29233705fce2ac69f7fcd59965942b326032ff62b5c4d98428f2033e212f52f8",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/hunter/survival/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "254be7877c435dd81bebefb6aaa8c27e0fa1fc8b3dda33792a2d795d1d346478",
+      "sha256": "94954c3fe709ad383441494d53930471b4baa3764f30170b0be183a47b52cabc",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/paladin/holy/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "db544f1cb6860dd91daf55d70059a9f3eb2f6c5d70e715f8873b39046a8b4e84",
+      "sha256": "cadedda8de37260b41b43d7c79b523fc0b4bf3e051674a1210a5baf56df3b1dc",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/mage/frost/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "93ed77abdcb704d9c770b71445157e69b832f7f36c56dd31de219899966a6250",
+      "sha256": "ed7b162d116d816b792d4b86f157bca247fb6520ea3b56363f155295d65228ad",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/paladin/protection/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "2f7a72af32456b28f8512c91d51025f58a8654f8b536385c2e7627a704378a08",
+      "sha256": "f28dd0d48d619a7a11ad37d4e7f9be684aad0386fd31b2470435e163a0e4fee0",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/druid/balance/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "0cda74efeb9091b55655fe5527d3aa8dfe396ba68f78c48854f47f730467001f",
+      "sha256": "a4e2f6f1d6f69d27a217b7d1fb534583774a9c1a75069e047b4898d2e0bd21c3",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/mage/fire/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "fd754730c95756e56390866e3370f35743194c1692fadc3b55ec31da5a7fd023",
+      "sha256": "b3b423681ed450f098c2ee8450f7b90e23aa2435211713c7a81f67c068436f5f",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/priest/discipline/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "7cd30f1a0b1a57ae92ffe1ae1a6b1b6ed3956a05e6fdd424bd58fed22ae223e1",
+      "sha256": "884dda4e070580a34e6564359566b863fc873d49827c3b2420348fbd10b1d583",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/druid/feral/bis-gear-dps": {
       "etag": null,
       "lastModified": null,
-      "sha256": "d5dccdfcc2659ac2ece035864cebf55523c07c2383c2562d9637d20d567fbdad",
+      "sha256": "e44554fd586bdc389c2564d4e6d1cc3712c7636e74e65badbc412ef7be5309b9",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/hunter/marksmanship/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "eefd3cba9b6bdd7b13d7429b3dc63efa236e3be9e2d24b4d72818c8a31eb8147",
+      "sha256": "275c2c57844617c54163bdab7a418c0ae3ba47b4f3ea0e4fe89b1c43f1c04188",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/rogue/combat/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "0b90f7be26beb2828a90b90c4814443fa9c0defec2014c2ee0fd494f93049a36",
+      "sha256": "4fed1649776877efbb30e5d65aede7073368219a445b7f44aa08f93451fe976a",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/priest/holy/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "6932a010b1b102c50afcce6400407f292df125fdc4a64db96cc2e32a4e30707f",
+      "sha256": "a684a7052525910c7acfd405936c86138baf5dc47a678447f168899a559005c7",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/shaman/enhancement/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "276046b1e8323ca82bcc10da21f55dd78f9c0f48b2f4440028625b920d840e7e",
+      "sha256": "812c2bb85139d4746d47da8c3cff72659644f7960d7f5059f45dad11ee95c63a",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/paladin/retribution/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "b1235d12635c1a036fc782fb159c80867b88a2993cf148b76ed91d46b172134f",
+      "sha256": "f3786bf9cfd66277b7434217197577f0cb4c331079c40455d096dbbd487b6ed0",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/shaman/restoration/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "a98bdfe9d190111671c0531ab471d3408168898345dd8affc81c7f89ebdd4f28",
+      "sha256": "32c36973aa4636851b3789511d5bb2446d7d742777dca410374598be48a8d2a8",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/mage/arcane/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "c98f709f8eaf486e7f41880246526d6ed41edd3d39c40713faf9e39fee979e67",
+      "sha256": "c9f5accc9ebb343c6956c668ee04802b7ce072d0f2ae53ce0d734447daba9a65",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/priest/shadow/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "a263c3a3110a11a74a3f60905f620fd9ac6db7263fb01e00a91932923e787286",
+      "sha256": "8cb67ab2dcc58f75e93870dae9c77c658869f4612fd9795530b8677ef50b65cc",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warrior/fury/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "223112bd0debf36bcc26b7514221f8f639466a0f870bd89a4d5847fd0504c364",
+      "sha256": "b5cc62af005e6e8f28d18f0b45871fc901912d2d52a955667ed3f3293ae229fb",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/rogue/assassination/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "70542bdcd5327a4954e0bc8265490672fa053795789fcf7f11fd2b840c45b671",
+      "sha256": "2d31ec6084065e34b7896ba58c7aa182da60ffd8fa72b40c4ec6043ff5ffabc3",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/shaman/elemental/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "850f004b97c2637820f730d3b92f7e53faf18bd3494034d1bed26d9836aeab61",
+      "sha256": "7065e91ef36e34bd02eab62f5c5660b68b9e7d41a5a4d6b66b15294508a6e95b",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/rogue/subtlety/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "2ddd2bdf3054dd1211202d347a8054cb81569a25bcfa4ff74451a760da408e22",
+      "sha256": "07587819131236cd90224a3c4548677d3647b411b41cc41d8c0f7960066a3d3e",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warlock/destruction/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "3d9c38db4b7e88e3269b3ca007ccdd716b4a7b175392443f4b96df6c285340ec",
+      "sha256": "403f08d00d37ab4238b4b69921ecd99049dd9332cd4e8ecedb86a77f969ec90c",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warrior/arms/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "87cde10ee52c073ee94d1c9bfcf86731cc5e1dc142df2612aa21dd2ba5274ec2",
+      "sha256": "08cee12340ea1497ac9dbabd16e55d76a11bc26d08d590fc4dbfabd16424072e",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warlock/affliction/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "4d243704991e95a4894c8a82c9f7d028f41eed4a7a25d1ad02d91ca539b1d7a5",
+      "sha256": "f0eda70e1432cc144bc4b2160c39ba0802e66085256ffac9ae7a01a5e39908b1",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warrior/protection/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "4c83dbf59097aaec111c03cb4ef88d59d0fad834cea1de424680435d481e9d4b",
+      "sha256": "8fc302e515f0a1fb15f12706767f8ffbfd285b59df7346d1ce91fb55ccd2187f",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warlock/demonology/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "b6d97fcb6e4ac3ad6250c55adb5ed91a416d17c03faf8ca75a8b4ed465ca4dae",
+      "sha256": "cdd300e25d0860911cf80a323a9c082835f721be1c19ebaf2a081fdb6c21c4a4",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/sets": {
       "etag": null,
       "lastModified": null,
-      "sha256": "6841c243d60eafd691963f3d791d26220bc5caba61950341815896480354bf34",
+      "sha256": "73fd51e96854ea2e1a4bd48161ef7729c5fc3d2682c47840edffeb8b7af180fb",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/news": {
       "etag": null,
       "lastModified": null,
-      "sha256": "6a5a62bbbb926d74e8b7dd42139c39e5eddf2d8315a0175d4306b6dfbe688abb",
+      "sha256": "ccfa58c8e0a6849fb33e883ea3c8fc918d142ced92c229d7750d7458dcef8c34",
       "readOn": "2026-12-14",
       "status": 200
     },
@@ -662,7 +662,7 @@
     "https://foreverdb.net/set/473": {
       "etag": null,
       "lastModified": null,
-      "sha256": "d33429f5a2950358569772d56017a88a1c0f37af48cef461ccb70a4765476421",
+      "sha256": "a66690c8324871dbd30a9d38aa6a30aefc9250efee294d93e21b72f9662831f5",
       "readOn": "2026-12-14",
       "status": 200
     },
@@ -690,28 +690,28 @@
     "https://foreverdb.net/set/81": {
       "etag": null,
       "lastModified": null,
-      "sha256": "4ee60a1b7047553ad2ff2d2f527c327ef0db68705367b780b589c048e196e762",
+      "sha256": "998d99fefb862a65871214e83b17a7ac17c306935b27b071390604c08b6aa3ee",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/set/1782": {
       "etag": null,
       "lastModified": null,
-      "sha256": "f1118c4c60f17efa7f50ea3f2aa7205280efc6342f9cba47bef025da0b9b19b8",
+      "sha256": "d7476a4290081b36093c00a63ad13693468e2fbdbba198b1d5ea861037e42ea4",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/set/181": {
       "etag": null,
       "lastModified": null,
-      "sha256": "e68295e84a2fc50f1a7e6a63c3c2d1b48ae9c819a671b68c9e84faa0cd4296c6",
+      "sha256": "cb2a75176695fd0431edab49add368add0520ea0a05b967554641addd8002f75",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/set/1670": {
       "etag": null,
       "lastModified": null,
-      "sha256": "5be9cd0eda95272595c0e6aac1293c787488af6538d2f08c276c5938d64cd4d5",
+      "sha256": "2c2ad26f1e237dd1d7f9abd854e5c00a6fb4a2195aa3d733c304eefd912797c6",
       "readOn": "2026-12-14",
       "status": 200
     },
@@ -753,14 +753,14 @@
     "https://foreverdb.net/set/143": {
       "etag": null,
       "lastModified": null,
-      "sha256": "f4ea76566a6fcb2fb6dae760735e7ec7c86c19a9a112f118a96fbb8ab7af1b20",
+      "sha256": "1fb5d977d608ff118e17bfa7890179edd64f652918b041c987831ebce8d6feae",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/set/1793": {
       "etag": null,
       "lastModified": null,
-      "sha256": "45e9e14bc92de861c04df367f89c504fb8f6e225906adf609194478de025031d",
+      "sha256": "bceb9fa113bc1625082f1151c668863832c6129058623e7b8408a09da83b5352",
       "readOn": "2026-12-14",
       "status": 200
     },
@@ -788,7 +788,7 @@
     "https://foreverdb.net/set/2136": {
       "etag": null,
       "lastModified": null,
-      "sha256": "4be8e4cf236e61cfe8c448c12f6231fd2800ac1a92ac642426ae273439eb453e",
+      "sha256": "532a1c86314496f2e53ab752c2fc12f14f5af46de5cbc4694c18f0a3673bda18",
       "readOn": "2026-12-14",
       "status": 200
     },
@@ -844,7 +844,7 @@
     "https://foreverdb.net/set/1": {
       "etag": null,
       "lastModified": null,
-      "sha256": "39a18ec35aab8294ece0e4f762e37bd2b807fbb597d85e20c0c37834bb791033",
+      "sha256": "a330392b93428e2585228c82a2f6a223d154bc8754e82488a82793986f02eeeb",
       "readOn": "2026-12-14",
       "status": 200
     },
@@ -900,14 +900,14 @@
     "https://foreverdb.net/set/123": {
       "etag": null,
       "lastModified": null,
-      "sha256": "aaa811296941caba835cbf8d9c4790205df546f76e75ae1522dd6b528946dde2",
+      "sha256": "7a2408919668d636d28443e57995f36216e150e8a0096e2693397107a8d0055c",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/set/1788": {
       "etag": null,
       "lastModified": null,
-      "sha256": "8f8424352778af669c258213802755448c8856ee7c93e2924ab9d99ebbdd1ada",
+      "sha256": "38a31f7d69513a88cccb1cdc6d734722199404c3ee63099daceb1d2fe6db0ad0",
       "readOn": "2026-12-14",
       "status": 200
     },
@@ -942,14 +942,14 @@
     "https://foreverdb.net/set/122": {
       "etag": null,
       "lastModified": null,
-      "sha256": "1a34f368fb2e46beea54f2995f02f3b579c8ec0e627e8fd0b2c3321f58f11f9f",
+      "sha256": "c500b6d7d2e82371750e68fad3270ea806f6cc0d14aff09552fd2715971dd50d",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/set/1787": {
       "etag": null,
       "lastModified": null,
-      "sha256": "830a9a659ce39861157c3ff93b80d68cff01abd9fa95ffc778f0439e10d3b5d5",
+      "sha256": "eb08288705a8a5982a96b6ea2e5032822f8abd2772799dba60868c8da3957682",
       "readOn": "2026-12-14",
       "status": 200
     },
@@ -1061,21 +1061,21 @@
     "https://foreverdb.net/set/189": {
       "etag": null,
       "lastModified": null,
-      "sha256": "683435f2d1b1eb5bc70974bc918049e1c5359f50a6b7c762d393be472afecdbf",
+      "sha256": "16da706ff4ee804d171a6076b1988ff35d2de0259234243b0ddd94e0c8d56777",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/set/1682": {
       "etag": null,
       "lastModified": null,
-      "sha256": "ecbd441f861ec4e6b2e9d5199afce8887383f181f8fee01695c6ab71c3c5c983",
+      "sha256": "254cfa1fbf824a7ebfa75e176cfb8892fb485787efedc733966e53933d0722da",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/set/467": {
       "etag": null,
       "lastModified": null,
-      "sha256": "b0559480174618b8c870504e8ed56898144d2690751a5233fd5a0353864bea9f",
+      "sha256": "840185972e6ddc60dd5fdc249cd256157d8cd57c064e727d457d97b260e62967",
       "readOn": "2026-12-14",
       "status": 200
     },
@@ -1096,21 +1096,21 @@
     "https://foreverdb.net/set/468": {
       "etag": null,
       "lastModified": null,
-      "sha256": "a8694da371a6977586f05f5e8222a58a95b57a20d2be55fe736a42539057d25c",
+      "sha256": "b8a12e0adbc4afd5584bc8fbe08b7ed2f9e13fd187ac61b4334ea46e06e5f705",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/set/188": {
       "etag": null,
       "lastModified": null,
-      "sha256": "63f995a35724dba668e67dd86320e6b487609717c2a7e9f5e7aab463b0d680f7",
+      "sha256": "a42d41b200bc5026e6f9465785eab079632e0224ae6d6db85bf799b0add0c4e9",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/set/1672": {
       "etag": null,
       "lastModified": null,
-      "sha256": "f111148617273d7555e6e6a7e5ccb026129545f84f14346baf4293f9fd8e7554",
+      "sha256": "bea97156f5ec2e76071423e2175d0902cfb8dc6272cbfcc0524f86f3e332ade0",
       "readOn": "2026-12-14",
       "status": 200
     },
@@ -1306,84 +1306,84 @@
     "https://foreverdb.net/set/518": {
       "etag": null,
       "lastModified": null,
-      "sha256": "e2a63bdd6a320ba593e582cca590f47e66f1283ecdbaf761f3233787bbab3b17",
+      "sha256": "47dd6bd6cb05841b5e13fe806bece086c0c69a3a1d80a096f50e5782009b4961",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/set/1681": {
       "etag": null,
       "lastModified": null,
-      "sha256": "558921d977686884cbc2bc97e703a611684a48bad16f8434ff12e0a757f7d1cc",
+      "sha256": "8eb5992d52f882a9acbec9e12e5db01b2f89b3b43c62d95eec5870cd23e41110",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/set/345": {
       "etag": null,
       "lastModified": null,
-      "sha256": "e131277f00550c42d2b17979620bde5df4fb4105eba070fd5272678bfcbf3f6d",
+      "sha256": "00fc5ce0328872a7d4ee480cbd45783318a2fea634563be95a9de38b8479e311",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/set/1760": {
       "etag": null,
       "lastModified": null,
-      "sha256": "edb2198f808d28acdb77477a312d71ef0e7517c8ed75c26f9734e888b25af87e",
+      "sha256": "310e4c5b5781dd3ab1da3e8f674296fdf8170167c2d90953dd1ca3b7ef8e35b7",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/set/391": {
       "etag": null,
       "lastModified": null,
-      "sha256": "29d5c2733e77c8e5069ee9fc956a94d7f0aadbdc1f45efc6e6cef72b4e6299c0",
+      "sha256": "6634a6c2ab1224dc31ddf69ece5cb9312c9aac1e57a8deb19ecc49f222a9ed42",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/set/1734": {
       "etag": null,
       "lastModified": null,
-      "sha256": "887686690387a3fa7756d57fb37aba1ebe7b49c83fdb12dfe3b8ec46c465a4cf",
+      "sha256": "15ac9f838cd9e441c826865f7da59df0fc0af28b639dddfcba4f36823724d04f",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/set/511": {
       "etag": null,
       "lastModified": null,
-      "sha256": "4f64fc30194691c0cb160a7fde63ad8b001d8de60fb7a925891e8aa6a9a07640",
+      "sha256": "43f283de3f52207a252aff7c06b795b544b5b413ec71c032b610e037877900a9",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/set/1778": {
       "etag": null,
       "lastModified": null,
-      "sha256": "bdd41e550090daed7545d80282e16e8db5cd4af13715d6da593d16c87e299e3b",
+      "sha256": "417d7c3aeb2a7b73979ba997bcbf5f2b8ae17c41dcc595cbba454bbee7f764ab",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/set/281": {
       "etag": null,
       "lastModified": null,
-      "sha256": "606ed3d85f4c9090147a8814113acd0df2b8a7c2d540b6964f77464d1130aa41",
+      "sha256": "fea142ce3b2439d7397318f1e35f3b6b817223960c9b2baeadb7edc7f5136197",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/set/1761": {
       "etag": null,
       "lastModified": null,
-      "sha256": "cbb56bccdcd3c57074495b229b43ae2cc5a319f9085d2ebd946df4bb3c5c93ec",
+      "sha256": "f2b93a709c39f6504e9ce162c8392a0bece3149be1b52a271aacbc07fa812110",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/set/383": {
       "etag": null,
       "lastModified": null,
-      "sha256": "db81e452edf083832047cc9cc9261740a6e408c2d955327d8059c18ce221e58d",
+      "sha256": "c25634649086fcffcebddb88b93d480ff3d98743be3832a1ed376f9d015dff61",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/set/1721": {
       "etag": null,
       "lastModified": null,
-      "sha256": "2687887d449ff3c47e283658a397ecc758922f6e6f1405f49c5f71483adc68b4",
+      "sha256": "9949398401e66271a310088387e59f05c0861766563725777c70ae193be1fb26",
       "readOn": "2026-12-14",
       "status": 200
     },
@@ -2768,7 +2768,7 @@
     "https://foreverdb.net/set/2130": {
       "etag": null,
       "lastModified": null,
-      "sha256": "aa63df923bad05d00a9f2217d0432ed9d1bfadb11aeabe2e7ad584be93ce6cbc",
+      "sha256": "3fd230201da5821e2cd6fa712720f3dbe12f115260731220cf6faabc00a3f29f",
       "readOn": "2026-12-14",
       "status": 200
     },
@@ -3027,21 +3027,21 @@
     "https://foreverdb.net/article/class-tuning-december-15-holy-paladin-restoration-shaman-priest-healing-warrior": {
       "etag": null,
       "lastModified": null,
-      "sha256": "de55323f6becdb8f906660867ed8b5354eba18409a184d9e3f398c2068941a39",
+      "sha256": "674af109bbb31cf4c0931df2325f88dd78410d71ddc95551926b92d2020b9858",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/article/hotfix-lowers-lunar-fire-lunar-venting-umbral-fire-unlisted": {
       "etag": null,
       "lastModified": null,
-      "sha256": "00b13fb645568a379e06ea2ebf6957388c7466a8d1f9278ca6387a4a9237ccb7",
+      "sha256": "49f0d41fbc7c45a727e62fb274a6d4d1b0a2b741ad3de742abbf6044562aae08",
       "readOn": "2026-12-14",
       "status": 200
     },
     "https://foreverdb.net/article/hotfix-1-60-1-71346-new-epic-items-december-11": {
       "etag": null,
       "lastModified": null,
-      "sha256": "fd68c83a989e232fd14d2b9b571d1422d85edc91c3323eb1775f4c48b6993da7",
+      "sha256": "c5734d23b33276c712da51926a3d5a599c5d4d089046aac535dbde2b490b0553",
       "readOn": "2026-12-14",
       "status": 200
     },
@@ -3153,7 +3153,7 @@
     "https://foreverdb.net/set/2100": {
       "etag": null,
       "lastModified": null,
-      "sha256": "5185fe2db665f66d4d0d4805f583669ac1ded5a67d7bf2d9bd6aa2f6b42e0ab3",
+      "sha256": "3a1017f2cf51321296ef400d8398af30729ec3869f1c1d58755a08029afe4281",
       "readOn": "2026-12-14",
       "status": 200
     },
@@ -3763,6 +3763,20 @@
       "etag": null,
       "lastModified": null,
       "sha256": "8f92a757db9a37118e8bb6d4dd3cdb70220533abaf543095506f25d8b3241775",
+      "readOn": "2026-12-14",
+      "status": 200
+    },
+    "https://www.wowhead.com/forever/item=19096&xml": {
+      "etag": null,
+      "lastModified": null,
+      "sha256": "6d2b0f0c4287df7572575f51ba82a4c75270af583a1b03096b4fadc3098d91b6",
+      "readOn": "2026-12-14",
+      "status": 200
+    },
+    "https://www.wowhead.com/forever/item=22676&xml": {
+      "etag": null,
+      "lastModified": null,
+      "sha256": "e96e191873adfd348586444ae5cb8b9198f7285388cf855b52c4fe2b018a0afa",
       "readOn": "2026-12-14",
       "status": 200
     }
@@ -113832,7 +113846,7 @@
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
-                20534
+                278304
               ],
               "names": [],
               "source": ""
@@ -113842,7 +113856,7 @@
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
-                278304
+                20534
               ],
               "names": [],
               "source": ""
@@ -113989,7 +114003,7 @@
                 278454
               ],
               "names": [],
-              "source": "Boss not confirmed yet"
+              "source": "Council of Thorns"
             },
             {
               "rank": "Optional Pre-raid Realistic",
@@ -114120,6 +114134,16 @@
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
+                228166
+              ],
+              "names": [],
+              "source": ""
+            },
+            {
+              "rank": "Great",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
                 272603,
                 272850
               ],
@@ -114157,9 +114181,9 @@
               "source": ""
             },
             {
-              "rank": "Optional",
+              "rank": "Other",
               "isBis": false,
-              "fromOtherToggle": false,
+              "fromOtherToggle": true,
               "itemIds": [
                 20536
               ],
@@ -114167,9 +114191,9 @@
               "source": ""
             },
             {
-              "rank": "Optional",
+              "rank": "Other",
               "isBis": false,
-              "fromOtherToggle": false,
+              "fromOtherToggle": true,
               "itemIds": [
                 22335
               ],
