@@ -223,10 +223,10 @@ def _normalize_clause(clause: str) -> list:
     m = re.fullmatch(r"(?:Equip:\s*)?\+(\d+)\s+Ranged Attack Power\.?", c, flags=re.I)
     if m:
         return [f"+{m.group(1)} Ranged AP"]
-    m = re.fullmatch(r"(?:Equip:\s*)?Restores (\d+) mana per 5 sec\.?", c, flags=re.I)
+    m = re.fullmatch(r"(?:Equip:\s*)?Restores \+?\s*(\d+) mana per 5 sec\.?", c, flags=re.I)
     if m:
         return [f"+{m.group(1)} MP5"]
-    m = re.fullmatch(r"(?:Equip:\s*)?Restores (\d+) health per 5 sec\.?", c, flags=re.I)
+    m = re.fullmatch(r"(?:Equip:\s*)?Restores \+?\s*(\d+) health per 5 sec\.?", c, flags=re.I)
     if m:
         return [f"+{m.group(1)} HP5"]
     m = re.fullmatch(r"(?:Equip:\s*)?Your spells pierce (\d+) Magical Resistance\.?", c, flags=re.I)
@@ -653,6 +653,183 @@ def _add_source(item, name, url, read_on):
     sources.append({"name": name, "url": url, "readOn": read_on})
 
 
+# Display names Endgame Tools and Wowhead guides use. Raid instances stay
+# sourceType "dungeon" so they group with the rest of the catalog. "The Barrow
+# Deeps" is stored as "Barrow Deeps" for that same reason. Mount Hyjal (the
+# zone) is not the Hyjal Summit raid.
+_DUNGEON_PLACES = {
+    "shadowfang keep": "Shadowfang Keep",
+    "razorfen kraul": "Razorfen Kraul",
+    "the stockade": "The Stockade",
+    "wailing caverns": "Wailing Caverns",
+    "blackfathom deeps": "Blackfathom Deeps",
+    "gnomeregan": "Gnomeregan",
+    "razorfen downs": "Razorfen Downs",
+    "scarlet monastery": "Scarlet Monastery",
+    "zul'farrak": "Zul'Farrak",
+    "uldaman": "Uldaman",
+    "the temple of atal'hakkar": "The Temple of Atal'Hakkar",
+    "the deadmines": "The Deadmines",
+    "blackrock spire": "Blackrock Spire",
+    "blackrock depths": "Blackrock Depths",
+    "stratholme": "Stratholme",
+    "scholomance": "Scholomance",
+    "maraudon": "Maraudon",
+    "ragefire chasm": "Ragefire Chasm",
+    "dire maul": "Dire Maul",
+    "hyjal summit": "Hyjal Summit",
+    "barrow deeps": "Barrow Deeps",
+    "the barrow deeps": "Barrow Deeps",
+    "onyxia's lair": "Onyxia's Lair",
+    "blackmaw hold": "Blackmaw Hold",
+}
+_WORLD_PLACES = {
+    "elwynn forest": "Elwynn Forest",
+    "durotar": "Durotar",
+    "dustwallow marsh": "Dustwallow Marsh",
+    "azshara": "Azshara",
+    "the barrens": "The Barrens",
+    "western plaguelands": "Western Plaguelands",
+    "stranglethorn vale": "Stranglethorn Vale",
+    "burning steppes": "Burning Steppes",
+    "the hinterlands": "The Hinterlands",
+    "searing gorge": "Searing Gorge",
+    "tirisfal glades": "Tirisfal Glades",
+    "eastern plaguelands": "Eastern Plaguelands",
+    "darkshore": "Darkshore",
+    "ashenvale": "Ashenvale",
+    "feralas": "Feralas",
+    "felwood": "Felwood",
+    "desolace": "Desolace",
+    "stonetalon mountains": "Stonetalon Mountains",
+    "tanaris": "Tanaris",
+    "un'goro crater": "Un'Goro Crater",
+    "moonglade": "Moonglade",
+    "mount hyjal": "Mount Hyjal",
+    "winterspring": "Winterspring",
+    "silithus": "Silithus",
+    "stormwind city": "Stormwind City",
+    "ironforge": "Ironforge",
+    "orgrimmar": "Orgrimmar",
+    "alterac valley": "Alterac Valley",
+    "warsong gulch": "Warsong Gulch",
+    "arathi basin": "Arathi Basin",
+}
+_PROFESSIONS = ("Blacksmithing", "Leatherworking", "Tailoring", "Enchanting", "Engineering", "Alchemy")
+_UNCONFIRMED_SOURCE = re.compile(
+    r"not confirmed|unknown boss|^unknown$|^unkown$|^raid drop$",
+    re.I,
+)
+
+
+def canon_place(name):
+    """Return (sourceType, catalog location) for a zone or raid name, or (None, name)."""
+    text = re.sub(r"\s+", " ", (name or "").strip())
+    key = text.lower()
+    if key in _DUNGEON_PLACES:
+        return "dungeon", _DUNGEON_PLACES[key]
+    if key in _WORLD_PLACES:
+        return "world", _WORLD_PLACES[key]
+    return None, text
+
+
+def parse_labeled_source(text):
+    """Turn an Endgame `data-source` string, or a guide cell's visible text, into a source.
+
+    Returns None when the text does not name a real drop, quest, or craft.
+    "Unknown", "Unknown Boss", and "not confirmed" are not sources.
+    """
+    text = html_lib.unescape(text or "")
+    text = re.sub(r"\s+", " ", text).strip(" .")
+    if not text or (_UNCONFIRMED_SOURCE.search(text) and "—" not in text and " - " not in text):
+        return None
+    if re.search(r"\bt0\.5\b|tier 0\.5", text, re.I):
+        return {"sourceType": "quest", "location": "Quest / T0.5", "droppedBy": "Tier 0.5 Quest Chain"}
+    if re.search(r"\bpvp\b|honor vendor|rank 14", text, re.I) and "—" not in text:
+        return {"sourceType": "pvp", "location": "Honor Vendor", "droppedBy": "PvP Honor Vendor"}
+    if re.search(r"world drop", text, re.I) and "—" not in text:
+        if re.search(r"bind on equip|\bboe\b", text, re.I):
+            return {"sourceType": "world", "location": "World Drop / BoE", "droppedBy": "World drop / Crafted (BoE)"}
+        return {"sourceType": "world", "location": "World Drop", "droppedBy": "World drop"}
+    head = text.split(":", 1)[0].strip()
+    prof = next((p for p in _PROFESSIONS if p.lower() == head.lower()), None)
+    if prof and "—" not in text and not text.lower().startswith("quest:"):
+        return {"sourceType": "crafting", "location": f"Crafting ({prof})", "droppedBy": prof}
+    if text.lower().startswith("quest:"):
+        body = text.split(":", 1)[1].strip()
+        quest_name = body.split("·", 1)[0].strip()
+        zone = ""
+        zone_match = re.search(r"[—-]\s*([^·]+)$", body)
+        if zone_match:
+            zone = zone_match.group(1).strip()
+        if zone:
+            _kind, place = canon_place(zone)
+            location = f"Quest — {place}"
+        else:
+            location = "Quest"
+        return {"sourceType": "quest", "location": location, "droppedBy": f"Quest: {quest_name}"}
+    parts = [part.strip() for part in text.split("·") if part.strip()]
+    vendor = any(part.lower() == "vendor" for part in parts)
+    for part in parts:
+        split = re.split(r"\s+[—-]\s+", part, maxsplit=1)
+        if len(split) != 2:
+            continue
+        boss, place_name = split[0].strip(), split[1].strip()
+        place_name = re.sub(r"\s+vendor$", "", place_name, flags=re.I).strip()
+        if parts[0] is not part and parts[0].lower().startswith(boss.lower()):
+            boss = parts[0]
+        kind, place = canon_place(place_name)
+        if vendor:
+            return {"sourceType": "vendor", "location": f"Vendor — {place}", "droppedBy": boss or "Vendor"}
+        if not kind:
+            kind = "world"
+        return {"sourceType": kind, "location": place, "droppedBy": boss}
+    if len(parts) == 2:
+        kind, place = canon_place(parts[0])
+        if kind:
+            return {"sourceType": kind, "location": place, "droppedBy": parts[1]}
+    return None
+
+
+def _endgame_source_near(html, pos, forward=False):
+    if forward:
+        window = html[pos:pos + 900]
+        found = re.search(r'data-source="([^"]*)"', window)
+        return html_lib.unescape(found.group(1)).strip() if found else ""
+    window = html[max(0, pos - 900):pos]
+    found = list(re.finditer(r'data-source="([^"]*)"', window))
+    if not found:
+        return ""
+    return html_lib.unescape(found[-1].group(1)).strip()
+
+
+def _endgame_row(wow_id, name, stats, place, source_text):
+    row = {
+        "wowId": int(wow_id),
+        "name": name,
+        "stats": stats,
+        "place": place,
+        "source": source_text or "",
+    }
+    resolved = parse_labeled_source(source_text)
+    if resolved:
+        row["resolvedSource"] = resolved
+    return row
+
+
+def endgame_gear_signature(rows):
+    """Item identity of an Endgame slot map. The source string is not part of it."""
+    if not rows:
+        return None
+    signed = {}
+    for slot, items in rows.items():
+        signed[slot] = [
+            (item.get("wowId"), item.get("name"), item.get("stats"), item.get("place"))
+            for item in items or []
+        ]
+    return signed
+
+
 def parse_endgame(html):
     if not html or 'id="pve"' not in html:
         return {}
@@ -670,23 +847,25 @@ def parse_endgame(html):
             tail = chunk[pick.start():pick.start() + 900]
             name_m = re.search(r'font-semibold[^>]*>([^<]+)', tail)
             stat_m = re.search(r'text-xs">([^<]+)', tail)
-            rows.append({
-                "wowId": int(pick.group(1)),
-                "name": html_lib.unescape(name_m.group(1)).strip() if name_m else "",
-                "stats": normalize_stats_text(stat_m.group(1)) if stat_m else "",
-                "place": 0,
-            })
+            rows.append(_endgame_row(
+                pick.group(1),
+                html_lib.unescape(name_m.group(1)).strip() if name_m else "",
+                normalize_stats_text(stat_m.group(1)) if stat_m else "",
+                0,
+                _endgame_source_near(chunk, pick.start(), forward=True),
+            ))
         for alt in re.finditer(
             r'href="/en/wow-forever/items/(\d+)"[^>]*data-item-name[^>]*>([^<]+)</a>(.{0,400}?)text-chalk[^>]*>([^<]*)',
             chunk,
             re.S,
         ):
-            rows.append({
-                "wowId": int(alt.group(1)),
-                "name": html_lib.unescape(alt.group(2)).strip(),
-                "stats": normalize_stats_text(alt.group(4)),
-                "place": len(rows),
-            })
+            rows.append(_endgame_row(
+                alt.group(1),
+                html_lib.unescape(alt.group(2)).strip(),
+                normalize_stats_text(alt.group(4)),
+                len(rows),
+                _endgame_source_near(chunk, alt.start(), forward=False),
+            ))
         if rows:
             out[slot] = rows
     return out
@@ -1392,8 +1571,11 @@ def fetch_deep(specs, cache, state, day):
             saved_rows = state.setdefault("parsed", {}).setdefault("endgame", {}).get(spec)
             if rows is not None:
                 parsed[spec]["endgame"] = rows
-                if rows != saved_rows:
+                # A newly captured drop string is not a gear change. Re-merging
+                # the spec for that would reshuffle lists that did not change.
+                if endgame_gear_signature(rows) != endgame_gear_signature(saved_rows):
                     changed.add(spec)
+                if rows != saved_rows:
                     state["parsed"]["endgame"][spec] = rows
             sources.append({"name": "Endgame Tools", "url": url, "readOn": _today_from(result.get("entry"), day if result.get("body") else None)})
         icy = icy_url(spec)
@@ -1619,6 +1801,26 @@ def implied_slot(name):
     return ""
 
 
+# Filled in only when Wowhead's inventory slot is empty. These words are
+# unambiguous on Forever item names (Helm, Pauldrons, Chestguard, Gloves,
+# Leggings). "Band" stays out: it is also a bracer.
+_FILL_SLOT = _NAME_SLOT + (
+    ("head", re.compile(r"\b(helms?|helmets?|cowls?|hoods?|crowns?|circlets?|headpieces?|headdresses?)\b", re.I)),
+    ("shoulders", re.compile(r"\b(pauldrons?|spaulders?|epaulets?|shoulders?)\b", re.I)),
+    ("chest", re.compile(r"\b(chestguards?|breastplates?|chestpieces?|tunics?)\b", re.I)),
+    ("hands", re.compile(r"\b(gloves|gauntlets|handguards|handwraps|grips)\b", re.I)),
+    ("legs", re.compile(r"\b(leggings|legguards|legplates)\b", re.I)),
+    ("waist", re.compile(r"\b(belts?|girdles?|waistguards?)\b", re.I)),
+)
+
+
+def slot_from_item_name(name):
+    for slot, pattern in _FILL_SLOT:
+        if pattern.search(name or ""):
+            return slot
+    return ""
+
+
 def slot_conflict(item, list_slot):
     """Why this item cannot sit in `list_slot`, or '' when it can.
 
@@ -1729,9 +1931,64 @@ def self_check():
     assert normalize_stats_text("27 - 50 Damage (1.40 Spd, (27.50 damage per second) DPS), +8 Stamina, Equip: Increases damage and healing done by magical spells and effects by up to 72.") == "27 - 50 Damage (1.4 Spd, 27.5 DPS), +8 Sta, +72 Spell Power"
     assert normalize_stats_text("+27 Spell Power , +10 Hit , +7 Stamina") == "+27 Spell Power, +10 Hit Rating, +7 Sta"
     assert normalize_stats_text("+18 Sta, +88 Spell Damage, +88 Spell Healing, +2.0% Crit") == "+18 Sta, +88 Spell Power, +2% Crit"
+    assert normalize_stats_text("Restores +15 health per 5 sec.") == "+15 HP5"
+    assert normalize_stats_text("+20 Nature Resistance") == "+20 Nature Res"
     assert is_pvp_item({"sourceType": "pvp", "location": "Honor Vendor"})
     assert is_pvp_item({"sourceType": "reputation", "location": "Reputation (The League of Arathor - Exalted)"})
     assert not is_pvp_item({"sourceType": "dungeon", "location": "Stratholme"})
+    amethrax = parse_labeled_source("Amethrax — The Barrow Deeps")
+    assert amethrax == {"sourceType": "dungeon", "location": "Barrow Deeps", "droppedBy": "Amethrax"}, amethrax
+    gharalis = parse_labeled_source("Gharalis the Abyssal — Hyjal Summit")
+    assert gharalis["location"] == "Hyjal Summit" and gharalis["droppedBy"] == "Gharalis the Abyssal"
+    onyxia = parse_labeled_source("Onyxia — Onyxia's Lair")
+    assert onyxia == {"sourceType": "dungeon", "location": "Onyxia's Lair", "droppedBy": "Onyxia"}, onyxia
+    assert parse_labeled_source("Unknown Boss") is None
+    assert parse_labeled_source("Unkown") is None
+    assert parse_labeled_source("Raid drop Raid and boss not confirmed yet") is None
+    assert parse_labeled_source("Leatherworking")["sourceType"] == "crafting"
+    assert parse_labeled_source("T0.5 Questline")["location"] == "Quest / T0.5"
+    bandalar = parse_labeled_source("Bandalar, Summit Guardian · Bandalar — Hyjal Summit")
+    assert bandalar["droppedBy"] == "Bandalar, Summit Guardian" and bandalar["location"] == "Hyjal Summit", bandalar
+    assert slot_from_item_name("Corrupted Helm of the Warden") == "head"
+    assert slot_from_item_name("Corrupted Pauldrons of the Warden") == "shoulders"
+    assert slot_from_item_name("Corrupted Chestguard of the Warden") == "chest"
+    assert slot_from_item_name("Corrupted Gloves of the Warden") == "hands"
+    assert slot_from_item_name("Corrupted Leggings of the Warden") == "legs"
+    assert slot_from_item_name("Band of Fallen Ambition") == ""
+    import importlib.util
+    import pathlib
+    guide_path = pathlib.Path(__file__).resolve().parent / "compare-wowhead-bis.py"
+    spec = importlib.util.spec_from_file_location("compare_wowhead_bis_check", guide_path)
+    guide = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(guide)
+    entities = {
+        "npcs": {
+            "259913": {"name_enus": "Umbrinoth"},
+            "250077": {"name_enus": "Kathris"},
+        },
+        "zones": {
+            "16871": {"name_enus": "The Barrow Deeps"},
+            "16597": {"name_enus": "Hyjal Summit"},
+        },
+        "quests": {},
+    }
+    umbrinoth = guide.resolve_guide_source("[npc=259913] ([zone=16871])", entities)
+    assert umbrinoth["sourceType"] == "dungeon" and umbrinoth["location"] == "Barrow Deeps" and umbrinoth["droppedBy"] == "Umbrinoth", umbrinoth
+    kathris = guide.resolve_guide_source("[npc=250077] ([zone=16597])", entities)
+    assert kathris["location"] == "Hyjal Summit" and kathris["droppedBy"] == "Kathris", kathris
+    assert guide.resolve_guide_source("Unknown") is None
+    assert guide.resolve_guide_source("[npc=259912]", {"npcs": {"259912": {"name_enus": "Sonya Darkhallow"}}, "zones": {}}) is None
+    updater_path = pathlib.Path(__file__).resolve().parent / "update-bis-data.py"
+    updater_spec = importlib.util.spec_from_file_location("update_bis_data_check", updater_path)
+    updater = importlib.util.module_from_spec(updater_spec)
+    updater_spec.loader.exec_module(updater)
+    hyjal = updater._infer_source_from_xml(
+        279028, "Corrupted Pauldrons of the Warden", "bop", None, [2],
+        [{"n": "Kathris", "ti": 250077, "z": 16597}],
+    )
+    assert hyjal == ("dungeon", "Hyjal Summit", "Kathris"), hyjal
+    missing = updater._infer_source_from_xml(279034, "Corrupted Gloves of the Warden", "", None, [], [])
+    assert missing == ("world", "Unknown Source", "See Wowhead"), missing
     print("bis_daily self-check ok")
 
 

@@ -24,10 +24,26 @@ import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
+import bis_daily
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PLANNER_DATA_PATH = ROOT / "public" / "planner-data.json"
 INDEX_URL = "https://www.wowhead.com/forever/guides/classes"
 USER_AGENT = "Mozilla/5.0 (compatible; WoWForeverBisCompare/1.0)"
+
+# Bump when guide source cells are parsed differently. A saved extract older
+# than this is re-read so [npc=] / [zone=] tags are not left stripped.
+GUIDE_PARSER_VERSION = 3
+
+# Wowhead profession skill ids used in guide source cells ([skill=165]).
+_PROFESSION_SKILLS = {
+    164: "Blacksmithing",
+    165: "Leatherworking",
+    171: "Alchemy",
+    197: "Tailoring",
+    202: "Engineering",
+    333: "Enchanting",
+}
 
 # Map Wowhead guide path -> our tracker spec key(s)
 # Survival Hunter has two per-slot tabs: "Melee Weaving" -> hunter:survival, "Full Melee" -> hunter:survival_melee
@@ -187,6 +203,128 @@ def strip_bbcode(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+def _gatherer_objects(html: str, type_id: int) -> dict:
+    """WH.Gatherer.addData(type, ...) objects on a guide page, keyed by id string."""
+    found = {}
+    for match in re.finditer(rf"WH\.Gatherer\.addData\({type_id},\s*\d+,\s*", html or ""):
+        start = match.end()
+        if start >= len(html) or html[start] != "{":
+            continue
+        depth = 0
+        end = None
+        for index, ch in enumerate(html[start:], start):
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    end = index + 1
+                    break
+        if end is None:
+            continue
+        try:
+            blob = json.loads(html[start:end])
+        except Exception:
+            continue
+        if isinstance(blob, dict):
+            found.update(blob)
+    return found
+
+
+def guide_entities(html: str) -> dict:
+    return {
+        "npcs": _gatherer_objects(html, 1),
+        "quests": _gatherer_objects(html, 5),
+        "spells": _gatherer_objects(html, 6),
+        "zones": _gatherer_objects(html, 7),
+    }
+
+
+def _entity_name(table: dict, key: str) -> str:
+    info = table.get(str(key)) or table.get(key) or {}
+    if not isinstance(info, dict):
+        return ""
+    return (info.get("name_enus") or info.get("name") or "").strip()
+
+
+def resolve_guide_source(cell: str, entities=None) -> dict:
+    """Read a Wowhead guide source cell, including [npc=] and [zone=] tags.
+
+    strip_bbcode() deletes those tags and leaves "()" or nothing. Returns
+    None when the cell does not name a drop, quest, or craft. A boss with no
+    zone is not enough: the catalog needs a location too.
+    """
+    entities = entities or {}
+    cell = cell or ""
+    npc_ids = re.findall(r"\[npc=(\d+)", cell)
+    zone_ids = re.findall(r"\[zone=(\d+)", cell)
+    quest_ids = re.findall(r"\[quest=(\d+)", cell)
+    skill_ids = re.findall(r"\[skill=(\d+)", cell)
+    npcs = entities.get("npcs") or {}
+    zones = entities.get("zones") or {}
+    quests = entities.get("quests") or {}
+
+    def zone_name(zone_id):
+        named = _entity_name(zones, zone_id)
+        return named
+
+    def npc_name(npc_id):
+        return _entity_name(npcs, npc_id)
+
+    if npc_ids and zone_ids:
+        place_raw = zone_name(zone_ids[0])
+        if not place_raw:
+            return None
+        kind, place = bis_daily.canon_place(place_raw)
+        if not kind:
+            kind = "world"
+        names = [npc_name(npc_id) for npc_id in npc_ids]
+        names = [name for name in names if name]
+        dropped = ", ".join(dict.fromkeys(names)) or place
+        if "[money" in cell:
+            return {"sourceType": "vendor", "location": f"Vendor — {place}", "droppedBy": dropped}
+        return {"sourceType": kind, "location": place, "droppedBy": dropped}
+
+    if quest_ids and not npc_ids:
+        names = [_entity_name(quests, quest_id) or f"Quest {quest_id}" for quest_id in quest_ids]
+        location = "Quest"
+        if zone_ids and zone_name(zone_ids[0]):
+            _kind, place = bis_daily.canon_place(zone_name(zone_ids[0]))
+            location = f"Quest — {place}"
+        return {"sourceType": "quest", "location": location, "droppedBy": "Quest: " + " / ".join(dict.fromkeys(names))}
+
+    if skill_ids and not npc_ids and not quest_ids:
+        try:
+            prof = _PROFESSION_SKILLS.get(int(skill_ids[0]), "Profession")
+        except ValueError:
+            prof = "Profession"
+        return {"sourceType": "crafting", "location": f"Crafting ({prof})", "droppedBy": prof}
+
+    # No structured tag. Visible words such as "Leatherworking" or "Unknown".
+    if not npc_ids and not zone_ids and not quest_ids:
+        return bis_daily.parse_labeled_source(strip_bbcode(cell))
+    return None
+
+
+def guide_signature(spec: dict):
+    """Gear identity of a parsed guide. Source tags are not part of it."""
+    if not spec:
+        return None
+    slots = {}
+    for slot, rows in (spec.get("slots") or {}).items():
+        slots[slot] = [
+            (
+                row.get("rank"),
+                bool(row.get("isBis")),
+                bool(row.get("fromOtherToggle")),
+                tuple(row.get("itemIds") or []),
+                tuple(row.get("names") or []),
+            )
+            for row in rows or []
+        ]
+    return (spec.get("tab"), tuple(sorted(slots.items())))
+
+
 def _looks_like_item_name(name: str) -> bool:
     """A gear-table cell with no item id, kept only when it reads as an item name."""
     text = (name or "").strip()
@@ -294,7 +432,7 @@ def is_bis_rank(rank_text: str) -> bool:
     return bool(re.search(r"\bbis\b", r))
 
 
-def parse_tables_in_block(block: str, default_slot: str) -> dict:
+def parse_tables_in_block(block: str, default_slot: str, entities=None) -> dict:
     """
     Parse all gear tables inside a slot section (handling optional [h4] sub-headings
     such as Two-Handed / One-Handed / Offhands inside Survival Hunter's Weapons section).
@@ -368,19 +506,34 @@ def parse_tables_in_block(block: str, default_slot: str) -> dict:
                         else:
                             continue
                     rank_text = strip_bbcode(cells[rank_idx]) if (rank_idx is not None and rank_idx < len(cells)) else ("Other" if in_toggler else "Option")
-                    src_text = strip_bbcode(cells[src_idx]) if (src_idx is not None and src_idx < len(cells)) else ""
-                    entries.append({
+                    src_raw = cells[src_idx] if (src_idx is not None and src_idx < len(cells)) else ""
+                    src_text = strip_bbcode(src_raw)
+                    entry = {
                         "rank": rank_text,
                         "isBis": (not in_toggler) and is_bis_rank(rank_text),
                         "fromOtherToggle": in_toggler,
                         "itemIds": item_ids,
                         "names": names,
                         "source": src_text,
-                    })
+                    }
+                    resolved = resolve_guide_source(src_raw, entities)
+                    if resolved:
+                        entry["sourceType"] = resolved["sourceType"]
+                        entry["location"] = resolved["location"]
+                        entry["droppedBy"] = resolved["droppedBy"]
+                    elif not src_text:
+                        # A boss tag with no zone is not a source, but the name
+                        # belongs in the hold-out log instead of an empty cell.
+                        npc_ids = re.findall(r"\[npc=(\d+)", src_raw)
+                        names = [_entity_name((entities or {}).get("npcs") or {}, npc_id) for npc_id in npc_ids]
+                        names = [name for name in names if name]
+                        if names:
+                            entry["source"] = ", ".join(dict.fromkeys(names)) + " (no zone)"
+                    entries.append(entry)
     return out
 
 
-def parse_guide_markup(markup: str, tab_filter=None) -> dict:
+def parse_guide_markup(markup: str, tab_filter=None, entities=None) -> dict:
     """Extract {slot_key: entries[]} from a Wowhead guide's BBCode markup."""
     # Find all [h2] / [h3] headings
     heading_re = re.compile(r"\[h([23])([^\]]*)\](.*?)\[/h\1\]", flags=re.S | re.I)
@@ -416,7 +569,7 @@ def parse_guide_markup(markup: str, tab_filter=None) -> dict:
             if tab_m:
                 section = tab_m.group(1)
 
-        parsed = parse_tables_in_block(section, slot_key)
+        parsed = parse_tables_in_block(section, slot_key, entities)
         for sk, rows in parsed.items():
             slots.setdefault(sk, []).extend(rows)
 
@@ -445,28 +598,45 @@ def scrape_all(spec_filter=None, cache=None, extracts=None) -> dict:
     changed_specs = set()
     saved = extracts if isinstance(extracts, dict) else {}
 
+    def parsed_from_html(url, spec_defs, html):
+        items = extract_gatherer_items(html)
+        markup = extract_markup(html)
+        entities = guide_entities(html)
+        parsed_specs = {}
+        changed = set()
+        for spec_key, tab_filter in spec_defs:
+            slots = parse_guide_markup(markup, tab_filter=tab_filter, entities=entities)
+            parsed_specs[spec_key] = {
+                "specKey": spec_key,
+                "url": url,
+                "tab": tab_filter,
+                "parserVersion": GUIDE_PARSER_VERSION,
+                "slots": slots,
+            }
+            # Ads and clocks in the page are not a gear change. Neither is
+            # learning how to read a source cell the previous parse stripped.
+            if guide_signature(parsed_specs[spec_key]) != guide_signature(saved.get(spec_key) or {}):
+                changed.add(spec_key)
+        return items, parsed_specs, changed
+
     def fetch_one(job):
         url, spec_defs = job
+        stale = False
+        if cache is not None:
+            for spec_key, _tab in spec_defs:
+                if (saved.get(spec_key) or {}).get("parserVersion", 0) < GUIDE_PARSER_VERSION:
+                    stale = True
+                    break
+            if stale:
+                # Drop validators so a 304 cannot hide the body we need to re-parse.
+                entry = dict(cache.get(url) or {})
+                entry.pop("etag", None)
+                entry.pop("lastModified", None)
+                entry.pop("sha256", None)
+                cache[url] = entry
         result = fetch_conditional(url, cache=cache, timeout=25)
-        if result["status"] == 200 and result["body"] and result["changed"]:
-            html = result["body"]
-            items = extract_gatherer_items(html)
-            markup = extract_markup(html)
-            parsed_specs = {}
-            changed = set()
-            for spec_key, tab_filter in spec_defs:
-                slots = parse_guide_markup(markup, tab_filter=tab_filter)
-                parsed_specs[spec_key] = {
-                    "specKey": spec_key,
-                    "url": url,
-                    "tab": tab_filter,
-                    "slots": slots,
-                }
-                # A guide page can change around the tables (ads, clocks). Only
-                # the parsed slots decide whether this spec is re-merged.
-                if parsed_specs[spec_key] != saved.get(spec_key):
-                    changed.add(spec_key)
-            return items, parsed_specs, changed
+        if result["status"] == 200 and result["body"] and (result["changed"] or stale):
+            return parsed_from_html(url, spec_defs, result["body"])
         if result["status"] not in (200, 304) or not result.get("body"):
             if not any(saved.get(spec_key) for spec_key, _tab in spec_defs):
                 raise RuntimeError(f"Wowhead guide failed {url}: {result['status']} {result.get('error')}")
@@ -476,33 +646,12 @@ def scrape_all(spec_filter=None, cache=None, extracts=None) -> dict:
         parsed_specs = {}
         items = {}
         if result["status"] == 200 and result["body"] and not saved:
-            html = result["body"]
-            items = extract_gatherer_items(html)
-            markup = extract_markup(html)
-            for spec_key, tab_filter in spec_defs:
-                slots = parse_guide_markup(markup, tab_filter=tab_filter)
-                parsed_specs[spec_key] = {
-                    "specKey": spec_key,
-                    "url": url,
-                    "tab": tab_filter,
-                    "slots": slots,
-                }
-            return items, parsed_specs, set()
+            return parsed_from_html(url, spec_defs, result["body"])
         for spec_key, tab_filter in spec_defs:
             prev = saved.get(spec_key)
             if not prev:
                 if result["body"]:
-                    html = result["body"]
-                    items = extract_gatherer_items(html)
-                    markup = extract_markup(html)
-                    slots = parse_guide_markup(markup, tab_filter=tab_filter)
-                    parsed_specs[spec_key] = {
-                        "specKey": spec_key,
-                        "url": url,
-                        "tab": tab_filter,
-                        "slots": slots,
-                    }
-                    continue
+                    return parsed_from_html(url, spec_defs, result["body"])
                 raise RuntimeError(f"Wowhead guide unchanged but no saved extract: {spec_key}")
             parsed_specs[spec_key] = prev
         return items, parsed_specs, set()

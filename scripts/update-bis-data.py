@@ -316,6 +316,12 @@ WOWHEAD_DUNGEON_ZONES = {
     2100: "Maraudon",
     2437: "Ragefire Chasm",
     2557: "Dire Maul",
+    # Forever raids. Wowhead's zone name is "The Barrow Deeps"; the catalog
+    # groups those drops as "Barrow Deeps". 2159 is Onyxia's Lair.
+    2159: "Onyxia's Lair",
+    16554: "Blackmaw Hold",
+    16597: "Hyjal Summit",
+    16871: "Barrow Deeps",
 }
 
 WOWHEAD_WORLD_ZONES = {
@@ -389,15 +395,173 @@ def _infer_named_forever_source(name: str) -> tuple:
 
 
 def _needs_source_enrichment(item: dict) -> bool:
+    return source_unresolved(item) or _source_rank(item.get("location")) < 2
+
+
+_PLACEHOLDER_LOCS = {"", "unknown source", "wow: forever"}
+_PLACEHOLDER_BY = {"", "see wowhead", "endgame tools", "unknown", "unkown", "unknown boss"}
+
+
+def _source_rank(location) -> int:
+    loc = (location or "").strip().lower()
+    if loc in _PLACEHOLDER_LOCS:
+        return 0
+    if loc == "world drop" or loc.startswith("world drop"):
+        return 1
+    return 2
+
+
+def source_unresolved(item: dict) -> bool:
+    """True when the source check would reject this item."""
     loc = str(item.get("location") or "").strip()
     by = str(item.get("droppedBy") or "").strip()
     if loc in ("", "WoW: Forever", "Unknown Source"):
         return True
-    if by in ("", "See Wowhead", "Endgame Tools", "Exalted", "Exalted with", "Revered", "Honored"):
+    low = by.lower()
+    if "see wowhead" in low or "see wowhead" in loc.lower():
         return True
-    if re.match(r"^[,:\s()/-]+", by):
+    if re.match(r"^[,:\s()/-]+$", by) or by in ("Exalted", "Exalted with", "Revered", "Honored"):
+        return True
+    if low in _PLACEHOLDER_BY or "not confirmed" in low:
         return True
     return False
+
+
+def _usable_resolved(src: dict) -> bool:
+    if not src:
+        return False
+    loc = str(src.get("location") or "").strip()
+    by = str(src.get("droppedBy") or "").strip()
+    if loc.lower() in _PLACEHOLDER_LOCS or not by:
+        return False
+    low = by.lower()
+    if low in _PLACEHOLDER_BY or "see wowhead" in low or "not confirmed" in low:
+        return False
+    if re.match(r"^[,:\s()/-]+$", by):
+        return False
+    return True
+
+
+def _apply_better_source(item: dict, src: dict) -> bool:
+    """Copy src onto item when it names a more specific place. Never replace a real drop with a placeholder."""
+    if not _usable_resolved(src):
+        return False
+    new_rank = _source_rank(src.get("location"))
+    old_rank = _source_rank(item.get("location"))
+    if new_rank < old_rank:
+        return False
+    old_by = str(item.get("droppedBy") or "").strip()
+    new_by = str(src.get("droppedBy") or "").strip()
+    old_loc = str(item.get("location") or "").strip()
+    new_loc = str(src.get("location") or "").strip()
+    if old_rank == 2 and new_rank == 2:
+        same_by = old_by.lower() == new_by.lower() or old_by.lower() in new_by.lower() or new_by.lower() in old_by.lower()
+        if old_by and not same_by:
+            return False
+        if old_loc.lower() == new_loc.lower() and same_by:
+            return False
+    if old_rank == new_rank == 1 and old_loc == new_loc and old_by.lower() == new_by.lower():
+        return False
+    item["location"] = new_loc
+    item["sourceType"] = src.get("sourceType") or item.get("sourceType") or "world"
+    if old_by.lower() in _PLACEHOLDER_BY or old_rank < 2 or old_by.lower() in new_by.lower() or new_by.lower() in old_by.lower():
+        item["droppedBy"] = new_by if len(new_by) >= len(old_by) or old_by.lower() in _PLACEHOLDER_BY else old_by
+    return True
+
+
+def _agree_sources(votes: dict) -> dict:
+    """wowId -> source, only when every vote names the same place and dropper."""
+    agreed = {}
+    skipped = 0
+    for wid, opts in votes.items():
+        if len(opts) != 1:
+            skipped += 1
+            continue
+        source_type, location, dropped_by = next(iter(opts))
+        agreed[wid] = {"sourceType": source_type, "location": location, "droppedBy": dropped_by}
+    if skipped:
+        print(
+            f"Left {skipped} items unchanged: guide or Endgame rows name more than one drop.",
+            file=sys.stderr,
+        )
+    return agreed
+
+
+def _guide_sources(wowhead_raw: dict):
+    votes = {}
+    notes = {}
+    for spec in (wowhead_raw.get("specs") or {}).values():
+        for rows in (spec.get("slots") or {}).values():
+            for row in rows or []:
+                for raw_id in row.get("itemIds") or []:
+                    try:
+                        wid = int(raw_id)
+                    except (TypeError, ValueError):
+                        continue
+                    if row.get("sourceType") and row.get("location") and row.get("droppedBy"):
+                        votes.setdefault(wid, set()).add((row["sourceType"], row["location"], row["droppedBy"]))
+                    elif (row.get("source") or "").strip():
+                        notes.setdefault(wid, row["source"].strip())
+    return _agree_sources(votes), notes
+
+
+def _endgame_sources(endgame: dict) -> dict:
+    votes = {}
+    for slots in (endgame or {}).values():
+        for rows in (slots or {}).values():
+            for row in rows or []:
+                src = row.get("resolvedSource") or {}
+                if not row.get("wowId") or not src.get("location") or not src.get("droppedBy"):
+                    continue
+                votes.setdefault(int(row["wowId"]), set()).add((src.get("sourceType") or "world", src["location"], src["droppedBy"]))
+    return _agree_sources(votes)
+
+
+def _catalog_has_weak_sources(planner: dict) -> bool:
+    if not planner:
+        return False
+    return any(_source_rank(item.get("location")) < 2 or source_unresolved(item) for item in (planner.get("items") or {}).values())
+
+
+def _endgame_rows_need_source(rows) -> bool:
+    if not rows:
+        return False
+    for slot_rows in rows.values():
+        for row in slot_rows or []:
+            if "source" not in row:
+                return True
+    return False
+
+
+def _backfill_endgame_sources(state: dict, cache, already: set) -> set:
+    """Fetch Endgame pages saved before drop lines were kept. Gear changes join `work`; a new source string does not."""
+    saved = state.setdefault("parsed", {}).setdefault("endgame", {})
+    pending = [
+        spec for spec in bis_daily.ENDGAME_SLUG
+        if spec not in already and _endgame_rows_need_source(saved.get(spec))
+    ]
+    if not pending:
+        return set()
+    print(f"Reading Endgame drop lines for {len(pending)} specs...", file=sys.stderr)
+    changed = set()
+
+    def one(spec):
+        slug = bis_daily.ENDGAME_SLUG[spec]
+        url = f"{bis_daily.ENDGAME_ROOT}/{slug}"
+        result = bis_daily._get(url, cache, timeout=40)
+        rows = bis_daily.parse_endgame(result["body"]) if result.get("body") else None
+        return spec, rows
+
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        for spec, rows in ex.map(one, pending):
+            prev = saved.get(spec)
+            if rows is None:
+                continue
+            if bis_daily.endgame_gear_signature(rows) != bis_daily.endgame_gear_signature(prev):
+                changed.add(spec)
+            if rows != prev:
+                saved[spec] = rows
+    return changed
 
 
 def slugify(name: str) -> str:
@@ -790,6 +954,22 @@ def scrape_wowtbc_all(cache=None, extracts=None) -> dict:
 # 2. WOWHEAD ITEM XML FETCHER (for items not present in wowtbc.gg gearData)
 # =============================================================================
 
+def _wowhead_json_object(raw: str) -> dict:
+    """Wowhead Forever XML currently writes the item object without its outer braces."""
+    text = (raw or "").strip()
+    if not text:
+        return {}
+    if text[0] not in "{[":
+        text = "{" + text
+    if text.startswith("{") and not text.endswith("}"):
+        text = text + "}"
+    try:
+        data = json.loads(text)
+    except Exception:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
 def parse_wowhead_item_xml(wid: int, xml_str: str) -> dict:
     root = ET.fromstring(xml_str)
     it = root.find("item")
@@ -833,6 +1013,24 @@ def parse_wowhead_item_xml(wid: int, xml_str: str) -> dict:
         stat_parts.append(amr_m.group(1))
     for sm in re.finditer(r"<!--stat\d+-->([^<]+)", tip):
         stat_parts.append(html_lib.unescape(sm.group(1).strip()))
+    # Forever prints some base stats outside <!--statN-->: hp5 in <!--ebstats-->,
+    # and resistances as plain "+20 Nature Resistance" before the requirement line.
+    # Set bonuses sit after "Requires Level" and must not be picked up here.
+    stat_head = tip.split("Requires Level", 1)[0]
+    for block in re.findall(r"<!--ebstats-->(.*?)<!--egstats-->", stat_head, flags=re.S):
+        txt = re.sub(r"<[^>]+>", "", block)
+        txt = re.sub(r"\s+", " ", html_lib.unescape(txt)).strip()
+        if txt and txt not in stat_parts:
+            stat_parts.append(txt)
+    plain_head = re.sub(r"<[^>]+>", " ", stat_head)
+    plain_head = re.sub(r"\s+", " ", html_lib.unescape(plain_head))
+    for resist in re.finditer(
+        r"\+\s*\d+\s+(?:Nature|Fire|Frost|Shadow|Arcane|All)\s+Resistance",
+        plain_head,
+    ):
+        line = re.sub(r"\+\s+", "+", resist.group(0))
+        if line not in stat_parts:
+            stat_parts.append(line)
     # Match green Equip / Use / Chance on hit lines (both direct text and nested <a>/<span> tags)
     for eff_m in re.finditer(r'<span[^>]*class="q2"[^>]*>((?:Equip|Use|Chance on hit):.*?)</span>(?=\s*(?:<!--useText:\d+-->)?\s*(?:<br>|<!--itemEffects|<!--pvpEquip|<div))', tip, flags=re.S):
         txt = re.sub(r"<[^>]+>", "", eff_m.group(1))
@@ -847,22 +1045,37 @@ def parse_wowhead_item_xml(wid: int, xml_str: str) -> dict:
         tip,
     )
     cls_list = re.findall(r"Classes:[^<]*<a[^>]*>([^<]+)<", tip)
-    side_m = re.search(r'"side":(\d+)', js)
-    side = int(side_m.group(1)) if side_m else None
-    src_m = re.search(r'"source":(\[[^\]]*\])', js)
+    # Forever XML currently emits the item JSON object without its outer braces.
+    meta = _wowhead_json_object(js)
+    side = meta.get("side")
+    if not isinstance(side, int):
+        side_m = re.search(r'"side":(\d+)', js)
+        side = int(side_m.group(1)) if side_m else None
     source_codes = []
-    if src_m:
-        try:
-            source_codes = [int(x) for x in json.loads(src_m.group(1)) if isinstance(x, (int, float))]
-        except Exception:
-            pass
-    sm_m = re.search(r'"sourcemore":(\[.*?\])', js)
-    sourcemore = []
-    if sm_m:
-        try:
-            sourcemore = json.loads(sm_m.group(1))
-        except Exception:
-            pass
+    raw_source = meta.get("source")
+    if isinstance(raw_source, list):
+        source_codes = [int(x) for x in raw_source if isinstance(x, (int, float))]
+    elif isinstance(raw_source, (int, float)):
+        source_codes = [int(raw_source)]
+    else:
+        src_m = re.search(r'"source":(\[[^\]]*\])', js)
+        if src_m:
+            try:
+                source_codes = [int(x) for x in json.loads(src_m.group(1)) if isinstance(x, (int, float))]
+            except Exception:
+                pass
+    sourcemore = meta.get("sourcemore") if isinstance(meta.get("sourcemore"), list) else []
+    if not sourcemore:
+        sm_m = re.search(r'"sourcemore":(\[.*?\])', js)
+        if sm_m:
+            try:
+                parsed_more = json.loads(sm_m.group(1))
+                if isinstance(parsed_more, list):
+                    sourcemore = parsed_more
+            except Exception:
+                pass
+    if not slot:
+        slot = bis_daily.slot_from_item_name(name)
 
     # Infer sourceType / location / droppedBy cleanly (never default unknown items to a fake "WoW: Forever" dungeon)
     source_type, location, dropped_by = _infer_source_from_xml(
@@ -2147,6 +2360,7 @@ def main():
         deep = rotation_window(state, sorted(WOWTBC_SPECS), args.deep_rotation, day)
         print(f"3/4 Deep rotation ({len(deep)}): {', '.join(deep) if deep else 'none'}", file=sys.stderr)
         deep_parsed, deep_changed, source_rows = bis_daily.fetch_deep(deep, url_cache, state, day)
+        deep_changed |= _backfill_endgame_sources(state, url_cache, set(deep))
         # A spec re-merged because its primary page changed still needs the
         # endgame rows from its last deep pass, or those picks disappear.
         for spec, rows in ((state.get("parsed") or {}).get("endgame") or {}).items():
@@ -2166,7 +2380,7 @@ def main():
         if cache_dir:
             (cache_dir / "wowtbc.json").write_text(json.dumps(wowtbc_raw), "utf-8")
             (cache_dir / "wowhead.json").write_text(json.dumps({k: v for k, v in wowhead_raw.items() if k != "changedSpecs"}), "utf-8")
-        if args.changed_only and not work:
+        if args.changed_only and not work and not _catalog_has_weak_sources(prev_planner):
             summary = {
                 "changed": False,
                 "exit": EXIT_UNCHANGED,
@@ -2259,67 +2473,110 @@ def main():
         planner_data, bis_lists_data, sorted(work), deep_parsed, weights, bonuses_by_spec,
         STALE_CLASSIC_T05_IDS, TWIN_OF, infer_tier, day, source_rows, previous_items,
     )
-    # Enrich any blank-slot or missing-source items that have a wowId via Wowhead Forever XML
+    # Guide cells and Endgame data-source name the boss and the raid. Wowhead's
+    # item XML often omits both for Forever ids, and a missing zone used to
+    # collapse a real boss into "World Drop".
+    guide_src, guide_notes = _guide_sources(wowhead_raw)
+    endgame_src = _endgame_sources((state.get("parsed") or {}).get("endgame") or {})
+    agreed_src = {}
+    cross = 0
+    for wid in set(guide_src) | set(endgame_src):
+        guide = guide_src.get(wid)
+        endgame = endgame_src.get(wid)
+        if guide and endgame and (
+            guide["location"].lower() != endgame["location"].lower()
+            or guide["droppedBy"].lower() != endgame["droppedBy"].lower()
+        ):
+            cross += 1
+            continue
+        agreed_src[wid] = guide or endgame
+    if cross:
+        print(
+            f"Left {cross} items unchanged: Wowhead and Endgame name different drops.",
+            file=sys.stderr,
+        )
     enrich_wids = sorted({
         int(it["wowId"])
         for it in planner_data["items"].values()
         if it.get("wowId") and (
             not (it.get("slot") or "").strip()
+            or not (it.get("stats") or "").strip()
             or (it.get("armorType") == "Item" and not it.get("ilvl"))
             or _needs_source_enrichment(it)
             or int(it["wowId"]) in KNOWN_XML_ITEM_SOURCES
+            or int(it["wowId"]) in agreed_src
         )
     })
-    if enrich_wids:
-        if not args.offline:
-            print(f"Enriching {len(enrich_wids)} Forever items (slots/sources) via Wowhead XML...", file=sys.stderr)
-            fetch_missing_xml_items(enrich_wids, xml_cache, url_cache=url_cache)
-            if cache_dir:
-                (cache_dir / "wowhead-xml.json").write_text(json.dumps(xml_cache), "utf-8")
-        enriched_any = False
-        for it in planner_data["items"].values():
-            wid = it.get("wowId")
-            if not wid or int(wid) not in enrich_wids:
-                continue
-            xm = xml_cache.get(str(int(wid))) or {}
-            if not xm and int(wid) in KNOWN_XML_ITEM_SOURCES:
-                st_k, loc_k, by_k = KNOWN_XML_ITEM_SOURCES[int(wid)]
-                xm = {"sourceType": st_k, "location": loc_k, "droppedBy": by_k}
-            if not xm:
-                continue
+    if enrich_wids and not args.offline:
+        print(f"Enriching {len(enrich_wids)} Forever items (slots/sources) via Wowhead XML...", file=sys.stderr)
+        fetch_missing_xml_items(enrich_wids, xml_cache, url_cache=url_cache)
+        if cache_dir:
+            (cache_dir / "wowhead-xml.json").write_text(json.dumps(xml_cache), "utf-8")
+    enriched_any = False
+    for it in planner_data["items"].values():
+        wid = it.get("wowId")
+        if not wid:
+            if not (it.get("slot") or "").strip():
+                named = bis_daily.slot_from_item_name(it.get("name"))
+                if named:
+                    it["slot"] = named
+            continue
+        wid = int(wid)
+        if agreed_src.get(wid) and _apply_better_source(it, agreed_src[wid]):
+            enriched_any = True
+        if wid not in set(enrich_wids) and not (it.get("slot") or "").strip():
+            named = bis_daily.slot_from_item_name(it.get("name"))
+            if named:
+                it["slot"] = named
+            continue
+        xm = xml_cache.get(str(wid)) or {}
+        if not xm and wid in KNOWN_XML_ITEM_SOURCES:
+            st_k, loc_k, by_k = KNOWN_XML_ITEM_SOURCES[wid]
+            xm = {"sourceType": st_k, "location": loc_k, "droppedBy": by_k}
+        if xm:
             if xm.get("slot") and not (it.get("slot") or "").strip():
                 it["slot"] = xm["slot"]
                 enriched_any = True
-            if xm.get("armorType") and it.get("armorType") == "Item":
+            if not (it.get("slot") or "").strip():
+                named = bis_daily.slot_from_item_name(it.get("name") or xm.get("name"))
+                if named:
+                    it["slot"] = named
+                    enriched_any = True
+            if xm.get("armorType") and xm.get("armorType") not in ("", "Junk", "Item") and it.get("armorType") in ("Item", "Junk", "", None):
                 it["armorType"] = xm["armorType"]
             if xm.get("ilvl") and not it.get("ilvl"):
                 it["ilvl"] = xm["ilvl"]
-            if xm.get("quality") and it.get("quality") == "rare":
+            if xm.get("quality") and it.get("quality") == "rare" and xm.get("quality") != "rare":
                 it["quality"] = xm["quality"]
             if xm.get("bind") and not it.get("bind"):
                 it["bind"] = xm["bind"]
-            if xm.get("stats") and not (it.get("stats") or "").strip():
+            # Wowhead's tooltip is the item's stat line. An Endgame summary can
+            # create the row first and drop a stat (or use a different number).
+            # A published row keeps the stats it already had.
+            prev_stats = ((previous_items.get(wid) or {}).get("stats") or "").strip()
+            if xm.get("stats") and not prev_stats and (it.get("stats") or "").strip() != xm["stats"]:
                 it["stats"] = xm["stats"]
                 enriched_any = True
-            if xm.get("location") and (_needs_source_enrichment(it) or int(wid) in KNOWN_XML_ITEM_SOURCES):
-                if (
-                    it.get("location") != xm["location"]
-                    or it.get("sourceType") != (xm.get("sourceType") or it.get("sourceType"))
-                    or it.get("droppedBy") != (xm.get("droppedBy") or it.get("droppedBy"))
-                ):
-                    it["location"] = xm["location"]
-                    it["sourceType"] = xm.get("sourceType") or it.get("sourceType")
-                    it["droppedBy"] = xm.get("droppedBy") or it.get("droppedBy")
-                    enriched_any = True
+            if _apply_better_source(it, {
+                "sourceType": xm.get("sourceType"),
+                "location": xm.get("location"),
+                "droppedBy": xm.get("droppedBy"),
+            }):
+                enriched_any = True
             fac = determine_faction(it, xm)
             if fac:
                 it["faction"] = fac
-        if enriched_any:
-            # Re-run ranking with enriched Forever stats so rating->% items score accurately!
-            conflicts, unpriceable, _ = bis_daily.apply_deep_and_rank(
-                planner_data, bis_lists_data, sorted(work), {}, weights, bonuses_by_spec,
-                STALE_CLASSIC_T05_IDS, TWIN_OF, infer_tier, day, source_rows, previous_items,
-            )
+        elif not (it.get("slot") or "").strip():
+            named = bis_daily.slot_from_item_name(it.get("name"))
+            if named:
+                it["slot"] = named
+                enriched_any = True
+    if enriched_any:
+        # Re-run ranking with enriched Forever stats so rating->% items score accurately.
+        conflicts, unpriceable, _ = bis_daily.apply_deep_and_rank(
+            planner_data, bis_lists_data, sorted(work), {}, weights, bonuses_by_spec,
+            STALE_CLASSIC_T05_IDS, TWIN_OF, infer_tier, day, source_rows, previous_items,
+        )
     # Clean up any id-less Forever items still carrying the old "WoW: Forever" fallback
     for it in planner_data["items"].values():
         if not it.get("wowId") and it.get("location") == "WoW: Forever":
@@ -2327,6 +2584,40 @@ def main():
             it["sourceType"] = st_f
             it["location"] = loc_f
             it["droppedBy"] = by_f
+    # A new item with no boss and no zone stays out of the catalog. One unresolved
+    # row must not fail the source check for the whole refresh. Published items
+    # that already have a real drop are left alone.
+    held_ids = []
+    for it in planner_data["items"].values():
+        if not source_unresolved(it):
+            continue
+        wid = it.get("wowId")
+        prev = previous_items.get(int(wid)) if wid else None
+        if prev and not source_unresolved(prev):
+            it["sourceType"] = prev.get("sourceType") or it.get("sourceType")
+            it["location"] = prev.get("location") or it.get("location")
+            it["droppedBy"] = prev.get("droppedBy") or it.get("droppedBy")
+            continue
+        note = guide_notes.get(int(wid)) if wid else ""
+        detail = f"guide says {note!r}" if note else "no boss and zone in Wowhead or Endgame"
+        print(f"Holding out {wid or '—'} {it.get('name')}: no known source yet ({detail}).", file=sys.stderr)
+        held_ids.append(it["id"])
+    if held_ids:
+        held_set = set(held_ids)
+        affected = set()
+        for spec, slots in planner_data["bisLists"].items():
+            for sdef in slots.values():
+                before = sdef.get("options") or []
+                kept = [opt for opt in before if opt.get("itemId") not in held_set]
+                if len(kept) != len(before):
+                    sdef["options"] = kept
+                    affected.add(spec)
+        rerank_specs = sorted(affected & set(work))
+        if rerank_specs:
+            conflicts, unpriceable, _ = bis_daily.apply_deep_and_rank(
+                planner_data, bis_lists_data, rerank_specs, {}, weights, bonuses_by_spec,
+                STALE_CLASSIC_T05_IDS, TWIN_OF, infer_tier, day, source_rows, previous_items,
+            )
     if prev_planner and work != set(WOWTBC_SPECS):
         for spec in WOWTBC_SPECS:
             if spec in work or spec not in prev_planner.get("bisLists", {}):
