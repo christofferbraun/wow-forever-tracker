@@ -221,211 +221,211 @@
     "https://www.wowhead.com/forever/guide/classes/druid/restoration/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "18b7432a37294437efefe2cf8ff1e13cc6dfbfb1ef32767bd11391611af27df1",
-      "readOn": "2026-12-25",
+      "sha256": "48f3e930ad12c984c5c89889347aa589b3cea3e076d30c41276a3b398665d45c",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/druid/feral/bis-gear-tank": {
       "etag": null,
       "lastModified": null,
-      "sha256": "6755a95f4145833fef8c7217548a031b1ff4d75e730e809949e3b12cc90c4755",
-      "readOn": "2026-12-25",
+      "sha256": "379cf24a2013b621ba312d47f22298a1d4e918a9714c9cb59555fb5d5771ecca",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/hunter/beast-mastery/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "244e29eff5d505964008979719e6741066e3bfad01b645b8b94cc6d6c633e44e",
-      "readOn": "2026-12-25",
+      "sha256": "9a6bfc95598d32fc225e63eb7873c49d038d08f49107133bd9bee5ddac8d60b2",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/hunter/survival/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "eb8ff7ecd8b47561587125d21d9a4d03ef551fe3e458d592293456870ad6d15e",
-      "readOn": "2026-12-25",
+      "sha256": "ce107c441b9f9ee985a1a7a492d4fb2a2e1e3ad4aeb0e685f475ded0c12f2599",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/paladin/holy/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "868fd50f9395f7076d7d643542c4357999ace81165b3c33e6e90e6d705266afe",
-      "readOn": "2026-12-25",
+      "sha256": "e5fcef31677c9766faf32a9fc4511bc5931aefe83d189df45bc1a6bddb632c01",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/mage/frost/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "771d2c71c3788cf36d550eb6c28bb088745cd65b680fb7468838969e40d0458f",
-      "readOn": "2026-12-25",
+      "sha256": "87e02c2fdd4143ef6653f5c5a1d58d42501ffb3cd01f965fba29e9ea35507505",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/paladin/protection/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "2b74b847c0a358205baa166b40ec3c5918bcc3ad239c7e1ca44cda2e4eff85da",
-      "readOn": "2026-12-25",
+      "sha256": "3a38873db15ec0cb35b4c1257d58a87c0300b00b1845d407b4346d26daff9f83",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/druid/balance/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "c34e44cb3a742acbb874430affa326e2ce9f401b2eefcfe0cc2955fc4691945a",
-      "readOn": "2026-12-25",
+      "sha256": "5531446ee8e42d1e327e84d6542bbf7e20744652e8b25e4eeb3b8cf0c4b4a3da",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/mage/fire/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "71116f19eb7a983c65faef2f0c98a1f66aba3dcb8ba0c2495dc7588c7d56c346",
-      "readOn": "2026-12-25",
+      "sha256": "ac0c0f511216a100f1444a7efe834a597e2e5546772272aa354423a0c00a023c",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/priest/discipline/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "9f8b9fbb4f8e8307e86f65db0e5e881096e0081acbd2f73d032dc9551011a529",
-      "readOn": "2026-12-25",
+      "sha256": "c258562fc6c8a370bb524a28029af13423d871391cd1ac1bdb342fef2014ab26",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/druid/feral/bis-gear-dps": {
       "etag": null,
       "lastModified": null,
-      "sha256": "3ca3cc3a16abf5f6c86d74622330b7670dd0834288ef15af5ae6abd79b89ecce",
-      "readOn": "2026-12-25",
+      "sha256": "d62889a44745673193137b01e145f94cfcf1632f66d2a4be75d6522ffa8a9f5e",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/hunter/marksmanship/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "fdf66b6370eeead09e517923a4f8ce04ec85b8d2573950b68af5f83a2bc153fd",
-      "readOn": "2026-12-25",
+      "sha256": "d289d205b6eb6f6f29cf30fcb8c4b80791a6c7f973878d8ea48071b2c5d10c5c",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/rogue/combat/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "edeff8a0717a064b77906128b759ca17e433eca51a7b72bbec005cfb5a7d0be6",
-      "readOn": "2026-12-25",
+      "sha256": "90e75dbf23b75b108caf8c6502e530f5f0a668ed2e2a446d19b60300876729af",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/priest/holy/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "4d8f6bf51ccb68307d242fee903b7aecee502aebefe0c7dd345b052380a766ac",
-      "readOn": "2026-12-25",
+      "sha256": "64334e4a52d56b9f988cc2c0c716e1835a7669f4a6c3763ae9b03707528a19f2",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/shaman/enhancement/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "5fc03ddbac7d175d48409a70ac6599341e10aef142b84630bcda75af3abd985e",
-      "readOn": "2026-12-25",
+      "sha256": "35dc9b62e2d2129d2a755dc0990d868536379165b23a734018c4fb96563c2dde",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/paladin/retribution/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "d65162a8364ec85b64f9a6f27ee687ccd85a9c5b50748104b11a96213e1d1cb1",
-      "readOn": "2026-12-25",
+      "sha256": "86338f31e3b5726a99f1dec97a513effedbfd1b1fbe3bed23e67b80ee1ac6a7f",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/shaman/restoration/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "2413354f0dc71338034719483f35afcc6aa34235448bf0cbf0f36ec616aac975",
-      "readOn": "2026-12-25",
+      "sha256": "9d70ee8fc4115bc7d883a8bd5574acc656e8031410a3e773be24a84d019fdc6d",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/mage/arcane/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "9d3a10eb5f07cb411477d4b610442793c5b5c2dd63fdd06b130cd0e2b1a8523d",
-      "readOn": "2026-12-25",
+      "sha256": "90ccb7c18da61e29a5798c403845878499b2440712a827b95e16b2add907089d",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/priest/shadow/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "65369013076ba110c4a7727b8173c27abfa46af534e635945e5be1502aa8f14c",
-      "readOn": "2026-12-25",
+      "sha256": "6ea236043cd7a2c3792d6d32fc9db41de9c9aa09a10a96565163e11df058c1da",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warrior/fury/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "bab7f0b18c79afa4366c76ce18e076061a373b9f5fa6d3d7c7b931a9c07ac566",
-      "readOn": "2026-12-25",
+      "sha256": "5c9f12263fe2f08e5bb194a2ad58ac07c138ddd55ca4e540ffb2b42682d04029",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/rogue/assassination/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "e61237af4b91c2ec3cec662ad297f77e53d6d4d9659b9d4b2487521ce083b342",
-      "readOn": "2026-12-25",
+      "sha256": "ba2de86a93823966fae842a8d73819da32325f3acb517cab887296042db472f8",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/shaman/elemental/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "5fa5b6e5308774812b573fff97b4e3b2eea592dfbf738760ddd80116e9083118",
-      "readOn": "2026-12-25",
+      "sha256": "e172d45c85b8ba9bad5bf2aacc836fa2bfe06298ca674443bb264d4c9c687bea",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/rogue/subtlety/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "8ab685917321c78158072357e611d56fe23780429af5ea522c61d118ab83264f",
-      "readOn": "2026-12-25",
+      "sha256": "81582c814c1a8dfca669aaf90fc1fc0035d40de687fd18bb74d1344101327739",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warlock/destruction/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "e110cd2057d114e6760395e236d2b5860d3a41807089b2b9a3adaf3b2cdd45e4",
-      "readOn": "2026-12-25",
+      "sha256": "557915bfda7fd01c35bdaf1831ba21a8f98d775b4aa6cad573adf115afcadb3b",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warrior/arms/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "b24dedf9635bdbe9931393d2b6e2b28a0585920d1e45be5ad9f2ce201390b3cc",
-      "readOn": "2026-12-25",
+      "sha256": "28970d6ce7683c235f5f2122bf2cb8a6d172c9fb9253c70f0d4c2a9f87309237",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warlock/affliction/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "96a514947d8bec4f688605d9b9e6dcce49fc7bbb3a760e12f66d028c982f3c3f",
-      "readOn": "2026-12-25",
+      "sha256": "374bda2c17c1b7f2adeaa3e7b3b5f7b711eb7410af31765ead291dc213724788",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warrior/protection/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "cb862050796e6fef167077d9cf1e88fd1d9afcd6b3901007cf8b1118a2bf8cab",
-      "readOn": "2026-12-25",
+      "sha256": "9ba276896ba24b8e80a61009aa93c57f4f6242ddf006dfadb5d01e11bf7bb693",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warlock/demonology/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "250e1a20a10b43d87bb582b01bc29aabf2aef798e6258d35b16fdbcf10986ee0",
-      "readOn": "2026-12-25",
+      "sha256": "16d081ba4d4fe35c75e421487dc9ad8108850108bf98aac11057465cc8d8de08",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/sets": {
       "etag": null,
       "lastModified": null,
-      "sha256": "8fb17203e0289ac7d537d1fb34387de987f35e191a3891a2954f590a6a0a472d",
-      "readOn": "2026-12-25",
+      "sha256": "b8b9855ecf5c569880d5445f30e7431e218396339ca29e5c86fe7f420fca9658",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/news": {
       "etag": null,
       "lastModified": null,
-      "sha256": "eb176ef54b4b7ec5964b92fcceb83eb718940462afcef0c0e61ec903a049489a",
-      "readOn": "2026-12-25",
+      "sha256": "4eb10393398a2530ef58c22cc4a2abee0ed11e58289b9d761197cf47530b3794",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/article/hotfix-1-60-1-71309-death-mark-hunter-talents": {
@@ -543,22 +543,22 @@
     "https://endgametools.com/en/wow-forever/bis/priest-discipline": {
       "etag": null,
       "lastModified": null,
-      "sha256": "512c4cd9a91228904955cc9293ad606f63f03b8a0b18bf0504f8a70bb9990d1f",
-      "readOn": "2026-12-18",
+      "sha256": "fc8e0c9e8aa9deda06cab2d4b3ebf6961266d0c21c7f4397bd092880e70cbd47",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://endgametools.com/en/wow-forever/bis/priest-holy": {
       "etag": null,
       "lastModified": null,
-      "sha256": "82f9aafc186230f034220b53c9e3a7f1cba138cc3431b5bd2e01d50b7c0b2cb2",
-      "readOn": "2026-12-19",
+      "sha256": "858b532f0cd04a301a38dff38b798a1ef3e7e20c61bd1c9d9e90e83082846fce",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://endgametools.com/en/wow-forever/bis/priest-shadow": {
       "etag": null,
       "lastModified": null,
-      "sha256": "93bfb2e815ff3cdbede817025f3b8807553e5bea311ce3c2b20ae296b1e812dd",
-      "readOn": "2026-12-19",
+      "sha256": "67b5e5f482144ad16b8782fde16bbbf443458b272450b083d74f49d2625e0979",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://endgametools.com/en/wow-forever/bis/rogue-assassination": {
@@ -662,15 +662,15 @@
     "https://foreverdb.net/set/473": {
       "etag": null,
       "lastModified": null,
-      "sha256": "f07fec07c760a114a6e251fd33e409bb086b9c0f4b4797b907f15ce4c553056d",
-      "readOn": "2026-12-25",
+      "sha256": "416e46ace32731dea1b1878cd4f9d0528201d1b362612f5f47b6d694813a7e2e",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/142": {
       "etag": null,
       "lastModified": null,
-      "sha256": "48917cddb8e2e19d2f907fbbd5fc56b58eb9e82b7f22a84f61f4b68238e2d316",
-      "readOn": "2026-12-25",
+      "sha256": "8ec39e7c0d9588c62449af8458cb670a992530e37f2878bf2bb558dfe330b234",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/513": {
@@ -690,29 +690,29 @@
     "https://foreverdb.net/set/81": {
       "etag": null,
       "lastModified": null,
-      "sha256": "15f7ceb1f372c8ea23764e9f404500e8789f052edc6a44d0fd79e75463db030b",
-      "readOn": "2026-12-25",
+      "sha256": "8a6044aa74b8226a707886e9446a6928bfc0b077adda0338b0f18b6f859c35e6",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/1782": {
       "etag": null,
       "lastModified": null,
-      "sha256": "90b44ea1a40f144534666a55ff40cacce5fd30e0498e0090ffbbb009a85e224d",
-      "readOn": "2026-12-25",
+      "sha256": "11da3f70163db8220b3d990da36a127be373e1f469ea13d259c1a98be03745db",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/181": {
       "etag": null,
       "lastModified": null,
-      "sha256": "ab2a45f9c27a072fc6bec88ce9d04d39db35fcd3c63d2a6e82267cd54d5b1481",
-      "readOn": "2026-12-25",
+      "sha256": "ec8c25a023a1e47e3e7e7cce3a5e7d92014094352ce1d55416fb354a3a068e95",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/1670": {
       "etag": null,
       "lastModified": null,
-      "sha256": "dd4e73299ada45a4962558de0acf9322087dfbf41d65719643d4cd48defe19da",
-      "readOn": "2026-12-25",
+      "sha256": "801009046798e2605337d786df8fb3251376d579564af578e75f619d4d4aa5ff",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/144": {
@@ -725,15 +725,15 @@
     "https://foreverdb.net/set/184": {
       "etag": null,
       "lastModified": null,
-      "sha256": "8bee50863112d6d9049ab153cba24cef8768a54237536222523726d5c4ca90eb",
-      "readOn": "2026-12-25",
+      "sha256": "9c6aa4ab5ab4d68e12dc6097c92a9ffb7ac3040ab5e55412e030888dcd64332d",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/1677": {
       "etag": null,
       "lastModified": null,
-      "sha256": "cd45d3f6eb79081f22d20572acaa48ab68b04626fcddda05a8bb02afdcd94fea",
-      "readOn": "2026-12-25",
+      "sha256": "65ef7179716a36af55bd1ad87dbafd860ec9057e9ad1bc22515c39d40302d224",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/398": {
@@ -753,15 +753,15 @@
     "https://foreverdb.net/set/143": {
       "etag": null,
       "lastModified": null,
-      "sha256": "ff6a2d8ea2bb20a0493ab0669c25bad087eb00947ca4e75ee0932eb55d61386d",
-      "readOn": "2026-12-25",
+      "sha256": "25d3dee73b33316c8350660aeba42f14e3341d6daf26a8823ad9083d0a4c329d",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/1793": {
       "etag": null,
       "lastModified": null,
-      "sha256": "2ab26080872bba9ae2f90dad0d129fbf26a215cf0c77701539ec2427ffef3d80",
-      "readOn": "2026-12-25",
+      "sha256": "2959f16ad609f7a7958da170c2d9f75c6123e1383024d15cc9ff84e7f07e6133",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/382": {
@@ -781,15 +781,15 @@
     "https://foreverdb.net/set/471": {
       "etag": null,
       "lastModified": null,
-      "sha256": "83562b5e388fe012654402bfa95a32bf772ed5d45ccce45ba5691c15542a52f9",
-      "readOn": "2026-12-25",
+      "sha256": "fa8ccbad3820c2b6dc90d632ca3466fec4b7ba3ab679510d98bee1e595eddf64",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/2136": {
       "etag": null,
       "lastModified": null,
-      "sha256": "aeda7696b9a5a8eb0751d1385c919bd1f11f5bf0f2d3b1734ba6b17b5657cd21",
-      "readOn": "2026-12-25",
+      "sha256": "b82bb8e8316d5a8a43c6f3c51535f843b694df65176acec59dfcfccdad8f70fe",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/121": {
@@ -816,15 +816,15 @@
     "https://foreverdb.net/set/182": {
       "etag": null,
       "lastModified": null,
-      "sha256": "c0c6bf5c6b4cccda6a5722ce77b3cf88f211da63473b49c4a7a92abf2ee0dba4",
-      "readOn": "2026-12-25",
+      "sha256": "c0d8070f1b93ed59933c6c39490786746d4178c86231079fa4cde194fa2b0564",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/1674": {
       "etag": null,
       "lastModified": null,
-      "sha256": "402f23e0892109a6db8fe309d9408cfc2c0f429464bdbd4cb13512418bb6ebf6",
-      "readOn": "2026-12-25",
+      "sha256": "2799310089795a3bd61aaf5f2ca17271e8e88be2847c589f50083ca8cf52e9c9",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/361": {
@@ -844,71 +844,71 @@
     "https://foreverdb.net/set/1": {
       "etag": null,
       "lastModified": null,
-      "sha256": "fc217e260a3c5b758ec1b50316b3e99b76fcc54be40c21ad2dffc1dbd37f6e95",
-      "readOn": "2026-12-25",
+      "sha256": "1e53b8f117fa627435354615014517753c39d99ec0887ad5801eb89ec7fc7c0f",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/396": {
       "etag": null,
       "lastModified": null,
-      "sha256": "81d83b86b329fceef375b96ba18ffc8fcfc5889e26836d154527d6263cbcb1a1",
-      "readOn": "2026-12-24",
+      "sha256": "47f418502e65a75763fd364db30be8784dacd3c7c3baa447259aeee49de47c92",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/1725": {
       "etag": null,
       "lastModified": null,
-      "sha256": "9dfca975d3fc73e5d816ba14f18aa4b47ef01ec2109e6a62575c95f33ab9188b",
-      "readOn": "2026-12-24",
+      "sha256": "10afdb5e802aefb81754816f6668a00e5460b915649e4a25ad7556feafb5ca93",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/515": {
       "etag": null,
       "lastModified": null,
-      "sha256": "43929f307fba6812fcfbac9ddf192760d5a5353e152cb23a3701d045ccaec6bb",
-      "readOn": "2026-12-24",
+      "sha256": "9ea89e194788aeb58173a4825ae45dd442640f76f4dc8d3ad5099b13176f6f5e",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/1669": {
       "etag": null,
       "lastModified": null,
-      "sha256": "13574b2c5432ddb48ac428f4cb5e512f5252608d57e880c3e1d51168086d67fb",
-      "readOn": "2026-12-24",
+      "sha256": "b6f133c5ace38cd4a2be6c9c5d340cf6db9ccec62160f81bc4815b2634fc06aa",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/186": {
       "etag": null,
       "lastModified": null,
-      "sha256": "59e6d4909c1ba6c9f8fe13993ea4c8649f337aa0612fdcdb0b9dc8ddb560dab5",
-      "readOn": "2026-12-24",
+      "sha256": "2e0191e2612efc027c930d0d1dcf04e65d89d105327391603da2cb1c2c2a5344",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/1668": {
       "etag": null,
       "lastModified": null,
-      "sha256": "90e80aeaa85173038f8b419d3003c51909f2906b1098f57e87a8cf59eec63489",
-      "readOn": "2026-12-24",
+      "sha256": "944a07bd65ee5b9690c70efd92dc24b6b57dac06974e45d0ac25465de24e770a",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/469": {
       "etag": null,
       "lastModified": null,
-      "sha256": "a7a7790b3faa144ccf3985c1f77d291c1edac8d7437259c53433af13c72905db",
-      "readOn": "2026-12-24",
+      "sha256": "07f12aab6ab30c1c4b3d4509d06d21745e55d913fb883946d3bfbf8958225631",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/123": {
       "etag": null,
       "lastModified": null,
-      "sha256": "3f15544a0c2095b2a1ec201a674f3d6d55cd41a2a4e3e3e7144828bbf69ccaf5",
-      "readOn": "2026-12-25",
+      "sha256": "5d75b422f4031dbbe7f388e697086301f94002d0f03912b53ed9e68134176599",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/1788": {
       "etag": null,
       "lastModified": null,
-      "sha256": "3f567fafb02e71602d822c426e10ccc4a339d2cc9885ed9ddb23800c7ca741c3",
-      "readOn": "2026-12-25",
+      "sha256": "f2188b1a15f5241c798cb9831582eb5223db5f217430c1f21a6c817a8806a772",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/41": {
@@ -1019,15 +1019,15 @@
     "https://foreverdb.net/set/516": {
       "etag": null,
       "lastModified": null,
-      "sha256": "94972b6b303d2e0cf151b6a6e8449882b3bec204017e881066f0d9eefe96e3b2",
-      "readOn": "2026-12-25",
+      "sha256": "8f286a61a4ee7f6bd02b03fbc502cd17a19ece353ada276d7f75758995032122",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/1673": {
       "etag": null,
       "lastModified": null,
-      "sha256": "2a7a1983b9c495ae6c45f0858d3b2fdd07f3395dfee93ff83ddfd02e46ac122e",
-      "readOn": "2026-12-25",
+      "sha256": "f5c5f332bd7c3f80d00efd0b030ca72bc2aab72ca6e36069f472706e7e015186",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/402": {
@@ -1047,15 +1047,15 @@
     "https://foreverdb.net/set/1744": {
       "etag": null,
       "lastModified": null,
-      "sha256": "27a83f0a587eff2f68d05accc4d4f6c6eb7555ea268381188c8e81304a3e4cda",
-      "readOn": "2026-12-25",
+      "sha256": "ab71cf7e1df006f1ecd5035a47051d8c11a8b1ae3bd8937715d551d15246cdea",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/2087": {
       "etag": null,
       "lastModified": null,
-      "sha256": "981042c106e450b720f9aaf285e16f758daceb81d78a64b2634628e3aca108d7",
-      "readOn": "2026-12-25",
+      "sha256": "9b0c15712ccd682f0db75cba49f24679133238dde1a5adea04f66d57eec5812d",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/189": {
@@ -1075,8 +1075,8 @@
     "https://foreverdb.net/set/467": {
       "etag": null,
       "lastModified": null,
-      "sha256": "afd32af3c557aea3b4d78889be517272ec26201f4283050a5b66febc48300e1d",
-      "readOn": "2026-12-25",
+      "sha256": "09c1e17f09eaa30ba5dc66fcfd1b5712569a8003b5a80881e84b244502354bc4",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/1777": {
@@ -1096,22 +1096,22 @@
     "https://foreverdb.net/set/468": {
       "etag": null,
       "lastModified": null,
-      "sha256": "80d7d1a1e3fb499af2b61848ff483ed460df258ff0a6f8d03076168fb923fd40",
-      "readOn": "2026-12-25",
+      "sha256": "855137778fe151e860ea7ce6180d552cbb02fbe326f6f3327928e05856626e95",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/188": {
       "etag": null,
       "lastModified": null,
-      "sha256": "f1f555273b309aad839e62ae9a3c8302d956c207720d24901a3d1497840c3456",
-      "readOn": "2026-12-25",
+      "sha256": "ff25dc1a5b9cbf41778542ac30985338eb9d842b5b45fcd4fb95eb25f7ee0e4c",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/1672": {
       "etag": null,
       "lastModified": null,
-      "sha256": "b8736cc59ebb3d14a0d2d1eb36320bcdd44881f61a8c9e92a7bedb48e806df0f",
-      "readOn": "2026-12-25",
+      "sha256": "9025bdbfe840eaf395a1df0e3da660b22d8133b64e16373318573bc37277cef6",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/540": {
@@ -1138,50 +1138,50 @@
     "https://foreverdb.net/set/1742": {
       "etag": null,
       "lastModified": null,
-      "sha256": "c4a13216bd41562bd2b014b7cdf43d2620a4e7a3eec0ee2d02d49e9f343e99f5",
-      "readOn": "2026-12-23",
+      "sha256": "fc6c3a52b8af421b74c0f3c744664d16341cdb0c5d47827fc7eb6c121552376e",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/2074": {
       "etag": null,
       "lastModified": null,
-      "sha256": "1e3e9a66194eb1523712a45fa3b9781a7809986032afe0a568092b2b279634f6",
-      "readOn": "2026-12-23",
+      "sha256": "4ae7e277d82340bedbcbb64fd93b8fd660b5c189eb2233e1d01783a636a0832e",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/1972": {
       "etag": null,
       "lastModified": null,
-      "sha256": "b2394f3bd850fc03214a93db9982754f5690f9aec76add903e3c69aa8845597d",
-      "readOn": "2026-12-23",
+      "sha256": "a8cbced4d5aca06413c0a24ceefd31bb6badcc6123fc7cc80bc6bbfc9af561e0",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/514": {
       "etag": null,
       "lastModified": null,
-      "sha256": "3aa900892514adfd4733549aee4cc29522f1ab78d56d10725be2beb037a64ff6",
-      "readOn": "2026-12-23",
+      "sha256": "efe54ebc82179c94400d7730fc1037a6336492f2c94c05bf690bafdbb2e4f150",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/1675": {
       "etag": null,
       "lastModified": null,
-      "sha256": "23007492dd4db156800615f1ecc5dd6dd0f4c747eb560a054bb6a4924d04b740",
-      "readOn": "2026-12-23",
+      "sha256": "4cf42e4f75afe74f01951c88fb13654034e80e1d5ee8d4d80ddef3029e84dfd0",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/390": {
       "etag": null,
       "lastModified": null,
-      "sha256": "bd3ff4af6a5e7329bbcf83bbaa429c18d26af7e3ab2796d8ad4e6b5eaed8f317",
-      "readOn": "2026-12-23",
+      "sha256": "d01b8c8ebd02194b1d463d23ce0045baaeb8a728a47590e648808ec53dd66a0d",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/1728": {
       "etag": null,
       "lastModified": null,
-      "sha256": "4b4364d78f40a84ed1824075aa591e86d7c2ed06c78d1a06cefe2b98c32f41d0",
-      "readOn": "2026-12-23",
+      "sha256": "40d6ea19d6fffab839eed12aeb40292a5f831e500c4b2b3c3cad22b3048ed62c",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/342": {
@@ -1348,43 +1348,43 @@
     "https://foreverdb.net/set/511": {
       "etag": null,
       "lastModified": null,
-      "sha256": "602950ab9224bcd09f10d72bb249968b873659516c699bca93544b6f5c0ba41b",
-      "readOn": "2026-12-23",
+      "sha256": "2bef5fcb193647d9bc79b5877693fee259f80759fa9304ba969cb82de6eefc77",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/1778": {
       "etag": null,
       "lastModified": null,
-      "sha256": "a43aa07b915763be83f64678609ca1f33eac2a49044a1f4539518d6c7949a70a",
-      "readOn": "2026-12-23",
+      "sha256": "38c261085bf546bf6abf40e58d72791f5a8ebcb35792d5db94ad2d5bea3e306a",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/281": {
       "etag": null,
       "lastModified": null,
-      "sha256": "47f94054e1c30deddf812818b1ce6242411d6626aaf457a707675924a9cf2760",
-      "readOn": "2026-12-23",
+      "sha256": "82a97265e0d4947223433aa09d7a268454a9514ccedf1855b32a80bf219a4ea5",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/1761": {
       "etag": null,
       "lastModified": null,
-      "sha256": "3681a42a06bd70bf6f6812054eb8d05aa76c5b9d6467f07b3fc4775643ebc89d",
-      "readOn": "2026-12-23",
+      "sha256": "8266a3a94d81dfa08c80ddb9974b8d5ff8f59a5c4f91b79baef4488652a247db",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/383": {
       "etag": null,
       "lastModified": null,
-      "sha256": "eeb8c10e5399a99e4651494edbc859e67fb7db786597aea2ea169e1b672391d1",
-      "readOn": "2026-12-23",
+      "sha256": "2377425de3e48f799c5b1b955e2f25cf2058f88ab678eec6d1b3fdbdfa0ddebe",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/1721": {
       "etag": null,
       "lastModified": null,
-      "sha256": "ac3d04721e30fe375b33287a9c5045f36c4222ccce202b2baee6b76d54262d41",
-      "readOn": "2026-12-23",
+      "sha256": "ac0f0192c003aaf350c33bd675630cb487276cd2d574131182ac63fc97c970a2",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/item/250583": {
@@ -2768,8 +2768,8 @@
     "https://foreverdb.net/set/2130": {
       "etag": null,
       "lastModified": null,
-      "sha256": "378dce94429d5a39e98ddcf565d8df9bac0fbfb5e29ba0f78acbc1f3117855b6",
-      "readOn": "2026-12-25",
+      "sha256": "2979ba506f411de5c6d63469e9bf412472b10e617081a4ac0e040a5bf0298200",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=9418&xml": {
@@ -3104,8 +3104,8 @@
     "https://www.wowhead.com/forever/item=280965&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "6356efb695d6a8bf2261e713463aac7240837f3e3b2f77eaff1e725f3926c12f",
-      "readOn": "2026-12-18",
+      "sha256": "620917f3769c8362a7e13e5ce9f1c68114c47bb4641efcf532f4ea8113d5c24d",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/2114": {
@@ -3195,15 +3195,15 @@
     "https://www.wowhead.com/forever/item=17064&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "b59befb944eac3e7bb2892e8ec5f35d3ac2fc65d3d17eb4ac4e66823c4c08057",
-      "readOn": "2026-12-18",
+      "sha256": "0ba0bb11ee1f111cdccc643571d280b587e3a3b16c6a2ad0767b589632b817e6",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=17078&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "2e68b03bce973f0399d35ac8b6d3eaa834f8fb6d3747cbfb1fc03625ccfdf62a",
-      "readOn": "2026-12-18",
+      "sha256": "2cd9d3ba27438d0362072432ad44e0748b5c41ee51acb5c2f47a39497aee030f",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=18204&xml": {
@@ -3216,8 +3216,8 @@
     "https://www.wowhead.com/forever/item=18205&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "2675fb7706cc8a099334f472a2e61ddb0237f6763d7bef75a1d74e1ce3e983f6",
-      "readOn": "2026-12-18",
+      "sha256": "96c1d52082a2a2d4ea8f2c2521f19ba579ea3614599a1fe1768d168f0f8c6190",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=18406&xml": {
@@ -3524,8 +3524,8 @@
     "https://www.wowhead.com/forever/item=278416&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "c674cb6e419548e153ce6e0c9aab4b41c7c8fb11bc05bc7f76d8493543de2510",
-      "readOn": "2026-12-17",
+      "sha256": "ba41da54889606930405387f21adda3aa36cd5c1ca80ed159aa922c36ca9774f",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=278439&xml": {
@@ -3860,22 +3860,22 @@
     "https://foreverdb.net/set/2102": {
       "etag": null,
       "lastModified": null,
-      "sha256": "074177808d3324f8fa475b40766e31cb8cbd370834b8c6c1959a3f1aaf04dc81",
-      "readOn": "2026-12-23",
+      "sha256": "490f2eec37ebf4fac6ebfa9b1c298de195f7fb1ba6c9f5d9ef497b26bd910235",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/261": {
       "etag": null,
       "lastModified": null,
-      "sha256": "a27ee6479bb8b89aff18aeac103e2208815f29d6fc8c0f00073b2785a025478e",
-      "readOn": "2026-12-25",
+      "sha256": "b5b17b3cbd4d1617e2dc57e4acce609539353a227371ec0a9bb9f90cd7fba999",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/1781": {
       "etag": null,
       "lastModified": null,
-      "sha256": "0957d9f5c05cb1fb9afd65764bd71ecc72722638149eccf59183046f18e4b61d",
-      "readOn": "2026-12-25",
+      "sha256": "68547fd3edd0b8d4ae84f9c77d7d5218d0491c38bdfd06323fd5f91b22ae60d7",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=647&xml": {
@@ -4182,8 +4182,8 @@
     "https://www.wowhead.com/forever/item=10847&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "2e9dd44fe57dc65c3033560f0c99126f5223027ceb9ca270bfa2ab8b0019379c",
-      "readOn": "2026-12-19",
+      "sha256": "8c45dc1f8d5cb7fef8887441a982d01f4e40a625d2f0784b6fb427faa4e7dce5",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=11623&xml": {
@@ -4224,8 +4224,8 @@
     "https://www.wowhead.com/forever/item=11669&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "671d007070c7fa0a162c0cc1f07d9d06d936197f41cee4731f6a743a89541f86",
-      "readOn": "2026-12-19",
+      "sha256": "f2496db2fca0212c521d48fcfd4a527f9e6c5d98d2f9a6a8d8726eb81010f55e",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=11662&xml": {
@@ -4238,15 +4238,15 @@
     "https://www.wowhead.com/forever/item=11684&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "9aca38ba472634e41ccc25f0272527e11666e85fcf4e6e65cf38f4edab0cd26b",
-      "readOn": "2026-12-19",
+      "sha256": "578ad6a4b960e3425b91c3b25263dffd7e6d8a0c2217f897b059a87d37ffb1b9",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=11735&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "0ba1d7c0064b1071fb9a1377403bf002daf3dd5ce4c6df3911b2fcd01cc80786",
-      "readOn": "2026-12-19",
+      "sha256": "8f6ae3288cade9d7347a06aace64c4aa15cff30c8f33a1c450c252d508da204f",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=11726&xml": {
@@ -4287,8 +4287,8 @@
     "https://www.wowhead.com/forever/item=11819&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "42eadd42ea716813e98e278b327e85b056d2cbb6ecdc83aea3e9770afeddc321",
-      "readOn": "2026-12-19",
+      "sha256": "1574ac59fbd06ec69fcf9d1341b65c3d38a861ca68be11de0eb4fc81712f0254",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=11822&xml": {
@@ -4301,8 +4301,8 @@
     "https://www.wowhead.com/forever/item=11832&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "5b6dc2e10a3bf83d65e872c2cbd1bef9bad1b81f7affca221a04828fbdfcc05e",
-      "readOn": "2026-12-20",
+      "sha256": "6e7cf91d49cc378196664a4e84cb8a8c17024e20d9716b6e03b438e587561751",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=11841&xml": {
@@ -4336,8 +4336,8 @@
     "https://www.wowhead.com/forever/item=11924&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "55d16375dc44b29b40ddf2a3334003a870a6a56512cec903c6865cf3b34b8d10",
-      "readOn": "2026-12-19",
+      "sha256": "0e0dd531dce16f14c978806f7c906d7cc97409ab100f029d3145f4e5945097b0",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=11928&xml": {
@@ -4350,15 +4350,15 @@
     "https://www.wowhead.com/forever/item=11931&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "baa894e3bb4e25140c1f0bdbf41a87496e8dc61393077a76bf423b9aafb6cd0f",
-      "readOn": "2026-12-16",
+      "sha256": "3d83ac5293ac9d9858b5120e7b3c51358941e528f25eb206e9c22e380fa515ff",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=11933&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "ea8e71f175ebb33de107650c7146bf7cad113da9c238aab5a50e995b4d053366",
-      "readOn": "2026-12-18",
+      "sha256": "97abcad407176bc731d5d3abb2efaa0b3428333f9789e3dbfb8923169b529033",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=11962&xml": {
@@ -4406,8 +4406,8 @@
     "https://www.wowhead.com/forever/item=12553&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "bc4aa4d4b0a64a7632314f5fd2b348de66a83188cd4846e8e0adf41653ace5ed",
-      "readOn": "2026-12-16",
+      "sha256": "7f385826c05a67557d71844c12ea4cedf7ce657106dfc4ae8c790950271d51ff",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=12548&xml": {
@@ -4483,22 +4483,22 @@
     "https://www.wowhead.com/forever/item=12651&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "aa53e61937f051306948c325db1955fd6e566d02db0351b7f57a20288bbda542",
-      "readOn": "2026-12-18",
+      "sha256": "71372d7947eeb2a2650ccca70b9bb88471fab543007ffa2361f9ff6449d68c7c",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=12653&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "8d0e64bdc8832c3494fd32ff01def41351ba23c7554b909ea410695adeb1a26f",
-      "readOn": "2026-12-18",
+      "sha256": "8b937570f4e150a38056809ecb0b82dfee282add4f8384d00bd53c11379becf2",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=12709&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "9fd77e614789ab279a16e9e4d2da29f95f0235c1f93a9662de87b71caf9ec968",
-      "readOn": "2026-12-18",
+      "sha256": "8f8e41cbaa6e23bb2e94ed5403f7d234d85f559483669bc87c6a549b01636592",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=12752&xml": {
@@ -4553,8 +4553,8 @@
     "https://www.wowhead.com/forever/item=12926&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "c500e0d75cf48cb0639d2f1738262450d3cd200aa8665dad78c02ffcd9ea25d1",
-      "readOn": "2026-12-18",
+      "sha256": "5e5e3b0182c4d22243d40162cd1b0594c198aadf2a02c31ca9d9360ed83da480",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=12927&xml": {
@@ -4567,8 +4567,8 @@
     "https://www.wowhead.com/forever/item=12929&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "eb22610e797c5349175d3f6d1000d00fa48810d1aafd1a5ce359ae60ad93960c",
-      "readOn": "2026-12-18",
+      "sha256": "5f682df43bd177208a536d5bef4ef9786b720a2ad62065211401e9d8319218eb",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=12930&xml": {
@@ -4812,8 +4812,8 @@
     "https://www.wowhead.com/forever/item=13185&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "28fb11adf1600f688f4b0260ecbbb9d10bb2ae9b4b55f25a4178a181b7de6445",
-      "readOn": "2026-12-18",
+      "sha256": "1ffce9cf564870c2912b8bc484b562d69fff2e82fc6a7dd3c9b3c8477f4e5aab",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=13170&xml": {
@@ -4854,8 +4854,8 @@
     "https://www.wowhead.com/forever/item=13213&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "3876b9ded88e5ae91f86860614cd024d03d7e8ca61f459599cd28d92fc0ed85e",
-      "readOn": "2026-12-19",
+      "sha256": "9e6113c5012784ed59d82a6e17589a5bae36234ee57074b8aeecae39075b1409",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=13253&xml": {
@@ -4875,8 +4875,8 @@
     "https://www.wowhead.com/forever/item=13261&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "7da63a7a98a8ca0621c890e2af72bae40df384aee234fdebdf689b12ec69320f",
-      "readOn": "2026-12-18",
+      "sha256": "3133eb23ea8dd9e8fc458e2c247e7c57b64f535996c549d52cc5451cf7941b4f",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=13282&xml": {
@@ -4910,15 +4910,15 @@
     "https://www.wowhead.com/forever/item=13346&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "c1d659c34828d1661fa320cb54895548b9ac0d7991a142d77efc40247502b5f1",
-      "readOn": "2026-12-19",
+      "sha256": "83a5c0f3caf5900a6045dcd4e61ed14dc322d7bc56b366c951f05b94d8cf42f4",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=13345&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "e94fbeba130490981718c80a5c7b56a433008daf1eabf89be08d5a9a1764dd58",
-      "readOn": "2026-12-18",
+      "sha256": "93b9e0b0d59f310eb6027fce9775e70554bbd79c60293ece76a98a8963b3443a",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=13361&xml": {
@@ -4938,8 +4938,8 @@
     "https://www.wowhead.com/forever/item=13368&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "f721f82b6e4936584436199e9749290f5a7f6cb1918be2b92baf98f627ff2bc4",
-      "readOn": "2026-12-19",
+      "sha256": "02f32e33fee392a0fcd07d4d4ef06aa45ea3258604bfd457c26d6f4344126d3e",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=13374&xml": {
@@ -4952,8 +4952,8 @@
     "https://www.wowhead.com/forever/item=13378&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "fcb9357794ed227e35649f0a01b1f18d22da17eca16162fad85462eb756b8370",
-      "readOn": "2026-12-19",
+      "sha256": "fede3606c2e34bf9c4492babada0167c4ea7d3039ab3e6bab27cee56e36176ad",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=13388&xml": {
@@ -5008,8 +5008,8 @@
     "https://www.wowhead.com/forever/item=13524&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "b5f1fb6e99d3cb46eb07fa1239ec9437b31db395b2ae333faa9702dbd31d9824",
-      "readOn": "2026-12-19",
+      "sha256": "a9d85799da327c2d0072cb65236217e38279fe482372be2ba79f612649d689a7",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=13404&xml": {
@@ -5022,8 +5022,8 @@
     "https://www.wowhead.com/forever/item=13944&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "1082b7a6f38ec40829cef9b0b0dfa64ae31a848f8d7511e4ee1d42162a835d82",
-      "readOn": "2026-12-19",
+      "sha256": "82daddf6c793b5e72ac89d1bf71006a805663aa0f1652e13a07829ef1a5081c3",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=13937&xml": {
@@ -5057,8 +5057,8 @@
     "https://www.wowhead.com/forever/item=13956&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "499c63facdbdb59a469ab4af9afebd895ff126c111ff1f3584c801ac2992b7b2",
-      "readOn": "2026-12-19",
+      "sha256": "459965cbf65458ae763d3298d0699a67e0ceb9db48f728507574144c4e4540af",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=13959&xml": {
@@ -5085,8 +5085,8 @@
     "https://www.wowhead.com/forever/item=13969&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "4251d3d0c3ac53b8417e63121c6500bc85983f3a9fb3dab6642a42718e0b8f93",
-      "readOn": "2026-12-19",
+      "sha256": "74346048bee2c7de8b8d59dd4427d3ac1ed0a3265a6c49f6aacd6f4b05323379",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=14024&xml": {
@@ -5190,8 +5190,8 @@
     "https://www.wowhead.com/forever/item=14528&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "477fa7a3db75c5bf90582fa4fe458f2030eee0dde5248d85e6c827a81b8af23b",
-      "readOn": "2026-12-19",
+      "sha256": "0503e59e63f4b16b06924c12638da80860743582a32f05602d8212f61602d4c5",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=14539&xml": {
@@ -5456,8 +5456,8 @@
     "https://www.wowhead.com/forever/item=16666&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "562a024935db8ca0196627feffa63072b2930c3f8eb6834593bc64473f995bf9",
-      "readOn": "2026-12-18",
+      "sha256": "4a7d45440fa1c5e225f052175d62bdae2957fc2866b8cac3d99957a6c5f38761",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=16058&xml": {
@@ -5491,8 +5491,8 @@
     "https://www.wowhead.com/forever/item=16687&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "3df033c8f44681d01a757d4c089e71216990c92ccf42e493d90858c372d34c1d",
-      "readOn": "2026-12-19",
+      "sha256": "cfd419a42b5a144c40119e1ec6741be8ea29e09d4bf785a2deaff9ce470c071f",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=16684&xml": {
@@ -5547,29 +5547,29 @@
     "https://www.wowhead.com/forever/item=16686&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "4d99aee1dd200064fc04b8fd1105bad0c6f76d7234317922841646a6e704a892",
-      "readOn": "2026-12-19",
+      "sha256": "4eb17faab90a767f3af99a4cebea1f414cefc7c31a5e3ca16f89e2b6b7e63709",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=16695&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "350457f4f68388db7f27bd8d772a573b7923442c3903e54a7d6bad4811f3574b",
-      "readOn": "2026-12-18",
+      "sha256": "6d5a45c51ca2aadc8f5a979fde498f45d61f4cd874bc25e5e3eb0d8b085cf6c1",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=16698&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "6d830c7e99ecd8ab818584ffae5721369512e93a1fe3cb28c24ce82bef007fbb",
-      "readOn": "2026-12-19",
+      "sha256": "bbae539115ccec682a262ca57a1357c49daae83e9668eade83ddf214254018a7",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=16708&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "0ff2d1a91d3551905a006506926fb012418565090df34522079b48c2e797cb89",
-      "readOn": "2026-12-19",
+      "sha256": "dfe54f75757a82c09b5159684cc6882bee5856f4f802f0d6e311aa55aa31ca5d",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=16710&xml": {
@@ -5617,22 +5617,22 @@
     "https://www.wowhead.com/forever/item=16717&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "db4d7cf59f732450f39570b86569397a9bcbcb244e1fdef0b6253c4c9af3ba59",
-      "readOn": "2026-12-18",
+      "sha256": "1f21e9dccf0567c58481d2f17261e8dd33994b0fbf135eebd8676c9d8d65f294",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=16718&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "5c7dd2fee58ed2b9d1910153e72a076f575b962be6d0c368bbdcf329530bd388",
-      "readOn": "2026-12-18",
+      "sha256": "0967370ed0aaedcf6ce2c63bf0063f3ea1e2f6c4e9c3f965916b625b6041d5e9",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=16721&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "a021819f04d6bf1275ec3febcc11982b2a0beefa8388ed1f2a1cef873c30815c",
-      "readOn": "2026-12-18",
+      "sha256": "72ce334b007326ed8e2d1a12b12abc92a2ffea9f1244af4f6e8faffa8ef23eb2",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=16729&xml": {
@@ -5834,8 +5834,8 @@
     "https://www.wowhead.com/forever/item=18349&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "bcdde3768512d400040d9e27d9a76a7fd18c3f981eedd4b170b7d8ae53c373b4",
-      "readOn": "2026-12-19",
+      "sha256": "d40fbb5c827802a0a78c8f6ae9df36b9042f04f42a0cf9d2ce211b62eadcabfb",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=18350&xml": {
@@ -5897,8 +5897,8 @@
     "https://www.wowhead.com/forever/item=18381&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "a8c128c3aed647ebd4fcdf141073860f57a16baca220e10f814343a9914afeee",
-      "readOn": "2026-12-19",
+      "sha256": "77bf307a7066cc30499193b74fa3ec5e843fcc60747434ddd2002d655209b06c",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=18385&xml": {
@@ -5960,8 +5960,8 @@
     "https://www.wowhead.com/forever/item=18392&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "7f48f95cd4ca60613d43cb141e60da5eed2253476ea04f4e268a66a54ef9d82f",
-      "readOn": "2026-12-18",
+      "sha256": "d9f4510bbac9f1f94f7a63d4aa44c46bf8eb2a4d69214d2436f307b531286de1",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=18403&xml": {
@@ -6156,8 +6156,8 @@
     "https://www.wowhead.com/forever/item=18524&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "92091a2ed7d9be92ccde3fac4ed18329c33edf04939a5a3efa3281d32f134ab8",
-      "readOn": "2026-12-19",
+      "sha256": "91b2cd64e730d5e42bf90be773dcf3279c25f63392067417d63807f2dffe255c",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=18525&xml": {
@@ -6198,8 +6198,8 @@
     "https://www.wowhead.com/forever/item=18686&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "8e1ae2f73bf793429e8fd8747ba10e3ac8e195a56322177f9d2759f72a1ba913",
-      "readOn": "2026-12-19",
+      "sha256": "f2fe32cf5b388ccd117163b303cb797e96bf05aa1a5fa421a6a66bb39f4e4a8d",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=18691&xml": {
@@ -6240,8 +6240,8 @@
     "https://www.wowhead.com/forever/item=18720&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "888e2c4f86e86f245273d3e8231d1837e948e6e0d61ee3ce6053acb41d3d98a4",
-      "readOn": "2026-12-16",
+      "sha256": "f85d9502fdddb871a60beb1265d4cffadd384b77673048e4ad230e9407bc629a",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=18721&xml": {
@@ -6254,8 +6254,8 @@
     "https://www.wowhead.com/forever/item=18723&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "d36119d61f73a0a84a67c9d8c4c1f433713da675c095b2bd064342703788dc30",
-      "readOn": "2026-12-19",
+      "sha256": "b364005923dd1a78e496d998cd61d23a9b51fbe32a995dad1df29dea31d364a7",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=18725&xml": {
@@ -6646,8 +6646,8 @@
     "https://www.wowhead.com/forever/item=22232&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "8963b17bd063811c055a7125c21863e10c6a0531876f1d54004223c5fa10a07c",
-      "readOn": "2026-12-19",
+      "sha256": "6837c43fc0ff5cd347653a008a311c93f6af92f7e57c8967fd56ec887292f2a0",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=22234&xml": {
@@ -6667,8 +6667,8 @@
     "https://www.wowhead.com/forever/item=22241&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "32f2a94ac72af0aa64c4f0946ab0910cc50184d6414d3aa9b7369d2b3c571089",
-      "readOn": "2026-12-18",
+      "sha256": "336a136d2fb735d38d930a98940f95bc0edfbe13a4d8ca00285f0c366e5a8e4e",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=22253&xml": {
@@ -6688,8 +6688,8 @@
     "https://www.wowhead.com/forever/item=22247&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "a373a0dc616b04ded439d2bbc2574269fe95cf087dade994e65c56af0d5b5064",
-      "readOn": "2026-12-18",
+      "sha256": "c0dc0b298cd3169b69b8961c5a8d44c8786ba25918a16d46af40fff511e1b596",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=22267&xml": {
@@ -6709,15 +6709,15 @@
     "https://www.wowhead.com/forever/item=22269&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "c21c01be763eb40a2b87634b4413fb8cea1a5115efa7851a62cad79f79bcf9ce",
-      "readOn": "2026-12-18",
+      "sha256": "9000eb0a8eb825f95cd9d8003bf3d1b73c8291536dd14a11e97a7b30451bfd0d",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=22314&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "55ee01698b74bd33831570f63323d826672408184a965f3b445ba102173ee218",
-      "readOn": "2026-12-21",
+      "sha256": "b9b48bd54e67aee8c4b752c2faf30bb9199a4f9e4bdb8dcfffea84e6a43bf946",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=22274&xml": {
@@ -6772,8 +6772,8 @@
     "https://www.wowhead.com/forever/item=22333&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "bc4e644e1f92bf051d2eecf128f406d483d8cbdb6bf1fc09e0a36eb2660f519c",
-      "readOn": "2026-12-19",
+      "sha256": "f0f767b39a7ec67dbda785eb17b0eb4e1c57175a4f9cd45aeda983edd17610af",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=22329&xml": {
@@ -6800,8 +6800,8 @@
     "https://www.wowhead.com/forever/item=22337&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "53a1aaee0f2a001fd63c59278a56821e27630981f104245e2170441426a6e0aa",
-      "readOn": "2026-12-19",
+      "sha256": "abe8d8cf80e03595b7fc7c9a2f563c97642080d2178b8f431afc9b19c5be57be",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=22340&xml": {
@@ -6877,8 +6877,8 @@
     "https://www.wowhead.com/forever/item=22410&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "e4dad43bd215e0eec25e1d9f26a84fcf9295ee0c6f8f8d04c282af76dab1a8d9",
-      "readOn": "2026-12-19",
+      "sha256": "f4165aaf5ed59a7ad5e42ad84e22d9be9768c3f3910c57c0cd24fc3ccd012f7b",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=22408&xml": {
@@ -8956,8 +8956,8 @@
     "https://www.wowhead.com/forever/item=276404&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "850d09069928f3bb51d816eacadabfdc006b50fe37e0cf417e50e33e6934e296",
-      "readOn": "2026-12-18",
+      "sha256": "99109a5f9401ef4a5198188ebdfb7f81595d88b6c86dedeec43834b047a576fe",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=275982&xml": {
@@ -10104,8 +10104,8 @@
     "https://www.wowhead.com/forever/item=282049&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "14125cf986cb91490179b5a5c597d84a40a4700fc3fc83f55a744af00e263b45",
-      "readOn": "2026-12-18",
+      "sha256": "f71c92c889b424d2e21a1077f1d9ee281b7d33f0aded5de385b307b2361b63b6",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=284065&xml": {
@@ -10265,8 +10265,8 @@
     "https://foreverdb.net/set/2104": {
       "etag": null,
       "lastModified": null,
-      "sha256": "f9a8d61a14a98a072dd61dd08f4cb40e7b24ec2bf72a321f5b9d7f3db07b0672",
-      "readOn": "2026-12-23",
+      "sha256": "ccc55841a716f206b4237c29990ba04c0db9933b6bff63b32a73ad13bb3f73bd",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/2110": {
@@ -10566,8 +10566,8 @@
     "https://foreverdb.net/article/hotfixes-december-17-mana-potions-herbalism-camp-chair": {
       "etag": null,
       "lastModified": null,
-      "sha256": "ccaa0edf990fd2968c2264babe94dd68e9608adc4239586fde2276cb23f6336e",
-      "readOn": "2026-12-25",
+      "sha256": "33ce1dfe14238c96ccd0430febb81c9121388387d0be4490a48024cd6fbe6b06",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=278218&xml": {
@@ -10636,8 +10636,8 @@
     "https://www.wowhead.com/forever/item=13382&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "5ec611474a7bde359ee1b4890cbb3ff59763ed893dc45bac92de52499d54e6ad",
-      "readOn": "2026-12-19",
+      "sha256": "cf28adfed325ecc8c3f2f6bab2824fa5a898c7360a43fe6b703d6bef1991f4c8",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=16022&xml": {
@@ -10867,8 +10867,8 @@
     "https://www.wowhead.com/forever/item=278930&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "c911456b950bcdeb83cb9dc8322251ed31fbc97a988e721ef90796cd73e452a5",
-      "readOn": "2026-12-18",
+      "sha256": "04a012feb5745664a3cdffbc3028230c64b3f1f18d813cc9c7b3f8b7df0569ff",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=279490&xml": {
@@ -10888,15 +10888,15 @@
     "https://foreverdb.net/article/december-18-hotfixes-camping-buffs-iron-will-free-apprentice-riding": {
       "etag": null,
       "lastModified": null,
-      "sha256": "8e6f17fe8b1dd069faba714264b17cc7bfedffef55d16ee0663fc6a2a648426a",
-      "readOn": "2026-12-25",
+      "sha256": "4b11d16b50628908e4e786c143115f8c7fd57b8b08fd53a1d729f12618f03281",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/article/herb-flask-potion-prices-after-december-17-hotfix": {
       "etag": null,
       "lastModified": null,
-      "sha256": "23755a2794097db8f23655f572597e607602637b08f5ad410d9c33c67da42377",
-      "readOn": "2026-12-25",
+      "sha256": "39ec5cad51f7ad6f89203b4375462228e76e6452fed24931e33c118c490fe45f",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=278228&xml": {
@@ -10937,8 +10937,8 @@
     "https://www.wowhead.com/forever/item=278915&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "dbe7d7953ce2c5bb33eba91123cf445c6ee0bafa9ba74b8a77d023567e0b3169",
-      "readOn": "2026-12-19",
+      "sha256": "c59c8fc1574fdd70ff61ca58ed4a6c7e9124538983e0d036a100b28885000ca0",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=279518&xml": {
@@ -11035,15 +11035,15 @@
     "https://www.wowhead.com/forever/item=11809&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "ebafb40efb77c12c396bde826ee237f132b7f1d8dde70dcddd4e2f8e813e7211",
-      "readOn": "2026-12-19",
+      "sha256": "910ebf13a4c4af34c8cf924f6e9006dfd05849fbd4484dca729e9392025ea2bb",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=13373&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "da7ff3015cba15450a20dd47999a346a2521a884c6cc5b3ea4262c854e0743ef",
-      "readOn": "2026-12-19",
+      "sha256": "55c18df28af747dce2c07195686b06d489f5ccc4001557d9033f746759ff0a86",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=18370&xml": {
@@ -11343,8 +11343,8 @@
     "https://foreverdb.net/set/2101": {
       "etag": null,
       "lastModified": null,
-      "sha256": "eab475539e21808ffa1781bdb4890b3bc296694539902cbd2e56783bcb051b16",
-      "readOn": "2026-12-24",
+      "sha256": "50ebb430abe47be8b86b8403a67776aed54efc7495c2429cacf3a96d10baf009",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://foreverdb.net/set/2108": {
@@ -11399,22 +11399,22 @@
     "https://www.wowhead.com/forever/item=278486&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "48fd654b350ef74386548089ee102741a05608793d13fa116e6c63d8bf1170ee",
-      "readOn": "2026-12-21",
+      "sha256": "d783b8f440be230a9d0bc96eefc9d822790bd6a97437d17315d49d8aee77a084",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=278613&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "a0e0f56ea54d6dd0271de9e28aaa9293b498eca40c738e663dcd5c1928fd04fa",
-      "readOn": "2026-12-21",
+      "sha256": "9ec00612408491237966c5cb2714c7c1ff9ce5367cd606df527d12c3cf0788ac",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=278669&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "4b99f3ad4025e1dd152f21c662b1b441b8ff9f7dc645976f976ec1bb20abffdf",
-      "readOn": "2026-12-21",
+      "sha256": "3bd65956acdf3e0c67a9282eec6d96c28011a69c5efba9a8ed3520832ff9c33a",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=278916&xml": {
@@ -11462,8 +11462,8 @@
     "https://www.wowhead.com/forever/item=278985&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "300ba10b95fdbbed03fb1c43334aaba2385e1fe798973a62d2d6285cbf54a3dc",
-      "readOn": "2026-12-22",
+      "sha256": "5d0d0294e63d044bdcc0fdd820ef08c68b51398f13ff0e342531741e10cecca3",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=280206&xml": {
@@ -11679,8 +11679,8 @@
     "https://www.wowhead.com/forever/item=18103&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "349ce5479a5cf7e2ba6895ae56d2c0f47d6f22f10e46a482afa29b63e6da5a84",
-      "readOn": "2026-12-23",
+      "sha256": "bfcc968baa47d09be09f938b401e6f27014c62faa68a0c877a447f2d5d96af21",
+      "readOn": "2026-12-26",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=276337&xml": {
@@ -103707,8 +103707,8 @@
               "droppedBy": "Valdrus Blackthorne"
             },
             {
-              "rank": "BiS (hit)",
-              "isBis": true,
+              "rank": "Great++",
+              "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
                 278945
@@ -155612,14 +155612,27 @@
               "isBis": true,
               "fromOtherToggle": false,
               "itemIds": [
+                278915
+              ],
+              "names": [],
+              "source": "( )",
+              "sourceType": "dungeon",
+              "location": "Barrow Deeps",
+              "droppedBy": "Umbrinoth"
+            },
+            {
+              "rank": "BiS",
+              "isBis": true,
+              "fromOtherToggle": false,
+              "itemIds": [
                 280903
               ],
               "names": [],
               "source": "Kathris (no zone)"
             },
             {
-              "rank": "BiS",
-              "isBis": true,
+              "rank": "Great",
+              "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
                 22241
@@ -155687,6 +155700,19 @@
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
+                278215
+              ],
+              "names": [],
+              "source": "( )",
+              "sourceType": "dungeon",
+              "location": "Hyjal Summit",
+              "droppedBy": "Bandalar, Summit Guardian"
+            },
+            {
+              "rank": "Great",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
                 272414
               ],
               "names": [],
@@ -155732,11 +155758,24 @@
                 278452
               ],
               "names": [],
-              "source": "Unknown Boss"
+              "source": "Nythus the Dreambound (no zone)"
             },
             {
-              "rank": "BiS",
-              "isBis": true,
+              "rank": "Great",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                278509
+              ],
+              "names": [],
+              "source": "( )",
+              "sourceType": "dungeon",
+              "location": "Hyjal Summit",
+              "droppedBy": "Bandalar, Summit Guardian"
+            },
+            {
+              "rank": "Great",
+              "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
                 252484
@@ -155863,13 +155902,39 @@
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
+                280899
+              ],
+              "names": [],
+              "source": "( )",
+              "sourceType": "quest",
+              "location": "Quest \u2014 Mount Hyjal",
+              "droppedBy": "Quest: Blood Pact"
+            },
+            {
+              "rank": "Great",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                278239
+              ],
+              "names": [],
+              "source": "( )",
+              "sourceType": "dungeon",
+              "location": "Hyjal Summit",
+              "droppedBy": "Ancient of Decay"
+            },
+            {
+              "rank": "Good",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
                 272095
               ],
               "names": [],
               "source": "Creeg Bothunk (no zone)"
             },
             {
-              "rank": "Great",
+              "rank": "Good",
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
@@ -155909,6 +155974,29 @@
               ],
               "names": [],
               "source": "Anara Chillwind (no zone)"
+            },
+            {
+              "rank": "Great",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                279517
+              ],
+              "names": [],
+              "source": "Zone Drop ( )"
+            },
+            {
+              "rank": "Great",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                278965
+              ],
+              "names": [],
+              "source": "( )",
+              "sourceType": "dungeon",
+              "location": "Barrow Deeps",
+              "droppedBy": "Darlissa"
             },
             {
               "rank": "Great",
@@ -155963,21 +156051,31 @@
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
-                15062
+                22651,
+                22672
               ],
               "names": [],
-              "source": ""
+              "source": "Warsong Gulch Exalted"
             },
             {
               "rank": "Great",
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
-                22651,
-                22672
+                15062
               ],
               "names": [],
-              "source": "Warsong Gulch Exalted"
+              "source": ""
+            },
+            {
+              "rank": "Good",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                280901
+              ],
+              "names": [],
+              "source": "Unknown"
             },
             {
               "rank": "Good",
@@ -156009,10 +156107,36 @@
               "isBis": true,
               "fromOtherToggle": false,
               "itemIds": [
+                278459
+              ],
+              "names": [],
+              "source": "( )",
+              "sourceType": "dungeon",
+              "location": "Hyjal Summit",
+              "droppedBy": "Lady Starsong"
+            },
+            {
+              "rank": "BiS",
+              "isBis": true,
+              "fromOtherToggle": false,
+              "itemIds": [
                 280900
               ],
               "names": [],
               "source": "Tracker Stillwind (no zone)"
+            },
+            {
+              "rank": "Great",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                278930
+              ],
+              "names": [],
+              "source": "( )",
+              "sourceType": "dungeon",
+              "location": "Barrow Deeps",
+              "droppedBy": "Well of Sorrow"
             },
             {
               "rank": "Great",
@@ -156068,6 +156192,16 @@
               ],
               "names": [],
               "source": "Darlissa (no zone)"
+            },
+            {
+              "rank": "BiS",
+              "isBis": true,
+              "fromOtherToggle": false,
+              "itemIds": [
+                18205
+              ],
+              "names": [],
+              "source": "Onyxia (no zone)"
             },
             {
               "rank": "Great",
@@ -156158,13 +156292,13 @@
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
-                272408
+                278433
               ],
               "names": [],
-              "source": "Pix Xizzix (no zone)"
+              "source": "Gharalis the Abyssal (no zone)"
             },
             {
-              "rank": "Good",
+              "rank": "Great",
               "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
@@ -156172,6 +156306,16 @@
               ],
               "names": [],
               "source": "or"
+            },
+            {
+              "rank": "Good",
+              "isBis": false,
+              "fromOtherToggle": false,
+              "itemIds": [
+                272408
+              ],
+              "names": [],
+              "source": "Pix Xizzix (no zone)"
             },
             {
               "rank": "Good (Alliance Only)",
@@ -156195,16 +156339,6 @@
               ],
               "names": [],
               "source": "General Drakkisath (no zone)"
-            },
-            {
-              "rank": "Good",
-              "isBis": false,
-              "fromOtherToggle": false,
-              "itemIds": [
-                17713
-              ],
-              "names": [],
-              "source": "Princess Theradras (no zone)"
             }
           ],
           "trinkets": [
@@ -156446,6 +156580,32 @@
             {
               "rank": "BiS",
               "isBis": true,
+              "fromOtherToggle": false,
+              "itemIds": [
+                18202
+              ],
+              "names": [],
+              "source": "( )",
+              "sourceType": "dungeon",
+              "location": "Hyjal Summit",
+              "droppedBy": "Bandalar, Summit Guardian"
+            },
+            {
+              "rank": "BiS",
+              "isBis": true,
+              "fromOtherToggle": false,
+              "itemIds": [
+                18202
+              ],
+              "names": [],
+              "source": "( )",
+              "sourceType": "dungeon",
+              "location": "Hyjal Summit",
+              "droppedBy": "Bandalar, Summit Guardian"
+            },
+            {
+              "rank": "Great",
+              "isBis": false,
               "fromOtherToggle": false,
               "itemIds": [
                 278224
@@ -158584,7 +158744,7 @@
       "id": 473,
       "name": "The Highlander's Intent",
       "url": "https://foreverdb.net/set/473",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [
         20054,
         20047,
@@ -158605,7 +158765,7 @@
       "id": 142,
       "name": "Stormshroud Armor",
       "url": "https://foreverdb.net/set/142",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [
         15056,
         15057,
@@ -158711,7 +158871,7 @@
       "id": 81,
       "name": "The Postmaster",
       "url": "https://foreverdb.net/set/81",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [
         13390,
         13388,
@@ -158742,7 +158902,7 @@
       "id": 1782,
       "name": "The Postmaster",
       "url": "https://foreverdb.net/set/1782",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [],
       "bonuses": [
         {
@@ -158775,7 +158935,7 @@
       "id": 181,
       "name": "Magister's Regalia",
       "url": "https://foreverdb.net/set/181",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [
         16685,
         16683,
@@ -158813,7 +158973,7 @@
       "id": 1670,
       "name": "Magister's Regalia",
       "url": "https://foreverdb.net/set/1670",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [],
       "bonuses": [
         {
@@ -158854,7 +159014,7 @@
       "id": 184,
       "name": "Shadowcraft Armor",
       "url": "https://foreverdb.net/set/184",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [
         16713,
         16711,
@@ -158892,7 +159052,7 @@
       "id": 1677,
       "name": "Shadowcraft Armor",
       "url": "https://foreverdb.net/set/1677",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [],
       "bonuses": [
         {
@@ -158973,7 +159133,7 @@
       "id": 143,
       "name": "Devilsaur Armor",
       "url": "https://foreverdb.net/set/143",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [
         15062,
         15063
@@ -158989,7 +159149,7 @@
       "id": 1793,
       "name": "Devilsaur Armor",
       "url": "https://foreverdb.net/set/1793",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [],
       "bonuses": [
         {
@@ -159062,7 +159222,7 @@
       "id": 471,
       "name": "The Highlander's Purpose",
       "url": "https://foreverdb.net/set/471",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [
         20052,
         20045,
@@ -159083,7 +159243,7 @@
       "id": 2136,
       "name": "Defias Enforcer's Garb",
       "url": "https://foreverdb.net/set/2136",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [
         287019,
         276741,
@@ -159212,7 +159372,7 @@
       "id": 182,
       "name": "Vestments of the Devout",
       "url": "https://foreverdb.net/set/182",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [
         16696,
         16691,
@@ -159250,7 +159410,7 @@
       "id": 1674,
       "name": "Vestments of the Devout",
       "url": "https://foreverdb.net/set/1674",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [],
       "bonuses": [
         {
@@ -159331,7 +159491,7 @@
       "id": 1,
       "name": "The Gladiator",
       "url": "https://foreverdb.net/set/1",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [
         11729,
         11726,
@@ -159363,7 +159523,7 @@
       "id": 396,
       "name": "Warlord's Pursuit",
       "url": "https://foreverdb.net/set/396",
-      "readOn": "2026-12-24",
+      "readOn": "2026-12-26",
       "pieces": [
         272536,
         272534,
@@ -159391,7 +159551,7 @@
       "id": 1725,
       "name": "Warlord's Pursuit",
       "url": "https://foreverdb.net/set/1725",
-      "readOn": "2026-12-24",
+      "readOn": "2026-12-26",
       "pieces": [
         231571,
         231572,
@@ -159419,7 +159579,7 @@
       "id": 515,
       "name": "Beastmaster Armor",
       "url": "https://foreverdb.net/set/515",
-      "readOn": "2026-12-24",
+      "readOn": "2026-12-26",
       "pieces": [
         22010,
         22011,
@@ -159453,7 +159613,7 @@
       "id": 1669,
       "name": "Beastmaster Armor",
       "url": "https://foreverdb.net/set/1669",
-      "readOn": "2026-12-24",
+      "readOn": "2026-12-26",
       "pieces": [
         226903,
         226904,
@@ -159491,7 +159651,7 @@
       "id": 186,
       "name": "Beaststalker Armor",
       "url": "https://foreverdb.net/set/186",
-      "readOn": "2026-12-24",
+      "readOn": "2026-12-26",
       "pieces": [
         16680,
         16675,
@@ -159529,7 +159689,7 @@
       "id": 1668,
       "name": "Beaststalker Armor",
       "url": "https://foreverdb.net/set/1668",
-      "readOn": "2026-12-24",
+      "readOn": "2026-12-26",
       "pieces": [],
       "bonuses": [
         {
@@ -159554,7 +159714,7 @@
       "id": 469,
       "name": "The Highlander's Determination",
       "url": "https://foreverdb.net/set/469",
-      "readOn": "2026-12-24",
+      "readOn": "2026-12-26",
       "pieces": [
         20043,
         20050,
@@ -159575,7 +159735,7 @@
       "id": 123,
       "name": "Bloodmail Regalia",
       "url": "https://foreverdb.net/set/123",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [
         14614,
         14616,
@@ -159606,7 +159766,7 @@
       "id": 1788,
       "name": "Bloodmail Regalia",
       "url": "https://foreverdb.net/set/1788",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [],
       "bonuses": [
         {
@@ -160048,7 +160208,7 @@
       "id": 516,
       "name": "Soulforge Armor",
       "url": "https://foreverdb.net/set/516",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [
         22086,
         22087,
@@ -160082,7 +160242,7 @@
       "id": 1673,
       "name": "Soulforge Armor",
       "url": "https://foreverdb.net/set/1673",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [
         226999,
         227000,
@@ -160176,7 +160336,7 @@
       "id": 1744,
       "name": "Field Marshal's Vindication",
       "url": "https://foreverdb.net/set/1744",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [
         231649,
         231648,
@@ -160204,7 +160364,7 @@
       "id": 2087,
       "name": "Field Marshal's Vindication",
       "url": "https://foreverdb.net/set/2087",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [
         272780,
         272781,
@@ -160295,7 +160455,7 @@
       "id": 467,
       "name": "The Highlander's Resolution",
       "url": "https://foreverdb.net/set/467",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [
         20041,
         20048,
@@ -160372,7 +160532,7 @@
       "id": 468,
       "name": "The Highlander's Resolve",
       "url": "https://foreverdb.net/set/468",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [
         20042,
         20049,
@@ -160393,7 +160553,7 @@
       "id": 188,
       "name": "Lightforge Armor",
       "url": "https://foreverdb.net/set/188",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [
         16723,
         16725,
@@ -160431,7 +160591,7 @@
       "id": 1672,
       "name": "Lightforge Armor",
       "url": "https://foreverdb.net/set/1672",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [],
       "bonuses": [
         {
@@ -160540,7 +160700,7 @@
       "id": 1742,
       "name": "Field Marshal's Investiture",
       "url": "https://foreverdb.net/set/1742",
-      "readOn": "2026-12-23",
+      "readOn": "2026-12-26",
       "pieces": [
         231622,
         231628,
@@ -160568,7 +160728,7 @@
       "id": 2074,
       "name": "Field Marshal's Investiture",
       "url": "https://foreverdb.net/set/2074",
-      "readOn": "2026-12-23",
+      "readOn": "2026-12-26",
       "pieces": [
         273424,
         273427,
@@ -160596,7 +160756,7 @@
       "id": 1972,
       "name": "Stormcloth Regalia",
       "url": "https://foreverdb.net/set/1972",
-      "readOn": "2026-12-23",
+      "readOn": "2026-12-26",
       "pieces": [
         10010,
         10011,
@@ -160620,7 +160780,7 @@
       "id": 514,
       "name": "Vestments of the Virtuous",
       "url": "https://foreverdb.net/set/514",
-      "readOn": "2026-12-23",
+      "readOn": "2026-12-26",
       "pieces": [
         22078,
         22079,
@@ -160654,7 +160814,7 @@
       "id": 1675,
       "name": "Vestments of the Virtuous",
       "url": "https://foreverdb.net/set/1675",
-      "readOn": "2026-12-23",
+      "readOn": "2026-12-26",
       "pieces": [
         226967,
         226968,
@@ -160692,7 +160852,7 @@
       "id": 390,
       "name": "Warlord's Raiment",
       "url": "https://foreverdb.net/set/390",
-      "readOn": "2026-12-23",
+      "readOn": "2026-12-26",
       "pieces": [
         272576,
         272572,
@@ -160720,7 +160880,7 @@
       "id": 1728,
       "name": "Warlord's Raiment",
       "url": "https://foreverdb.net/set/1728",
-      "readOn": "2026-12-23",
+      "readOn": "2026-12-26",
       "pieces": [
         231612,
         231611,
@@ -161447,7 +161607,7 @@
       "id": 511,
       "name": "Battlegear of Heroism",
       "url": "https://foreverdb.net/set/511",
-      "readOn": "2026-12-23",
+      "readOn": "2026-12-26",
       "pieces": [
         21994,
         21995,
@@ -161481,7 +161641,7 @@
       "id": 1778,
       "name": "Battlegear of Heroism",
       "url": "https://foreverdb.net/set/1778",
-      "readOn": "2026-12-23",
+      "readOn": "2026-12-26",
       "pieces": [
         226879,
         226880,
@@ -161519,7 +161679,7 @@
       "id": 281,
       "name": "Champion's Battlegear",
       "url": "https://foreverdb.net/set/281",
-      "readOn": "2026-12-23",
+      "readOn": "2026-12-26",
       "pieces": [
         272478,
         272477,
@@ -161547,7 +161707,7 @@
       "id": 1761,
       "name": "Champion's Battlegear",
       "url": "https://foreverdb.net/set/1761",
-      "readOn": "2026-12-23",
+      "readOn": "2026-12-26",
       "pieces": [
         227050,
         227051,
@@ -161575,7 +161735,7 @@
       "id": 383,
       "name": "Warlord's Battlegear",
       "url": "https://foreverdb.net/set/383",
-      "readOn": "2026-12-23",
+      "readOn": "2026-12-26",
       "pieces": [
         272513,
         272510,
@@ -161603,7 +161763,7 @@
       "id": 1721,
       "name": "Warlord's Battlegear",
       "url": "https://foreverdb.net/set/1721",
-      "readOn": "2026-12-23",
+      "readOn": "2026-12-26",
       "pieces": [
         231535,
         231534,
@@ -161792,7 +161952,7 @@
       "id": 2130,
       "name": "Rider of the Plaguelands",
       "url": "https://foreverdb.net/set/2130",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [
         284102,
         284101,
@@ -162078,7 +162238,7 @@
       "id": 2102,
       "name": "Battlegear of Glory",
       "url": "https://foreverdb.net/set/2102",
-      "readOn": "2026-12-23",
+      "readOn": "2026-12-26",
       "pieces": [
         280904,
         280903,
@@ -162114,7 +162274,7 @@
       "id": 261,
       "name": "Spirit of Eskhandar",
       "url": "https://foreverdb.net/set/261",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [
         18203,
         18202,
@@ -162140,7 +162300,7 @@
       "id": 1781,
       "name": "Spirit of Eskhandar",
       "url": "https://foreverdb.net/set/1781",
-      "readOn": "2026-12-25",
+      "readOn": "2026-12-26",
       "pieces": [],
       "bonuses": [
         {
@@ -162217,7 +162377,7 @@
       "id": 2104,
       "name": "Vestments of Conviction",
       "url": "https://foreverdb.net/set/2104",
-      "readOn": "2026-12-23",
+      "readOn": "2026-12-26",
       "pieces": [
         280918,
         280917,
@@ -162477,7 +162637,7 @@
       "id": 2101,
       "name": "Wildstalker Armor",
       "url": "https://foreverdb.net/set/2101",
-      "readOn": "2026-12-24",
+      "readOn": "2026-12-26",
       "pieces": [
         280898,
         280897,
@@ -165591,6 +165751,7 @@
       3820,
       3821,
       3928,
+      4582,
       4625,
       6149,
       8831,
@@ -165615,18 +165776,17 @@
       13511,
       13512,
       13513,
-      14867,
       17756,
       19287,
       21524,
       21525,
+      23010,
       248821,
       248823,
       249488,
       273988,
-      278685,
-      278948,
       278989,
+      280304,
       286014,
       286415
     ],
@@ -173662,2941 +173822,9 @@
       "paladin:holy": {},
       "paladin:protection": {},
       "paladin:retribution": {},
-      "priest:discipline": {
-        "head": [
-          {
-            "wowId": 278318,
-            "name": "Headdress of Enduring Faith",
-            "stats": "+31 Spell Healing, +30 Spi, +22 Int",
-            "place": 0,
-            "source": "Elder Minderel \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Elder Minderel"
-            }
-          },
-          {
-            "wowId": 14140,
-            "name": "Mooncloth Circlet",
-            "stats": "+51 Spell Healing, +15 Spi, +13 Sta",
-            "place": 1,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 278247,
-            "name": "Hood of Twisted Renewal",
-            "stats": "+29 Spell Healing, +22 Int, +16 Spi",
-            "place": 2,
-            "source": "Ancient of Decay \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Ancient of Decay"
-            }
-          },
-          {
-            "wowId": 260212,
-            "name": "Bad Hat",
-            "stats": "+37 Spell Healing, +17 Int, +17 Spi",
-            "place": 3,
-            "source": "Azshara"
-          },
-          {
-            "wowId": 278280,
-            "name": "Tempestwing Circlet",
-            "stats": "+28 Int, +20 Spell Power, +9 Spi",
-            "place": 4,
-            "source": "Sylvestris Dusksong \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Sylvestris Dusksong"
-            }
-          },
-          {
-            "wowId": 254137,
-            "name": "Earthenweave Crown",
-            "stats": "+40 Spell Healing, +18 Spi",
-            "place": 5,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          }
-        ],
-        "neck": [
-          {
-            "wowId": 20685,
-            "name": "Wavefront Necklace",
-            "stats": "+24 Spell Healing, +8 MP5, +6 Int",
-            "place": 0,
-            "source": "Lord Skwol \u2014 Silithus",
-            "resolvedSource": {
-              "sourceType": "world",
-              "location": "Silithus",
-              "droppedBy": "Lord Skwol"
-            }
-          },
-          {
-            "wowId": 18723,
-            "name": "Animated Chain Necklace",
-            "stats": "+33 Spell Healing, +7 Spi, +8 Sta",
-            "place": 1,
-            "source": "Ramstein the Gorger \u2014 Stratholme",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Stratholme",
-              "droppedBy": "Ramstein the Gorger"
-            }
-          },
-          {
-            "wowId": 1443,
-            "name": "Jeweled Amulet of Cainwyn",
-            "stats": "+18 Spell Healing, +18 Int, +10 Spi",
-            "place": 2,
-            "source": "World drop: the auction house is quickest",
-            "resolvedSource": {
-              "sourceType": "world",
-              "location": "World Drop",
-              "droppedBy": "World drop"
-            }
-          },
-          {
-            "wowId": 13141,
-            "name": "Tooth of Gnarr",
-            "stats": "+15 Spell Healing, +11 Int, +3 MP5",
-            "place": 3,
-            "source": "General Drakkisath \u2014 Blackrock Spire",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Spire",
-              "droppedBy": "General Drakkisath"
-            }
-          },
-          {
-            "wowId": 13960,
-            "name": "Heart of the Fiend",
-            "stats": "+22 Spell Healing, +10 Spi, +10 Sta",
-            "place": 4,
-            "source": "Kirtonos the Herald \u2014 Scholomance",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Scholomance",
-              "droppedBy": "Kirtonos the Herald"
-            }
-          },
-          {
-            "wowId": 278453,
-            "name": "Whisperchain Amulet",
-            "stats": "+24 Spell Healing, +1% Critical Strike Chance, +13 Sta, +10 Shadow Res",
-            "place": 5,
-            "source": "Kathris \u00b7 Kathris the Haunted \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Kathris the Haunted"
-            }
-          }
-        ],
-        "shoulders": [
-          {
-            "wowId": 279487,
-            "name": "Shoulders of the First Priestess",
-            "stats": "+35 Spell Healing, +24 Spi, +10 Int",
-            "place": 0,
-            "source": "Anara Chillwind \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Anara Chillwind"
-            }
-          },
-          {
-            "wowId": 278263,
-            "name": "Spritewing Mantle",
-            "stats": "+31 Spell Healing, +26 Int, +1% Critical Strike Chance",
-            "place": 1,
-            "source": "Vaelorian \u00b7 Time-Lost Battalion \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Time-Lost Battalion"
-            }
-          },
-          {
-            "wowId": 273926,
-            "name": "Pauldrons of Conviction",
-            "stats": "+32 Spell Healing, +11 Int, +13 Spi, +7 Nature Res",
-            "place": 2,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 14139,
-            "name": "Mooncloth Shoulders",
-            "stats": "+37 Spell Healing, +11 Spi, +9 Sta",
-            "place": 3,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 22234,
-            "name": "Mantle of Lost Hope",
-            "stats": "+26 Spell Healing, +11 Int, +4 MP5",
-            "place": 4,
-            "source": "Lord Roccor \u2014 Blackrock Depths",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Depths",
-              "droppedBy": "Lord Roccor"
-            }
-          },
-          {
-            "wowId": 22405,
-            "name": "Mantle of the Scarlet Crusade",
-            "stats": "+20 Spell Healing, +12 Int, +12 Spi",
-            "place": 5,
-            "source": "Cannon Master Willey \u2014 Stratholme",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Stratholme",
-              "droppedBy": "Cannon Master Willey"
-            }
-          }
-        ],
-        "back": [
-          {
-            "wowId": 278317,
-            "name": "Shroud of Vitality",
-            "stats": "+37 Spell Healing, +15 Spi, +7 Int",
-            "place": 0,
-            "source": "Elder Minderel \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Elder Minderel"
-            }
-          },
-          {
-            "wowId": 18510,
-            "name": "Hide of the Wild",
-            "stats": "+42 Spell Healing, +10 Int, +8 Sta",
-            "place": 1,
-            "source": "Leatherworking",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Leatherworking)",
-              "droppedBy": "Leatherworking"
-            }
-          },
-          {
-            "wowId": 272413,
-            "name": "Drape of Recovery",
-            "stats": "+31 Spell Healing, +4 MP5, +8 Sta",
-            "place": 2,
-            "source": "Pix Xizzix \u2014 Stranglethorn Vale \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Stranglethorn Vale",
-              "droppedBy": "Pix Xizzix"
-            }
-          },
-          {
-            "wowId": 18389,
-            "name": "Cloak of the Cosmos",
-            "stats": "+20 Spell Healing, +14 Int, +7 Sta",
-            "place": 3,
-            "source": "Immol'thar \u2014 Dire Maul",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Dire Maul",
-              "droppedBy": "Immol'thar"
-            }
-          },
-          {
-            "wowId": 17078,
-            "name": "Sapphiron Drape",
-            "stats": "+18 Spell Power, +11 Int, +0.5% Critical Strike Chance, +6 Frost Res, +6 Arcane Res",
-            "place": 4,
-            "source": "Onyxia \u2014 Onyxia's Lair",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Onyxia's Lair",
-              "droppedBy": "Onyxia"
-            }
-          },
-          {
-            "wowId": 278539,
-            "name": "Astral Veil",
-            "stats": "+19 Spell Power, +10 Int, +10 Sta",
-            "place": 5,
-            "source": "Vaelorian \u00b7 Time-Lost Battalion \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Time-Lost Battalion"
-            }
-          }
-        ],
-        "chest": [
-          {
-            "wowId": 14154,
-            "name": "Truefaith Vestments",
-            "stats": "",
-            "place": 0,
-            "source": "Tailoring: only its crafter can wear it",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 278420,
-            "name": "Robe of Unseen Whispers",
-            "stats": "+51 Spell Healing, +18 Int, +19 Spi",
-            "place": 1,
-            "source": "Old Gloomlurker \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Old Gloomlurker"
-            }
-          },
-          {
-            "wowId": 10020,
-            "name": "Stormcloth Vest",
-            "stats": "+58 Spell Healing, +8 Spi, +8 Sta",
-            "place": 2,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 13346,
-            "name": "Robes of the Exalted",
-            "stats": "+40 Spell Healing, +25 Spi, +8 Int",
-            "place": 3,
-            "source": "Baron Rivendare \u2014 Stratholme",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Stratholme",
-              "droppedBy": "Baron Rivendare"
-            }
-          },
-          {
-            "wowId": 12462,
-            "name": "Embrace of the Wind Serpent",
-            "stats": "+33 Spell Healing, +30 Spi, +10 Int, +10 Nature Res",
-            "place": 4,
-            "source": "Shade of Hakkar \u2014 The Temple of Atal'Hakkar \u00b7 Avatar of Hakkar \u2014 Sunken Temple",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "The Temple of Atal'Hakkar",
-              "droppedBy": "Shade of Hakkar"
-            }
-          },
-          {
-            "wowId": 14138,
-            "name": "Mooncloth Vest",
-            "stats": "+26 Spell Healing, +20 Int, +19 Spi",
-            "place": 5,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 940,
-            "name": "Robes of Insight",
-            "stats": "+33 Spell Healing, +24 Int",
-            "place": 6,
-            "source": "World drop: the auction house is quickest",
-            "resolvedSource": {
-              "sourceType": "world",
-              "location": "World Drop",
-              "droppedBy": "World drop"
-            }
-          }
-        ],
-        "wrists": [
-          {
-            "wowId": 278505,
-            "name": "Shackles of Lost Sisters",
-            "stats": "+42 Spell Healing, +13 Spi, +15 Sta",
-            "place": 0,
-            "source": "Kathris \u00b7 Kathris the Haunted \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Kathris the Haunted"
-            }
-          },
-          {
-            "wowId": 278434,
-            "name": "Specterskin Bracers",
-            "stats": "+26 Spell Healing, +10 Int, +6 Spi, +10 Shadow Res",
-            "place": 1,
-            "source": "Gharalis the Abyssal \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Gharalis the Abyssal"
-            }
-          },
-          {
-            "wowId": 254061,
-            "name": "Nethergeld Cuffs",
-            "stats": "+20 Spell Healing, +7 Int, +5 Spi",
-            "place": 2,
-            "source": "Tailoring: only its crafter can wear it",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 12626,
-            "name": "Funeral Cuffs",
-            "stats": "+18 Spell Healing, +14 Int, +7 Shadow Res",
-            "place": 3,
-            "source": "Shadow Hunter Vosh'gajin \u2014 Blackrock Spire",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Spire",
-              "droppedBy": "Shadow Hunter Vosh'gajin"
-            }
-          },
-          {
-            "wowId": 13958,
-            "name": "Wyrmthalak's Shackles",
-            "stats": "+20 Spell Healing, +15 Spi",
-            "place": 4,
-            "source": "Blackrock Spire \u00b7 Quest: Maxwell's Mission",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Spire",
-              "droppedBy": "Quest: Maxwell's Mission"
-            }
-          },
-          {
-            "wowId": 21186,
-            "name": "Rockfury Bracers",
-            "stats": "+27 Spell Power, +7 Sta",
-            "place": 5,
-            "source": "Quest: Stalwart's Battlegear",
-            "resolvedSource": {
-              "sourceType": "quest",
-              "location": "Quest",
-              "droppedBy": "Quest: Stalwart's Battlegear"
-            }
-          },
-          {
-            "wowId": 278505,
-            "name": "Shackles of Lost Sisters",
-            "stats": "+42 Spell Healing, +13 Spi, +15 Sta",
-            "place": 6,
-            "source": "Kathris \u00b7 Kathris the Haunted \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Kathris the Haunted"
-            }
-          },
-          {
-            "wowId": 278434,
-            "name": "Specterskin Bracers",
-            "stats": "+26 Spell Healing, +10 Int, +6 Spi, +10 Shadow Res",
-            "place": 7,
-            "source": "Gharalis the Abyssal \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Gharalis the Abyssal"
-            }
-          },
-          {
-            "wowId": 254061,
-            "name": "Nethergeld Cuffs",
-            "stats": "+20 Spell Healing, +7 Int, +5 Spi",
-            "place": 8,
-            "source": "Tailoring: only its crafter can wear it",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 12626,
-            "name": "Funeral Cuffs",
-            "stats": "+18 Spell Healing, +14 Int, +7 Shadow Res",
-            "place": 9,
-            "source": "Shadow Hunter Vosh'gajin \u2014 Blackrock Spire",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Spire",
-              "droppedBy": "Shadow Hunter Vosh'gajin"
-            }
-          },
-          {
-            "wowId": 13958,
-            "name": "Wyrmthalak's Shackles",
-            "stats": "+20 Spell Healing, +15 Spi",
-            "place": 10,
-            "source": "Blackrock Spire \u00b7 Quest: Warlord's Command",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Spire",
-              "droppedBy": "Quest: Warlord's Command"
-            }
-          },
-          {
-            "wowId": 21186,
-            "name": "Rockfury Bracers",
-            "stats": "+27 Spell Power, +7 Sta",
-            "place": 11,
-            "source": "Quest: Stalwart's Battlegear",
-            "resolvedSource": {
-              "sourceType": "quest",
-              "location": "Quest",
-              "droppedBy": "Quest: Stalwart's Battlegear"
-            }
-          }
-        ],
-        "hands": [
-          {
-            "wowId": 278508,
-            "name": "Last Seer's Handwraps",
-            "stats": "+33 Spell Healing, +21 Int, +10 Spi",
-            "place": 0,
-            "source": "Old Gloomlurker \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Old Gloomlurker"
-            }
-          },
-          {
-            "wowId": 12554,
-            "name": "Hands of the Exalted Herald",
-            "stats": "+31 Spell Healing, +13 Int, +12 Spi",
-            "place": 1,
-            "source": "Blackrock Depths \u00b7 Princess Moira Bronzebeard \u2014 Blackrock Depths",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Depths",
-              "droppedBy": "Princess Moira Bronzebeard"
-            }
-          },
-          {
-            "wowId": 278407,
-            "name": "Gloves of Flourishing Grace",
-            "stats": "+31 Spell Healing, +14 Int, +1% Critical Strike Chance",
-            "place": 2,
-            "source": "Mave Whisperwind \u00b7 Council of Thorns \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Council of Thorns"
-            }
-          },
-          {
-            "wowId": 18409,
-            "name": "Mooncloth Gloves",
-            "stats": "+33 Spell Healing, +16 Int, +9 Sta",
-            "place": 3,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 273925,
-            "name": "Handguards of Conviction",
-            "stats": "+20 Spell Healing, +12 Int, +5 MP5, +7 Nature Res",
-            "place": 4,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 254095,
-            "name": "Gilded Gloves",
-            "stats": "+29 Spell Healing, +10 Int, +8 Spi",
-            "place": 5,
-            "source": "Tailoring: only its crafter can wear it",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          }
-        ],
-        "waist": [
-          {
-            "wowId": 278272,
-            "name": "Belt of Restorative Gales",
-            "stats": "+59 Spell Healing, +15 Int, +15 Spi",
-            "place": 0,
-            "source": "Sylvestris Dusksong \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Sylvestris Dusksong"
-            }
-          },
-          {
-            "wowId": 278548,
-            "name": "Sash of the Broodmother",
-            "stats": "+44 Spell Healing, +10 Int, +10 Spi, +10 Fire Res",
-            "place": 1,
-            "source": "Onyxia \u2014 Onyxia's Lair",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Onyxia's Lair",
-              "droppedBy": "Onyxia"
-            }
-          },
-          {
-            "wowId": 279491,
-            "name": "Stagspeaker Sash",
-            "stats": "+29 Spell Healing, +22 Spi, +12 Int",
-            "place": 2,
-            "source": "Gharalis the Abyssal \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Gharalis the Abyssal"
-            }
-          },
-          {
-            "wowId": 19047,
-            "name": "Wisdom of the Timbermaw",
-            "stats": "+31 Spell Healing, +14 Int, +9 Spi",
-            "place": 3,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 18327,
-            "name": "Whipvine Cord",
-            "stats": "+29 Spell Healing, +6 MP5, +9 Int",
-            "place": 4,
-            "source": "Alzzin the Wildshaper \u2014 Dire Maul",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Dire Maul",
-              "droppedBy": "Alzzin the Wildshaper"
-            }
-          },
-          {
-            "wowId": 272393,
-            "name": "Magician's Cord",
-            "stats": "+19 Spell Power, +24 Int, +12 Sta",
-            "place": 5,
-            "source": "Pix Xizzix \u2014 Stranglethorn Vale \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Stranglethorn Vale",
-              "droppedBy": "Pix Xizzix"
-            }
-          }
-        ],
-        "legs": [
-          {
-            "wowId": 18386,
-            "name": "Padre's Trousers",
-            "stats": "+37 Spell Healing, +20 Int, +7 MP5",
-            "place": 0,
-            "source": "Illyanna Ravenoak \u2014 Dire Maul",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Dire Maul",
-              "droppedBy": "Illyanna Ravenoak"
-            }
-          },
-          {
-            "wowId": 273924,
-            "name": "Leggings of Conviction",
-            "stats": "+33 Spell Healing, +16 Int, +20 Spi, +9 Nature Res",
-            "place": 1,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 278203,
-            "name": "Moonwoven Leggings",
-            "stats": "+22 Spell Healing, +12 MP5, +15 Int",
-            "place": 2,
-            "source": "Bandalar, Summit Guardian \u00b7 Bandalar \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Bandalar, Summit Guardian"
-            }
-          },
-          {
-            "wowId": 11841,
-            "name": "Senior Designer's Pantaloons",
-            "stats": "+37 Spell Healing, +18 Spi, +7 Int",
-            "place": 3,
-            "source": "Fineous Darkvire \u2014 Blackrock Depths",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Depths",
-              "droppedBy": "Fineous Darkvire"
-            }
-          },
-          {
-            "wowId": 278520,
-            "name": "Moonscribe Trousers",
-            "stats": "+26 Spell Power, +32 Int, +17 Sta",
-            "place": 4,
-            "source": "Time-Lost Battalion \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Time-Lost Battalion"
-            }
-          },
-          {
-            "wowId": 16694,
-            "name": "Devout Skirt",
-            "stats": "+24 Spell Healing, +23 Spi, +15 Int",
-            "place": 5,
-            "source": "Baron Rivendare \u2014 Stratholme",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Stratholme",
-              "droppedBy": "Baron Rivendare"
-            }
-          }
-        ],
-        "feet": [
-          {
-            "wowId": 278306,
-            "name": "Moonstep Slippers",
-            "stats": "+31 Spell Healing, +7 MP5, +14 Int",
-            "place": 0,
-            "source": "Anara Chillwind \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Anara Chillwind"
-            }
-          },
-          {
-            "wowId": 278501,
-            "name": "Blackthorne Boots",
-            "stats": "+37 Spell Healing, +12 Int, +11 Spi",
-            "place": 1,
-            "source": "Elder Minderel \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Elder Minderel"
-            }
-          },
-          {
-            "wowId": 278455,
-            "name": "Footwraps of Serenity",
-            "stats": "+29 Spell Healing, +18 Spi, +11 Int",
-            "place": 2,
-            "source": "Council of Thorns \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Council of Thorns"
-            }
-          },
-          {
-            "wowId": 275609,
-            "name": "Swarmtender's Footpads",
-            "stats": "+43 Spell Healing, +10 Sta, +4 Nature Res",
-            "place": 3,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 13282,
-            "name": "Ogreseer Tower Boots",
-            "stats": "+26 Spell Healing, +13 Int, +13 Spi",
-            "place": 4,
-            "source": "Spirestone Lord Magus \u2014 Blackrock Spire",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Spire",
-              "droppedBy": "Spirestone Lord Magus"
-            }
-          },
-          {
-            "wowId": 18507,
-            "name": "Boots of the Full Moon",
-            "stats": "+26 Spell Healing, +12 Int, +11 Spi",
-            "place": 5,
-            "source": "Captain Kromcrush \u2014 Dire Maul",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Dire Maul",
-              "droppedBy": "Captain Kromcrush"
-            }
-          }
-        ],
-        "rings": [
-          {
-            "wowId": 278498,
-            "name": "Astraea's Promise",
-            "stats": "+40 Spell Healing, +11 Int, +14 Spi",
-            "place": 0,
-            "source": "Time-Lost Battalion \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Time-Lost Battalion"
-            }
-          },
-          {
-            "wowId": 280213,
-            "name": "Darkened Apotheosis Signet",
-            "stats": "+40 Spell Healing, +9 Int, +10 Sta",
-            "place": 1,
-            "source": "The Wild King \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "The Wild King"
-            }
-          },
-          {
-            "wowId": 278519,
-            "name": "Votive Ring",
-            "stats": "+33 Spell Healing, +10 Int, +11 Spi",
-            "place": 2,
-            "source": "Bandalar, Summit Guardian \u00b7 Bandalar \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Bandalar, Summit Guardian"
-            }
-          },
-          {
-            "wowId": 16058,
-            "name": "Fordring's Seal",
-            "stats": "+37 Spell Healing, +6 Int, +5 Sta",
-            "place": 3,
-            "source": "Quest: In Dreams",
-            "resolvedSource": {
-              "sourceType": "quest",
-              "location": "Quest",
-              "droppedBy": "Quest: In Dreams"
-            }
-          },
-          {
-            "wowId": 22334,
-            "name": "Band of Mending",
-            "stats": "+31 Spell Healing, +7 Int, +6 Spi",
-            "place": 4,
-            "source": "Stratholme \u00b7 Jarien and Sothos \u2014 Stratholme",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Stratholme",
-              "droppedBy": "Jarien and Sothos"
-            }
-          },
-          {
-            "wowId": 272407,
-            "name": "Blessed Band of Light",
-            "stats": "+31 Spell Healing, +8 Spi, +10 Sta",
-            "place": 5,
-            "source": "Pix Xizzix \u2014 Stranglethorn Vale \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Stranglethorn Vale",
-              "droppedBy": "Pix Xizzix"
-            }
-          },
-          {
-            "wowId": 13178,
-            "name": "Rosewine Circle",
-            "stats": "+24 Spell Healing, +6 MP5",
-            "place": 6,
-            "source": "Urok Doomhowl \u2014 Blackrock Spire",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Spire",
-              "droppedBy": "Urok Doomhowl"
-            }
-          }
-        ],
-        "trinkets": [
-          {
-            "wowId": 18469,
-            "name": "Royal Seal of Eldre'Thalas",
-            "stats": "+22 Spell Healing, +15 Nature Res",
-            "place": 0,
-            "source": "Quest: Holy Bologna: What the Light Won't Tell You",
-            "resolvedSource": {
-              "sourceType": "quest",
-              "location": "Quest",
-              "droppedBy": "Quest: Holy Bologna: What the Light Won't Tell You"
-            }
-          },
-          {
-            "wowId": 272439,
-            "name": "Serenity Field",
-            "stats": "+21 Spell Healing",
-            "place": 1,
-            "source": "Pix Xizzix \u2014 Stranglethorn Vale \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Stranglethorn Vale",
-              "droppedBy": "Pix Xizzix"
-            }
-          },
-          {
-            "wowId": 272438,
-            "name": "Weakness Analyzer",
-            "stats": "+18 Spell Power",
-            "place": 2,
-            "source": "Pix Xizzix \u2014 Stranglethorn Vale \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Stranglethorn Vale",
-              "droppedBy": "Pix Xizzix"
-            }
-          },
-          {
-            "wowId": 11302,
-            "name": "Uther's Strength",
-            "stats": "+18 Spell Healing",
-            "place": 3,
-            "source": "World drop: the auction house is quickest",
-            "resolvedSource": {
-              "sourceType": "world",
-              "location": "World Drop",
-              "droppedBy": "World drop"
-            }
-          },
-          {
-            "wowId": 11819,
-            "name": "Second Wind",
-            "stats": "+15 Spell Healing",
-            "place": 4,
-            "source": "Golem Lord Argelmach \u2014 Blackrock Depths",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Depths",
-              "droppedBy": "Golem Lord Argelmach"
-            }
-          },
-          {
-            "wowId": 12930,
-            "name": "Briarwood Reed",
-            "stats": "+15 Spell Healing",
-            "place": 5,
-            "source": "Jed Runewatcher \u2014 Blackrock Spire",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Spire",
-              "droppedBy": "Jed Runewatcher"
-            }
-          },
-          {
-            "wowId": 11832,
-            "name": "Burst of Knowledge",
-            "stats": "+8 MP5",
-            "place": 6,
-            "source": "Ambassador Flamelash \u2014 Blackrock Depths",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Depths",
-              "droppedBy": "Ambassador Flamelash"
-            }
-          }
-        ]
-      },
-      "priest:holy": {
-        "head": [
-          {
-            "wowId": 278940,
-            "name": "Circlet of Preserved Moments",
-            "stats": "+86 Spell Healing, +26 Int",
-            "place": 0,
-            "source": "Del'lynar Songwood \u2014 The Barrow Deeps",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Barrow Deeps",
-              "droppedBy": "Del'lynar Songwood"
-            }
-          },
-          {
-            "wowId": 278318,
-            "name": "Headdress of Enduring Faith",
-            "stats": "+31 Spell Healing, +30 Spi, +22 Int",
-            "place": 1,
-            "source": "Elder Minderel \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Elder Minderel"
-            }
-          },
-          {
-            "wowId": 14140,
-            "name": "Mooncloth Circlet",
-            "stats": "+51 Spell Healing, +15 Spi, +13 Sta",
-            "place": 2,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 278247,
-            "name": "Hood of Twisted Renewal",
-            "stats": "+29 Spell Healing, +22 Int, +16 Spi",
-            "place": 3,
-            "source": "Ancient of Decay \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Ancient of Decay"
-            }
-          },
-          {
-            "wowId": 260212,
-            "name": "Bad Hat",
-            "stats": "+37 Spell Healing, +17 Spi, +17 Int",
-            "place": 4,
-            "source": "Azshara"
-          },
-          {
-            "wowId": 254137,
-            "name": "Earthenweave Crown",
-            "stats": "+40 Spell Healing, +18 Spi",
-            "place": 5,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          }
-        ],
-        "neck": [
-          {
-            "wowId": 278913,
-            "name": "Umbrinoth's Heart",
-            "stats": "+40 Spell Healing, +11 Spi, +10 Int",
-            "place": 0,
-            "source": "Umbrinoth"
-          },
-          {
-            "wowId": 20685,
-            "name": "Wavefront Necklace",
-            "stats": "+24 Spell Healing, +8 MP5, +6 Int",
-            "place": 1,
-            "source": "Lord Skwol \u2014 Silithus",
-            "resolvedSource": {
-              "sourceType": "world",
-              "location": "Silithus",
-              "droppedBy": "Lord Skwol"
-            }
-          },
-          {
-            "wowId": 18723,
-            "name": "Animated Chain Necklace",
-            "stats": "+33 Spell Healing, +7 Spi, +8 Sta",
-            "place": 2,
-            "source": "Ramstein the Gorger \u2014 Stratholme",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Stratholme",
-              "droppedBy": "Ramstein the Gorger"
-            }
-          },
-          {
-            "wowId": 1443,
-            "name": "Jeweled Amulet of Cainwyn",
-            "stats": "+18 Spell Healing, +18 Int, +10 Spi",
-            "place": 3,
-            "source": "World drop: the auction house is quickest",
-            "resolvedSource": {
-              "sourceType": "world",
-              "location": "World Drop",
-              "droppedBy": "World drop"
-            }
-          },
-          {
-            "wowId": 278495,
-            "name": "King's Covenant",
-            "stats": "+27 Spell Power, +6 Int",
-            "place": 4,
-            "source": "Valdrus Blackthorne \u00b7 The Wild King \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "The Wild King"
-            }
-          },
-          {
-            "wowId": 13960,
-            "name": "Heart of the Fiend",
-            "stats": "+22 Spell Healing, +10 Spi, +10 Sta",
-            "place": 5,
-            "source": "Kirtonos the Herald \u2014 Scholomance",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Scholomance",
-              "droppedBy": "Kirtonos the Herald"
-            }
-          }
-        ],
-        "shoulders": [
-          {
-            "wowId": 279487,
-            "name": "Shoulders of the First Priestess",
-            "stats": "+35 Spell Healing, +24 Spi, +10 Int",
-            "place": 0,
-            "source": "Anara Chillwind \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Anara Chillwind"
-            }
-          },
-          {
-            "wowId": 278263,
-            "name": "Spritewing Mantle",
-            "stats": "+31 Spell Healing, +26 Int, +1% Critical Strike Chance",
-            "place": 1,
-            "source": "Vaelorian \u00b7 Time-Lost Battalion \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Time-Lost Battalion"
-            }
-          },
-          {
-            "wowId": 273926,
-            "name": "Pauldrons of Conviction",
-            "stats": "+32 Spell Healing, +13 Spi, +11 Int, +7 Nature Res",
-            "place": 2,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 14139,
-            "name": "Mooncloth Shoulders",
-            "stats": "+37 Spell Healing, +11 Spi, +9 Sta",
-            "place": 3,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 22234,
-            "name": "Mantle of Lost Hope",
-            "stats": "+26 Spell Healing, +11 Int, +4 MP5",
-            "place": 4,
-            "source": "Lord Roccor \u2014 Blackrock Depths",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Depths",
-              "droppedBy": "Lord Roccor"
-            }
-          },
-          {
-            "wowId": 22405,
-            "name": "Mantle of the Scarlet Crusade",
-            "stats": "+20 Spell Healing, +12 Spi, +12 Int",
-            "place": 5,
-            "source": "Cannon Master Willey \u2014 Stratholme",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Stratholme",
-              "droppedBy": "Cannon Master Willey"
-            }
-          }
-        ],
-        "back": [
-          {
-            "wowId": 278317,
-            "name": "Shroud of Vitality",
-            "stats": "+37 Spell Healing, +15 Spi, +7 Int",
-            "place": 0,
-            "source": "Elder Minderel \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Elder Minderel"
-            }
-          },
-          {
-            "wowId": 18510,
-            "name": "Hide of the Wild",
-            "stats": "+42 Spell Healing, +10 Int, +8 Sta",
-            "place": 1,
-            "source": "Leatherworking",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Leatherworking)",
-              "droppedBy": "Leatherworking"
-            }
-          },
-          {
-            "wowId": 280205,
-            "name": "Cloak of Wild Majesty",
-            "stats": "+33 Spell Healing, +11 Int, +6 Spi",
-            "place": 2,
-            "source": "Valdrus Blackthorne \u00b7 The Wild King \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "The Wild King"
-            }
-          },
-          {
-            "wowId": 272413,
-            "name": "Drape of Recovery",
-            "stats": "+31 Spell Healing, +4 MP5, +8 Sta",
-            "place": 3,
-            "source": "Pix Xizzix \u2014 Stranglethorn Vale \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Stranglethorn Vale",
-              "droppedBy": "Pix Xizzix"
-            }
-          },
-          {
-            "wowId": 276072,
-            "name": "Soulwoven Drape",
-            "stats": "+20 Spell Healing, +12 Spi, +8 Sta",
-            "place": 4,
-            "source": "Vectus \u2014 Scholomance",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Scholomance",
-              "droppedBy": "Vectus"
-            }
-          },
-          {
-            "wowId": 18389,
-            "name": "Cloak of the Cosmos",
-            "stats": "+20 Spell Healing, +14 Int, +7 Sta",
-            "place": 5,
-            "source": "Immol'thar \u2014 Dire Maul",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Dire Maul",
-              "droppedBy": "Immol'thar"
-            }
-          }
-        ],
-        "chest": [
-          {
-            "wowId": 14154,
-            "name": "Truefaith Vestments",
-            "stats": "",
-            "place": 0,
-            "source": "Tailoring: only its crafter can wear it",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 278420,
-            "name": "Robe of Unseen Whispers",
-            "stats": "+51 Spell Healing, +19 Spi, +18 Int",
-            "place": 1,
-            "source": "Old Gloomlurker \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Old Gloomlurker"
-            }
-          },
-          {
-            "wowId": 10020,
-            "name": "Stormcloth Vest",
-            "stats": "+58 Spell Healing, +8 Spi, +8 Sta",
-            "place": 2,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 13346,
-            "name": "Robes of the Exalted",
-            "stats": "+40 Spell Healing, +25 Spi, +8 Int",
-            "place": 3,
-            "source": "Baron Rivendare \u2014 Stratholme",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Stratholme",
-              "droppedBy": "Baron Rivendare"
-            }
-          },
-          {
-            "wowId": 12462,
-            "name": "Embrace of the Wind Serpent",
-            "stats": "+33 Spell Healing, +30 Spi, +10 Int, +10 Nature Res",
-            "place": 4,
-            "source": "Shade of Hakkar \u2014 The Temple of Atal'Hakkar \u00b7 Avatar of Hakkar \u2014 Sunken Temple",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "The Temple of Atal'Hakkar",
-              "droppedBy": "Shade of Hakkar"
-            }
-          },
-          {
-            "wowId": 254121,
-            "name": "Earthenweave Vest",
-            "stats": "+40 Spell Healing, +17 Spi",
-            "place": 5,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 14138,
-            "name": "Mooncloth Vest",
-            "stats": "+26 Spell Healing, +19 Spi, +20 Int",
-            "place": 6,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          }
-        ],
-        "wrists": [
-          {
-            "wowId": 278505,
-            "name": "Shackles of Lost Sisters",
-            "stats": "+42 Spell Healing, +13 Spi, +15 Sta",
-            "place": 0,
-            "source": "Kathris \u00b7 Kathris the Haunted \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Kathris the Haunted"
-            }
-          },
-          {
-            "wowId": 278434,
-            "name": "Specterskin Bracers",
-            "stats": "+26 Spell Healing, +10 Int, +6 Spi, +10 Shadow Res",
-            "place": 1,
-            "source": "Gharalis the Abyssal \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Gharalis the Abyssal"
-            }
-          },
-          {
-            "wowId": 13958,
-            "name": "Wyrmthalak's Shackles",
-            "stats": "+20 Spell Healing, +15 Spi",
-            "place": 2,
-            "source": "Blackrock Spire \u00b7 Quest: Maxwell's Mission",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Spire",
-              "droppedBy": "Quest: Maxwell's Mission"
-            }
-          },
-          {
-            "wowId": 276884,
-            "name": "Verek's Loyal Wraps",
-            "stats": "+20 Spell Healing, +14 Spi",
-            "place": 3,
-            "source": "Verek \u2014 Blackrock Depths \u00b7 Warder Stilgiss \u2014 Blackrock Depths",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Depths",
-              "droppedBy": "Verek"
-            }
-          },
-          {
-            "wowId": 254131,
-            "name": "Earthenweave Cuffs",
-            "stats": "+22 Spell Healing, +10 Spi",
-            "place": 4,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 254061,
-            "name": "Nethergeld Cuffs",
-            "stats": "+20 Spell Healing, +7 Int, +5 Spi",
-            "place": 5,
-            "source": "Tailoring: only its crafter can wear it",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 278505,
-            "name": "Shackles of Lost Sisters",
-            "stats": "+42 Spell Healing, +13 Spi, +15 Sta",
-            "place": 6,
-            "source": "Kathris \u00b7 Kathris the Haunted \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Kathris the Haunted"
-            }
-          },
-          {
-            "wowId": 278434,
-            "name": "Specterskin Bracers",
-            "stats": "+26 Spell Healing, +10 Int, +6 Spi, +10 Shadow Res",
-            "place": 7,
-            "source": "Gharalis the Abyssal \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Gharalis the Abyssal"
-            }
-          },
-          {
-            "wowId": 13958,
-            "name": "Wyrmthalak's Shackles",
-            "stats": "+20 Spell Healing, +15 Spi",
-            "place": 8,
-            "source": "Blackrock Spire \u00b7 Quest: Warlord's Command",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Spire",
-              "droppedBy": "Quest: Warlord's Command"
-            }
-          },
-          {
-            "wowId": 276884,
-            "name": "Verek's Loyal Wraps",
-            "stats": "+20 Spell Healing, +14 Spi",
-            "place": 9,
-            "source": "Verek \u2014 Blackrock Depths \u00b7 Warder Stilgiss \u2014 Blackrock Depths",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Depths",
-              "droppedBy": "Verek"
-            }
-          },
-          {
-            "wowId": 254131,
-            "name": "Earthenweave Cuffs",
-            "stats": "+22 Spell Healing, +10 Spi",
-            "place": 10,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 254061,
-            "name": "Nethergeld Cuffs",
-            "stats": "+20 Spell Healing, +7 Int, +5 Spi",
-            "place": 11,
-            "source": "Tailoring: only its crafter can wear it",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          }
-        ],
-        "hands": [
-          {
-            "wowId": 278508,
-            "name": "Last Seer's Handwraps",
-            "stats": "+33 Spell Healing, +21 Int, +10 Spi",
-            "place": 0,
-            "source": "Old Gloomlurker \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Old Gloomlurker"
-            }
-          },
-          {
-            "wowId": 12554,
-            "name": "Hands of the Exalted Herald",
-            "stats": "+31 Spell Healing, +12 Spi, +13 Int",
-            "place": 1,
-            "source": "Blackrock Depths \u00b7 Princess Moira Bronzebeard \u2014 Blackrock Depths",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Depths",
-              "droppedBy": "Princess Moira Bronzebeard"
-            }
-          },
-          {
-            "wowId": 273925,
-            "name": "Handguards of Conviction",
-            "stats": "+20 Spell Healing, +11 Spi, +5 MP5, +7 Nature Res",
-            "place": 2,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 278407,
-            "name": "Gloves of Flourishing Grace",
-            "stats": "+31 Spell Healing, +14 Int, +1% Critical Strike Chance",
-            "place": 3,
-            "source": "Mave Whisperwind \u00b7 Council of Thorns \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Council of Thorns"
-            }
-          },
-          {
-            "wowId": 18409,
-            "name": "Mooncloth Gloves",
-            "stats": "+33 Spell Healing, +16 Int, +9 Sta",
-            "place": 4,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 254095,
-            "name": "Gilded Gloves",
-            "stats": "+29 Spell Healing, +10 Int, +8 Spi",
-            "place": 5,
-            "source": "Tailoring: only its crafter can wear it",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          }
-        ],
-        "waist": [
-          {
-            "wowId": 278272,
-            "name": "Belt of Restorative Gales",
-            "stats": "+59 Spell Healing, +15 Spi, +15 Int",
-            "place": 0,
-            "source": "Sylvestris Dusksong \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Sylvestris Dusksong"
-            }
-          },
-          {
-            "wowId": 278548,
-            "name": "Sash of the Broodmother",
-            "stats": "+44 Spell Healing, +10 Spi, +10 Int, +10 Fire Res",
-            "place": 1,
-            "source": "Onyxia \u2014 Onyxia's Lair",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Onyxia's Lair",
-              "droppedBy": "Onyxia"
-            }
-          },
-          {
-            "wowId": 279491,
-            "name": "Stagspeaker Sash",
-            "stats": "+29 Spell Healing, +22 Spi, +12 Int",
-            "place": 2,
-            "source": "Gharalis the Abyssal \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Gharalis the Abyssal"
-            }
-          },
-          {
-            "wowId": 19047,
-            "name": "Wisdom of the Timbermaw",
-            "stats": "+31 Spell Healing, +14 Int, +9 Spi",
-            "place": 3,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 18327,
-            "name": "Whipvine Cord",
-            "stats": "+29 Spell Healing, +6 MP5, +9 Int",
-            "place": 4,
-            "source": "Alzzin the Wildshaper \u2014 Dire Maul",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Dire Maul",
-              "droppedBy": "Alzzin the Wildshaper"
-            }
-          },
-          {
-            "wowId": 272394,
-            "name": "Penitent's Cinch",
-            "stats": "+23 Spell Healing, +24 Spi, +14 Sta",
-            "place": 5,
-            "source": "Pix Xizzix \u2014 Stranglethorn Vale \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Stranglethorn Vale",
-              "droppedBy": "Pix Xizzix"
-            }
-          }
-        ],
-        "legs": [
-          {
-            "wowId": 18386,
-            "name": "Padre's Trousers",
-            "stats": "+37 Spell Healing, +20 Int, +7 MP5",
-            "place": 0,
-            "source": "Illyanna Ravenoak \u2014 Dire Maul",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Dire Maul",
-              "droppedBy": "Illyanna Ravenoak"
-            }
-          },
-          {
-            "wowId": 273924,
-            "name": "Leggings of Conviction",
-            "stats": "+33 Spell Healing, +20 Spi, +16 Int, +9 Nature Res",
-            "place": 1,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 11841,
-            "name": "Senior Designer's Pantaloons",
-            "stats": "+37 Spell Healing, +18 Spi, +7 Int",
-            "place": 2,
-            "source": "Fineous Darkvire \u2014 Blackrock Depths",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Depths",
-              "droppedBy": "Fineous Darkvire"
-            }
-          },
-          {
-            "wowId": 278203,
-            "name": "Moonwoven Leggings",
-            "stats": "+22 Spell Healing, +12 MP5, +15 Int",
-            "place": 3,
-            "source": "Bandalar, Summit Guardian \u00b7 Bandalar \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Bandalar, Summit Guardian"
-            }
-          },
-          {
-            "wowId": 16694,
-            "name": "Devout Skirt",
-            "stats": "+24 Spell Healing, +23 Spi, +15 Int",
-            "place": 4,
-            "source": "Baron Rivendare \u2014 Stratholme",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Stratholme",
-              "droppedBy": "Baron Rivendare"
-            }
-          },
-          {
-            "wowId": 254125,
-            "name": "Earthenweave Leggings",
-            "stats": "+37 Spell Healing, +16 Spi",
-            "place": 5,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          }
-        ],
-        "feet": [
-          {
-            "wowId": 278556,
-            "name": "Sayaadstep Sandals",
-            "stats": "+37 Spell Healing, +25 Int, +11 Spi",
-            "place": 0,
-            "source": "Darlissa \u00b7 Ravus and Darlissa \u2014 The Barrow Deeps",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Barrow Deeps",
-              "droppedBy": "Ravus and Darlissa"
-            }
-          },
-          {
-            "wowId": 278455,
-            "name": "Footwraps of Serenity",
-            "stats": "+29 Spell Healing, +18 Spi, +11 Int",
-            "place": 1,
-            "source": "Lady Starsong \u00b7 Council of Thorns \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Council of Thorns"
-            }
-          },
-          {
-            "wowId": 278501,
-            "name": "Blackthorne Boots",
-            "stats": "+37 Spell Healing, +11 Spi, +12 Int",
-            "place": 2,
-            "source": "Elder Minderel \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Elder Minderel"
-            }
-          },
-          {
-            "wowId": 278306,
-            "name": "Moonstep Slippers",
-            "stats": "+31 Spell Healing, +7 MP5, +14 Int",
-            "place": 3,
-            "source": "Anara Chillwind \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Anara Chillwind"
-            }
-          },
-          {
-            "wowId": 275609,
-            "name": "Swarmtender's Footpads",
-            "stats": "+43 Spell Healing, +10 Sta, +4 Nature Res",
-            "place": 4,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 13282,
-            "name": "Ogreseer Tower Boots",
-            "stats": "+26 Spell Healing, +13 Spi, +13 Int",
-            "place": 5,
-            "source": "Spirestone Lord Magus \u2014 Blackrock Spire",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Spire",
-              "droppedBy": "Spirestone Lord Magus"
-            }
-          }
-        ],
-        "rings": [
-          {
-            "wowId": 278498,
-            "name": "Astraea's Promise",
-            "stats": "+40 Spell Healing, +14 Spi, +11 Int",
-            "place": 0,
-            "source": "Vaelorian \u00b7 Time-Lost Battalion \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Time-Lost Battalion"
-            }
-          },
-          {
-            "wowId": 278519,
-            "name": "Votive Ring",
-            "stats": "+33 Spell Healing, +11 Spi, +10 Int",
-            "place": 1,
-            "source": "Bandalar, Summit Guardian \u00b7 Bandalar \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Bandalar, Summit Guardian"
-            }
-          },
-          {
-            "wowId": 280213,
-            "name": "Darkened Apotheosis Signet",
-            "stats": "+40 Spell Healing, +9 Int, +10 Sta",
-            "place": 2,
-            "source": "The Wild King \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "The Wild King"
-            }
-          },
-          {
-            "wowId": 16058,
-            "name": "Fordring's Seal",
-            "stats": "+37 Spell Healing, +6 Int, +5 Sta",
-            "place": 3,
-            "source": "Quest: In Dreams",
-            "resolvedSource": {
-              "sourceType": "quest",
-              "location": "Quest",
-              "droppedBy": "Quest: In Dreams"
-            }
-          },
-          {
-            "wowId": 22334,
-            "name": "Band of Mending",
-            "stats": "+31 Spell Healing, +6 Spi, +7 Int",
-            "place": 4,
-            "source": "Stratholme \u00b7 Jarien and Sothos \u2014 Stratholme",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Stratholme",
-              "droppedBy": "Jarien and Sothos"
-            }
-          },
-          {
-            "wowId": 272407,
-            "name": "Blessed Band of Light",
-            "stats": "+31 Spell Healing, +8 Spi, +10 Sta",
-            "place": 5,
-            "source": "Pix Xizzix \u2014 Stranglethorn Vale \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Stranglethorn Vale",
-              "droppedBy": "Pix Xizzix"
-            }
-          },
-          {
-            "wowId": 13178,
-            "name": "Rosewine Circle",
-            "stats": "+24 Spell Healing, +6 MP5",
-            "place": 6,
-            "source": "Urok Doomhowl \u2014 Blackrock Spire",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Spire",
-              "droppedBy": "Urok Doomhowl"
-            }
-          }
-        ],
-        "trinkets": [
-          {
-            "wowId": 18469,
-            "name": "Royal Seal of Eldre'Thalas",
-            "stats": "+22 Spell Healing, +15 Nature Res",
-            "place": 0,
-            "source": "Quest: Holy Bologna: What the Light Won't Tell You",
-            "resolvedSource": {
-              "sourceType": "quest",
-              "location": "Quest",
-              "droppedBy": "Quest: Holy Bologna: What the Light Won't Tell You"
-            }
-          },
-          {
-            "wowId": 272439,
-            "name": "Serenity Field",
-            "stats": "+21 Spell Healing",
-            "place": 1,
-            "source": "Pix Xizzix \u2014 Stranglethorn Vale \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Stranglethorn Vale",
-              "droppedBy": "Pix Xizzix"
-            }
-          },
-          {
-            "wowId": 272438,
-            "name": "Weakness Analyzer",
-            "stats": "+18 Spell Power",
-            "place": 2,
-            "source": "Pix Xizzix \u2014 Stranglethorn Vale \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Stranglethorn Vale",
-              "droppedBy": "Pix Xizzix"
-            }
-          },
-          {
-            "wowId": 11302,
-            "name": "Uther's Strength",
-            "stats": "+18 Spell Healing",
-            "place": 3,
-            "source": "World drop: the auction house is quickest",
-            "resolvedSource": {
-              "sourceType": "world",
-              "location": "World Drop",
-              "droppedBy": "World drop"
-            }
-          },
-          {
-            "wowId": 11819,
-            "name": "Second Wind",
-            "stats": "+15 Spell Healing",
-            "place": 4,
-            "source": "Golem Lord Argelmach \u2014 Blackrock Depths",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Depths",
-              "droppedBy": "Golem Lord Argelmach"
-            }
-          },
-          {
-            "wowId": 12930,
-            "name": "Briarwood Reed",
-            "stats": "+15 Spell Healing",
-            "place": 5,
-            "source": "Jed Runewatcher \u2014 Blackrock Spire",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Spire",
-              "droppedBy": "Jed Runewatcher"
-            }
-          },
-          {
-            "wowId": 11832,
-            "name": "Burst of Knowledge",
-            "stats": "+8 MP5",
-            "place": 6,
-            "source": "Ambassador Flamelash \u2014 Blackrock Depths",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Depths",
-              "droppedBy": "Ambassador Flamelash"
-            }
-          }
-        ]
-      },
-      "priest:shadow": {
-        "head": [
-          {
-            "wowId": 279484,
-            "name": "Shawl of the Seventh Vision",
-            "stats": "+37 Shadow Damage, +15 Spi, +26 Sta",
-            "place": 0,
-            "source": "Ancient of Decay \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Ancient of Decay"
-            }
-          },
-          {
-            "wowId": 278280,
-            "name": "Tempestwing Circlet",
-            "stats": "+20 Spell Power, +28 Int, +1.5% Critical Strike Chance",
-            "place": 1,
-            "source": "Sylvestris Dusksong \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Sylvestris Dusksong"
-            }
-          },
-          {
-            "wowId": 278615,
-            "name": "Crown of the Hollow Queen",
-            "stats": "+29 Spell Power, +18 Int, +1% Hit Chance",
-            "place": 2,
-            "source": "Chillhowl \u2014 The Barrow Deeps",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Barrow Deeps",
-              "droppedBy": "Chillhowl"
-            }
-          },
-          {
-            "wowId": 22267,
-            "name": "Spellweaver's Turban",
-            "stats": "+33 Spell Power, +13 Spi, +1% Hit Chance",
-            "place": 3,
-            "source": "General Drakkisath \u2014 Blackrock Spire",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Spire",
-              "droppedBy": "General Drakkisath"
-            }
-          },
-          {
-            "wowId": 22080,
-            "name": "Virtuous Crown",
-            "stats": "+11 Spell Power, +16 Spi, +17 Int",
-            "place": 4,
-            "source": "Quest: Saving the Best for Last",
-            "resolvedSource": {
-              "sourceType": "quest",
-              "location": "Quest",
-              "droppedBy": "Quest: Saving the Best for Last"
-            }
-          },
-          {
-            "wowId": 18727,
-            "name": "Crimson Felt Hat",
-            "stats": "+30 Spell Power, +10 Spi, +10 Int",
-            "place": 5,
-            "source": "Magistrate Barthilas \u2014 Stratholme",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Stratholme",
-              "droppedBy": "Magistrate Barthilas"
-            }
-          }
-        ],
-        "neck": [
-          {
-            "wowId": 278495,
-            "name": "King's Covenant",
-            "stats": "+27 Spell Power, +1.1% Hit Chance, +6 Int",
-            "place": 0,
-            "source": "Valdrus Blackthorne \u00b7 The Wild King \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "The Wild King"
-            }
-          },
-          {
-            "wowId": 19426,
-            "name": "Orb of the Darkmoon",
-            "stats": "+22 Spell Power, +8 Spi, +11 Sta",
-            "place": 1,
-            "source": "Quest: 1200 Tickets - Orb of the Darkmoon \u00b7 Gelvas Grimegate",
-            "resolvedSource": {
-              "sourceType": "quest",
-              "location": "Quest",
-              "droppedBy": "Quest: 1200 Tickets - Orb of the Darkmoon"
-            }
-          },
-          {
-            "wowId": 278913,
-            "name": "Umbrinoth's Heart",
-            "stats": "+13 Spell Damage, +11 Spi, +10 Int",
-            "place": 2,
-            "source": "Umbrinoth"
-          },
-          {
-            "wowId": 18691,
-            "name": "Dark Advisor's Pendant",
-            "stats": "+20 Shadow Damage, +8 Int, +9 Sta",
-            "place": 3,
-            "source": "Vectus \u2014 Scholomance",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Scholomance",
-              "droppedBy": "Vectus"
-            }
-          },
-          {
-            "wowId": 278546,
-            "name": "Shockseed Amulet",
-            "stats": "+15 Spell Power, +1% Critical Strike Chance, +13 Sta",
-            "place": 4,
-            "source": "Sylvestris Dusksong \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Sylvestris Dusksong"
-            }
-          },
-          {
-            "wowId": 14558,
-            "name": "Lady Maye's Pendant",
-            "stats": "+11 Spell Power, +19 Int, +10 Sta",
-            "place": 5,
-            "source": "World drop: the auction house is quickest",
-            "resolvedSource": {
-              "sourceType": "world",
-              "location": "World Drop",
-              "droppedBy": "World drop"
-            }
-          }
-        ],
-        "shoulders": [
-          {
-            "wowId": 278946,
-            "name": "Deepburn Mantle",
-            "stats": "+26 Spell Power, +1.5% Hit Chance, +1% Critical Strike Chance",
-            "place": 0,
-            "source": "Umbrinoth"
-          },
-          {
-            "wowId": 278441,
-            "name": "Dreamless Sky Epaulets",
-            "stats": "+21 Spell Power, +19 Int, +1.4% Hit Chance",
-            "place": 1,
-            "source": "Gharalis the Abyssal \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Gharalis the Abyssal"
-            }
-          },
-          {
-            "wowId": 279487,
-            "name": "Shoulders of the First Priestess",
-            "stats": "+24 Spi, +12 Spell Damage, +10 Int",
-            "place": 2,
-            "source": "Anara Chillwind \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Anara Chillwind"
-            }
-          },
-          {
-            "wowId": 278263,
-            "name": "Spritewing Mantle",
-            "stats": "+26 Int, +10 Spell Damage, +1% Critical Strike Chance",
-            "place": 3,
-            "source": "Vaelorian \u00b7 Time-Lost Battalion \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Time-Lost Battalion"
-            }
-          },
-          {
-            "wowId": 273922,
-            "name": "Mantle of Conviction",
-            "stats": "+13 Spell Power, +17 Int, +0.9% Hit Chance, +7 Nature Res",
-            "place": 4,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 18681,
-            "name": "Burial Shawl",
-            "stats": "+20 Spell Power, +16 Int, +4 Sta",
-            "place": 5,
-            "source": "Scholomance \u00b7 Instructor Malicia \u2014 Scholomance",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Scholomance",
-              "droppedBy": "Instructor Malicia"
-            }
-          }
-        ],
-        "back": [
-          {
-            "wowId": 278539,
-            "name": "Astral Veil",
-            "stats": "+19 Spell Power, +1.1% Hit Chance, +10 Int",
-            "place": 0,
-            "source": "Vaelorian \u00b7 Time-Lost Battalion \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Time-Lost Battalion"
-            }
-          },
-          {
-            "wowId": 17078,
-            "name": "Sapphiron Drape",
-            "stats": "+18 Spell Power, +11 Int, +0.5% Critical Strike Chance, +6 Frost Res, +6 Arcane Res",
-            "place": 1,
-            "source": "Onyxia \u2014 Onyxia's Lair",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Onyxia's Lair",
-              "droppedBy": "Onyxia"
-            }
-          },
-          {
-            "wowId": 272411,
-            "name": "Arcanoweave Cloak",
-            "stats": "+16 Spell Power, +1% Hit Chance, +8 Int",
-            "place": 2,
-            "source": "Pix Xizzix \u2014 Stranglethorn Vale \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Stranglethorn Vale",
-              "droppedBy": "Pix Xizzix"
-            }
-          },
-          {
-            "wowId": 279269,
-            "name": "Fel Cape",
-            "stats": "+15 Shadow Damage, +1% Critical Strike Chance, +16 Sta",
-            "place": 3,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 278317,
-            "name": "Shroud of Vitality",
-            "stats": "+12 Spell Damage, +15 Spi, +7 Int",
-            "place": 4,
-            "source": "Elder Minderel \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Elder Minderel"
-            }
-          },
-          {
-            "wowId": 278270,
-            "name": "Decayer's Drape",
-            "stats": "+16 Spell Power, +1% Hit Chance, +8 Sta",
-            "place": 5,
-            "source": "Ancient of Decay \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Ancient of Decay"
-            }
-          }
-        ],
-        "chest": [
-          {
-            "wowId": 278236,
-            "name": "Robe of Withered Boughs",
-            "stats": "+30 Spell Power, +2% Hit Chance, +12 Int",
-            "place": 0,
-            "source": "Ancient of Decay \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Ancient of Decay"
-            }
-          },
-          {
-            "wowId": 14136,
-            "name": "Robe of Winter Night",
-            "stats": "+40 Shadow Damage, +12 Int",
-            "place": 1,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 278541,
-            "name": "Vest of Unshackled Beasts",
-            "stats": "+30 Spell Power, +23 Int, +13 Sta, +21 Spell Damage vs Humanoids",
-            "place": 2,
-            "source": "Elder Minderel \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Elder Minderel"
-            }
-          },
-          {
-            "wowId": 22083,
-            "name": "Virtuous Robe",
-            "stats": "+14 Spell Power, +22 Int, +12 Spi",
-            "place": 3,
-            "source": "Quest: Saving the Best for Last",
-            "resolvedSource": {
-              "sourceType": "quest",
-              "location": "Quest",
-              "droppedBy": "Quest: Saving the Best for Last"
-            }
-          },
-          {
-            "wowId": 278420,
-            "name": "Robe of Unseen Whispers",
-            "stats": "+17 Spell Damage, +19 Spi, +18 Int",
-            "place": 4,
-            "source": "Old Gloomlurker \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Old Gloomlurker"
-            }
-          },
-          {
-            "wowId": 18385,
-            "name": "Robe of Everlasting Night",
-            "stats": "+27 Spell Power, +13 Int, +11 Sta, +7 Shadow Res",
-            "place": 5,
-            "source": "Immol'thar \u2014 Dire Maul",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Dire Maul",
-              "droppedBy": "Immol'thar"
-            }
-          }
-        ],
-        "wrists": [
-          {
-            "wowId": 21186,
-            "name": "Rockfury Bracers",
-            "stats": "+27 Spell Power, +1% Hit Chance, +7 Sta",
-            "place": 0,
-            "source": "Quest: Stalwart's Battlegear",
-            "resolvedSource": {
-              "sourceType": "quest",
-              "location": "Quest",
-              "droppedBy": "Quest: Stalwart's Battlegear"
-            }
-          },
-          {
-            "wowId": 278210,
-            "name": "Moonwake Bands",
-            "stats": "+15 Spell Power, +12 Spi, +1% Hit Chance",
-            "place": 1,
-            "source": "Bandalar, Summit Guardian \u00b7 Bandalar \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Bandalar, Summit Guardian"
-            }
-          },
-          {
-            "wowId": 280208,
-            "name": "Bracers of the Unmade King",
-            "stats": "+18 Spell Power, +12 Int, +13 Sta",
-            "place": 2,
-            "source": "Valdrus Blackthorne \u00b7 The Wild King \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "The Wild King"
-            }
-          },
-          {
-            "wowId": 278505,
-            "name": "Shackles of Lost Sisters",
-            "stats": "+14 Spell Damage, +13 Spi, +15 Sta",
-            "place": 3,
-            "source": "Kathris \u00b7 Kathris the Haunted \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Kathris the Haunted"
-            }
-          },
-          {
-            "wowId": 18497,
-            "name": "Sublime Wristguards",
-            "stats": "+12 Spell Power, +10 Int, +6 Spi",
-            "place": 4,
-            "source": "Dire Maul \u00b7 Guard Mol'dar \u2014 Dire Maul",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Dire Maul",
-              "droppedBy": "Guard Mol'dar"
-            }
-          },
-          {
-            "wowId": 22079,
-            "name": "Virtuous Bracers",
-            "stats": "+9 Spell Power, +8 Spi, +8 Int",
-            "place": 5,
-            "source": "Quest: An Earnest Proposition",
-            "resolvedSource": {
-              "sourceType": "quest",
-              "location": "Quest",
-              "droppedBy": "Quest: An Earnest Proposition"
-            }
-          }
-        ],
-        "hands": [
-          {
-            "wowId": 278413,
-            "name": "Mirewoven Mitts",
-            "stats": "+26 Shadow Damage, +1.2% Hit Chance, +12 Spi",
-            "place": 0,
-            "source": "Old Gloomlurker \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Old Gloomlurker"
-            }
-          },
-          {
-            "wowId": 18407,
-            "name": "Felcloth Gloves",
-            "stats": "+33 Shadow Damage, +9 Sta",
-            "place": 1,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 20716,
-            "name": "Sandworm Skin Gloves",
-            "stats": "+27 Spell Power, +5 Int, +8 Sta",
-            "place": 2,
-            "source": "Quest: Armaments of War",
-            "resolvedSource": {
-              "sourceType": "quest",
-              "location": "Quest",
-              "droppedBy": "Quest: Armaments of War"
-            }
-          },
-          {
-            "wowId": 13253,
-            "name": "Hands of Power",
-            "stats": "+23 Spell Power, +9 Int, +8 Spi",
-            "place": 3,
-            "source": "Quartermaster Zigris \u2014 Blackrock Spire",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Spire",
-              "droppedBy": "Quartermaster Zigris"
-            }
-          },
-          {
-            "wowId": 254101,
-            "name": "Black Gloves",
-            "stats": "+19 Shadow Damage, +10 Int, +8 Spi",
-            "place": 4,
-            "source": "Tailoring: only its crafter can wear it",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 278508,
-            "name": "Last Seer's Handwraps",
-            "stats": "+11 Spell Damage, +21 Int, +10 Spi",
-            "place": 5,
-            "source": "Old Gloomlurker \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Old Gloomlurker"
-            }
-          }
-        ],
-        "waist": [
-          {
-            "wowId": 18405,
-            "name": "Belt of the Archmage",
-            "stats": "+20 Spell Power, +16 Int, +1% Critical Strike Chance",
-            "place": 0,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 278272,
-            "name": "Belt of Restorative Gales",
-            "stats": "+20 Spell Damage, +15 Spi, +15 Int",
-            "place": 1,
-            "source": "Sylvestris Dusksong \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Sylvestris Dusksong"
-            }
-          },
-          {
-            "wowId": 272393,
-            "name": "Magician's Cord",
-            "stats": "+19 Spell Power, +24 Int, +12 Sta",
-            "place": 2,
-            "source": "Pix Xizzix \u2014 Stranglethorn Vale \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Stranglethorn Vale",
-              "droppedBy": "Pix Xizzix"
-            }
-          },
-          {
-            "wowId": 278659,
-            "name": "Webwoven Sash",
-            "stats": "+13 Spell Power, +16 Int, +1% Hit Chance, +28 Spell Damage vs Beasts",
-            "place": 3,
-            "source": "Khalith the Dreadspinner \u2014 The Barrow Deeps",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Barrow Deeps",
-              "droppedBy": "Khalith the Dreadspinner"
-            }
-          },
-          {
-            "wowId": 279491,
-            "name": "Stagspeaker Sash",
-            "stats": "+22 Spi, +10 Spell Damage, +12 Int",
-            "place": 4,
-            "source": "Gharalis the Abyssal \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Gharalis the Abyssal"
-            }
-          },
-          {
-            "wowId": 278548,
-            "name": "Sash of the Broodmother",
-            "stats": "+15 Spell Damage, +10 Spi, +10 Int, +10 Fire Res",
-            "place": 5,
-            "source": "Onyxia \u2014 Onyxia's Lair",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Onyxia's Lair",
-              "droppedBy": "Onyxia"
-            }
-          }
-        ],
-        "legs": [
-          {
-            "wowId": 279495,
-            "name": "Leggings of Overwhelming Power",
-            "stats": "+54 Shadow Damage, +18 Int, +1% Hit Chance",
-            "place": 0,
-            "source": "Well of Sorrow \u2014 The Barrow Deeps",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Barrow Deeps",
-              "droppedBy": "Well of Sorrow"
-            }
-          },
-          {
-            "wowId": 278520,
-            "name": "Moonscribe Trousers",
-            "stats": "+26 Spell Power, +32 Int, +1% Hit Chance",
-            "place": 1,
-            "source": "Time-Lost Battalion \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Time-Lost Battalion"
-            }
-          },
-          {
-            "wowId": 278389,
-            "name": "Wildweave Pants",
-            "stats": "+27 Spell Power, +21 Int, +1.6% Hit Chance, +10 Fire Res",
-            "place": 2,
-            "source": "Tracker Stillwind \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Tracker Stillwind"
-            }
-          },
-          {
-            "wowId": 278934,
-            "name": "Dreadspun Legwraps",
-            "stats": "+21 Spell Power, +1.5% Hit Chance, +1% Critical Strike Chance, +12 Shadow Res",
-            "place": 3,
-            "source": "Khalith the Dreadspinner \u2014 The Barrow Deeps",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Barrow Deeps",
-              "droppedBy": "Khalith the Dreadspinner"
-            }
-          },
-          {
-            "wowId": 22342,
-            "name": "Leggings of Torment",
-            "stats": "+34 Shadow Damage, +16 Int, +16 Sta",
-            "place": 4,
-            "source": "Lord Valthalak \u2014 Blackrock Spire",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Spire",
-              "droppedBy": "Lord Valthalak"
-            }
-          },
-          {
-            "wowId": 273920,
-            "name": "Pants of Conviction",
-            "stats": "+15 Spell Power, +18 Int, +1% Critical Strike Chance, +9 Nature Res",
-            "place": 5,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          }
-        ],
-        "feet": [
-          {
-            "wowId": 278463,
-            "name": "Shriekstep Slippers",
-            "stats": "+36 Shadow Damage, +19 Int, +1.3% Hit Chance",
-            "place": 0,
-            "source": "Kathris \u00b7 Kathris the Haunted \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Kathris the Haunted"
-            }
-          },
-          {
-            "wowId": 278254,
-            "name": "Footwraps of the Fallen Watch",
-            "stats": "+19 Spell Power, +14 Int, +12 Spi, +19 Spell Damage vs Undead",
-            "place": 1,
-            "source": "Time-Lost Battalion \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Time-Lost Battalion"
-            }
-          },
-          {
-            "wowId": 278455,
-            "name": "Footwraps of Serenity",
-            "stats": "+10 Spell Damage, +18 Spi, +1% Critical Strike Chance",
-            "place": 2,
-            "source": "Lady Starsong \u00b7 Council of Thorns \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Council of Thorns"
-            }
-          },
-          {
-            "wowId": 22084,
-            "name": "Virtuous Sandals",
-            "stats": "+12 Spell Power, +7 MP5, +13 Int",
-            "place": 3,
-            "source": "Quest: Anthion's Parting Words",
-            "resolvedSource": {
-              "sourceType": "quest",
-              "location": "Quest",
-              "droppedBy": "Quest: Anthion's Parting Words"
-            }
-          },
-          {
-            "wowId": 278556,
-            "name": "Sayaadstep Sandals",
-            "stats": "+13 Spell Damage, +25 Int, +11 Spi",
-            "place": 4,
-            "source": "Darlissa \u00b7 Ravus and Darlissa \u2014 The Barrow Deeps",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Barrow Deeps",
-              "droppedBy": "Ravus and Darlissa"
-            }
-          },
-          {
-            "wowId": 273923,
-            "name": "Treads of Conviction",
-            "stats": "+13 Spell Power, +12 Int, +11 Spi, +7 Nature Res",
-            "place": 5,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          }
-        ],
-        "rings": [
-          {
-            "wowId": 278981,
-            "name": "Signet of Darkhallow",
-            "stats": "+16 Spell Power, +1.2% Hit Chance, +9 Int",
-            "place": 0,
-            "source": "Sonya Darkhallow \u2014 The Barrow Deeps",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Barrow Deeps",
-              "droppedBy": "Sonya Darkhallow"
-            }
-          },
-          {
-            "wowId": 20682,
-            "name": "Elemental Focus Band",
-            "stats": "+22 Spell Power, +11 Int, +8 Sta",
-            "place": 1,
-            "source": "Prince Skaldrenox \u2014 Silithus",
-            "resolvedSource": {
-              "sourceType": "world",
-              "location": "Silithus",
-              "droppedBy": "Prince Skaldrenox"
-            }
-          },
-          {
-            "wowId": 278498,
-            "name": "Astraea's Promise",
-            "stats": "+13 Spell Damage, +14 Spi, +11 Int",
-            "place": 2,
-            "source": "Vaelorian \u00b7 Time-Lost Battalion \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Time-Lost Battalion"
-            }
-          },
-          {
-            "wowId": 278395,
-            "name": "Band of the Bound Wyrm",
-            "stats": "+15 Spell Power, +1.3% Hit Chance, +8 Sta, +28 Spell Damage vs Demons",
-            "place": 3,
-            "source": "Nythus the Dreambound \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Nythus the Dreambound"
-            }
-          },
-          {
-            "wowId": 13001,
-            "name": "Maiden's Circle",
-            "stats": "+18 Spell Power, +7 Int, +6 Spi",
-            "place": 4,
-            "source": "World drop: the auction house is quickest",
-            "resolvedSource": {
-              "sourceType": "world",
-              "location": "World Drop",
-              "droppedBy": "World drop"
-            }
-          },
-          {
-            "wowId": 278519,
-            "name": "Votive Ring",
-            "stats": "+11 Spell Damage, +11 Spi, +10 Int",
-            "place": 5,
-            "source": "Bandalar, Summit Guardian \u00b7 Bandalar \u2014 Hyjal Summit",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Hyjal Summit",
-              "droppedBy": "Bandalar, Summit Guardian"
-            }
-          },
-          {
-            "wowId": 278921,
-            "name": "Ring of Violet Diamonds",
-            "stats": "+19 Spell Power, +10 Int",
-            "place": 6,
-            "source": "Amethrax \u2014 The Barrow Deeps",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Barrow Deeps",
-              "droppedBy": "Amethrax"
-            }
-          }
-        ],
-        "trinkets": [
-          {
-            "wowId": 272438,
-            "name": "Weakness Analyzer",
-            "stats": "+18 Spell Power",
-            "place": 0,
-            "source": "Pix Xizzix \u2014 Stranglethorn Vale \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Stranglethorn Vale",
-              "droppedBy": "Pix Xizzix"
-            }
-          },
-          {
-            "wowId": 12930,
-            "name": "Briarwood Reed",
-            "stats": "+15 Spell Damage",
-            "place": 1,
-            "source": "Jed Runewatcher \u2014 Blackrock Spire",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Spire",
-              "droppedBy": "Jed Runewatcher"
-            }
-          },
-          {
-            "wowId": 276744,
-            "name": "Zarla's Snack Pouch",
-            "stats": "+11 Spell Power, +13 Nature Res",
-            "place": 2,
-            "source": "Blazeroar"
-          },
-          {
-            "wowId": 219345,
-            "name": "Infernal Lasso",
-            "stats": "+8 Spell Power",
-            "place": 3,
-            "source": "Quest: Brought to Heel",
-            "resolvedSource": {
-              "sourceType": "quest",
-              "location": "Quest",
-              "droppedBy": "Quest: Brought to Heel"
-            }
-          },
-          {
-            "wowId": 11832,
-            "name": "Burst of Knowledge",
-            "stats": "+8 MP5",
-            "place": 4,
-            "source": "Ambassador Flamelash \u2014 Blackrock Depths",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Depths",
-              "droppedBy": "Ambassador Flamelash"
-            }
-          },
-          {
-            "wowId": 17064,
-            "name": "Shard of the Scale",
-            "stats": "+8 MP5, +33 Spell Damage vs Dragonkin",
-            "place": 5,
-            "source": "Onyxia \u2014 Onyxia's Lair",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Onyxia's Lair",
-              "droppedBy": "Onyxia"
-            }
-          },
-          {
-            "wowId": 272438,
-            "name": "Weakness Analyzer",
-            "stats": "+18 Spell Power",
-            "place": 6,
-            "source": "Pix Xizzix \u2014 Stranglethorn Vale \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Stranglethorn Vale",
-              "droppedBy": "Pix Xizzix"
-            }
-          },
-          {
-            "wowId": 12930,
-            "name": "Briarwood Reed",
-            "stats": "+15 Spell Damage",
-            "place": 7,
-            "source": "Jed Runewatcher \u2014 Blackrock Spire",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Spire",
-              "droppedBy": "Jed Runewatcher"
-            }
-          },
-          {
-            "wowId": 276744,
-            "name": "Zarla's Snack Pouch",
-            "stats": "+11 Spell Power, +13 Nature Res",
-            "place": 8,
-            "source": "Blazeroar"
-          },
-          {
-            "wowId": 219345,
-            "name": "Infernal Lasso",
-            "stats": "+8 Spell Power",
-            "place": 9,
-            "source": "Quest: Brought to Heel",
-            "resolvedSource": {
-              "sourceType": "quest",
-              "location": "Quest",
-              "droppedBy": "Quest: Brought to Heel"
-            }
-          },
-          {
-            "wowId": 11832,
-            "name": "Burst of Knowledge",
-            "stats": "+8 MP5",
-            "place": 10,
-            "source": "Ambassador Flamelash \u2014 Blackrock Depths",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Blackrock Depths",
-              "droppedBy": "Ambassador Flamelash"
-            }
-          },
-          {
-            "wowId": 17064,
-            "name": "Shard of the Scale",
-            "stats": "+8 MP5, +33 Spell Damage vs Dragonkin",
-            "place": 11,
-            "source": "Onyxia \u2014 Onyxia's Lair",
-            "resolvedSource": {
-              "sourceType": "dungeon",
-              "location": "Onyxia's Lair",
-              "droppedBy": "Onyxia"
-            }
-          }
-        ]
-      },
+      "priest:discipline": {},
+      "priest:holy": {},
+      "priest:shadow": {},
       "rogue:assassination": {
         "head": [
           {
