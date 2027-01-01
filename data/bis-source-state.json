@@ -153,7 +153,7 @@
       "lastModified": null,
       "sha256": "38ac58e3b0f1b6a7bcbd7ce54fcfee373e8a7a2b1729a1992993d4af020f9a77",
       "readOn": "2026-12-31",
-      "status": 200
+      "status": 304
     },
     "https://wowtbc.gg/page-data/warcraftforever/bis-list/destruction-warlock/page-data.json": {
       "etag": "\"e32af8d67ec91a057e150bc8343e5280-ssl\"",
@@ -221,211 +221,211 @@
     "https://www.wowhead.com/forever/guide/classes/druid/restoration/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "9b7d32ed254fbd87c4b62a1dba655d26a9102ffa27e2d7d720c273a93b90040a",
-      "readOn": "2026-12-31",
+      "sha256": "aae5b872b6c00c8db78a143918bbaf97c44955a1e2e67b30004d5d3cb4efb50c",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/druid/feral/bis-gear-tank": {
       "etag": null,
       "lastModified": null,
-      "sha256": "cb0fc5c168c3c7c383e4ddde7a0fd90239d618777ba2c366c006f8d28e500cb4",
-      "readOn": "2026-12-31",
+      "sha256": "4c5831d8796503a14a3a13883055e21c7f196a71b086e05d15e5126a6800d697",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/hunter/beast-mastery/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "7885cf1826f959435ac5f2e1eaca815376bc215e6d3a87df91dca984dc06c814",
-      "readOn": "2026-12-31",
+      "sha256": "dc21be8e9101082db5514ccc778ace5668e8273872a3d8cb1d604c2929e048a3",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/hunter/survival/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "28faadf5661f1722e5771861910da2a0197e44b1a5701d43970e25bc90f6c26b",
-      "readOn": "2026-12-31",
+      "sha256": "cece2c62116ab19751c9ee45af240444e820165b909f54647a56391ec09b643d",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/paladin/holy/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "f3ce1fe4862698bfc475d5d7719f4211aaa56ea9ceac2b0821f8d22a2438db99",
-      "readOn": "2026-12-31",
+      "sha256": "1d1868b2d3bc442b77c6c28f39867fb8e07c156c1d5325ab108269e6eb7dea0f",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/mage/frost/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "abba1ec388107e8a19173e029a430d0c49312c0b18e55273d2965edb6b8284fe",
-      "readOn": "2026-12-31",
+      "sha256": "ba044de344da80e28845826f15a3a3b64f6d23cee1616c3f3e2d86af32fe8346",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/paladin/protection/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "88006bb8fc9c3bc11e004b17026ecdb91d78dc6c77b0e274e1a2860c73f1ea43",
-      "readOn": "2026-12-31",
+      "sha256": "7cb9ac29638513e16aeba97eca01f82692536e8d0f2783bdc282bc9ae3bf41f5",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/druid/balance/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "cc52e5b16bfca3b8771b1224c42eea49d4d8ff25a3477aee34d925a99c01c96b",
-      "readOn": "2026-12-31",
+      "sha256": "c0bc76d14695a3b810c45ba30af17ce36ce7eda504c92157f750b13b7e0c3cff",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/mage/fire/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "b6338fb5f399d4d196fcd8c23b2b5403d575d5fd53f62b23cc8f80af3658f88c",
-      "readOn": "2026-12-31",
+      "sha256": "03867fc891bba93d88198c87f34eec98c2e5b66ae6605dacb3246f91caeacd01",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/priest/discipline/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "d9f01197c1aa96b2914f509e191cc819008f9eba76277b341919ffea3538c4e4",
-      "readOn": "2026-12-31",
+      "sha256": "755df344b216e139dd3ff4e05dc8670b8103096df3b418a8b9174326204bddff",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/druid/feral/bis-gear-dps": {
       "etag": null,
       "lastModified": null,
-      "sha256": "32017905a53a1e9b3082cba6708a0fe00502252d747dc42afc65db24f9494ead",
-      "readOn": "2026-12-31",
+      "sha256": "e71c6961d25bd05abc0fc8b5350b41e4c81a5c4812f0f59f9da8ec644fcaa453",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/hunter/marksmanship/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "776e5a26cc3f41bdbf980b1f5fb31dc8ef439dec299b6a089a2ff67c8ab2956f",
-      "readOn": "2026-12-31",
+      "sha256": "3d3c7af56e7048a4d6df90737fcc2881497edaf11e167895b6c189c1b04a912e",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/rogue/combat/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "9ca1b437e27e55dddfec59c0cfbbc4e2ad4707ef89915f9647762dc17164a6eb",
-      "readOn": "2026-12-31",
+      "sha256": "da348e5aa6aea7ad579a6f78044dbed867b01bc9e12f9c93df9b8f9335105e92",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/priest/holy/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "72bfb1037f419c628b0ce96e64b1c7642a7590953707726fc31f74bba8fb101b",
-      "readOn": "2026-12-31",
+      "sha256": "dc83bb9c7a347eac3acd9880a885f5af99850313854582ea23caa0d64a95e06d",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/shaman/enhancement/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "cdc4c1db1690638476b7e2cd4bd1db5a671339386560f40ea2fe6baa74dd6eea",
-      "readOn": "2026-12-31",
+      "sha256": "d6bbf95e8f0c31d4f305fa4cfc9a66287d3f880b9888cb136a4f5f7610583743",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/paladin/retribution/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "4cd509280f995c22dc7203e3c43f961e492b885b36f463705609789d9ab145f7",
-      "readOn": "2026-12-31",
+      "sha256": "3d553dfb9cd9416a1f13628f1fd1a8eb1f2fd00bd0e8af2ec7bba8f7739b7e15",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/shaman/restoration/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "810dddaf62b1be50ee0219867104ded4ecb730b485b913bf74472f872a159268",
-      "readOn": "2026-12-31",
+      "sha256": "08a5ec8220080db81964cce21687c8b49f641e35acf4992a964670c02af2fb75",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/mage/arcane/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "65fb696c68e388c33f0eeebb1c2b1dacc288da578ce8840faf13e8bf4d777f40",
-      "readOn": "2026-12-31",
+      "sha256": "b6bd49ef86707c164eb3ea9e7162c10109035e2cebe58aa6b6fff545525c18ac",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/priest/shadow/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "bbbd0a61343844d2d7d256bddc83dafbfa330a15427b224887ae2487444b0ec0",
-      "readOn": "2026-12-31",
+      "sha256": "b2e3a5bd185d1d32c5de398753dc795d4b4cc307301ec5834f0c8201b0309cf9",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warrior/fury/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "e867870235981031fd084d28b8670496af3d039f96eabbfd59d977281e87f715",
-      "readOn": "2026-12-31",
+      "sha256": "d99ee7c1672df47756a986f7e6100f4b5add6d9720e02161757c632bc3b1bc57",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/rogue/assassination/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "e3faf02791d9ef943b1e73aa0a89a308e6dd648efbace989b5952589abb378ed",
-      "readOn": "2026-12-31",
+      "sha256": "fd4b6d0b54d988cc2e96eda2dc0590dcfae42dec772cc3a22afc98acd8ad403d",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/shaman/elemental/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "b0b7c6a5aa5a1e3b96b2c2c59d209afb1c378efa935d60aeb86e862d49bc1a3d",
-      "readOn": "2026-12-31",
+      "sha256": "86f2babe28e2ec1df0017b2db178a090c296e9f59c7f81b08573c54afc8366b3",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/rogue/subtlety/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "4a8f8405535a1753ff13933399b1d86fa2d6eac2a9b2bfd5d74b9245882c9479",
-      "readOn": "2026-12-31",
+      "sha256": "96a49cfb92b5e2c5c7b2c88de95dd451b34aef6911e2c9df6fffe06919576a93",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warlock/destruction/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "1d4a00491a457ad0e28ebfffc9517f424def2f5c6b3b6dbfd9abbd127f8cb7ac",
-      "readOn": "2026-12-31",
+      "sha256": "b03c2fb60fb76f72b71fab32924cab5eceeb4e4b5469ce9ebcb4436a7c9188f0",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warrior/arms/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "108bd5c7ce9650c55efa6199f23d9a5152dfa7db7722a8d9a4aeb0854f7925df",
-      "readOn": "2026-12-31",
+      "sha256": "c2607aff6bd10f32dba1a53ac41d08c9cb8bb5954cad0e24f0271457195f190c",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warlock/affliction/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "d41db705c3e61ca6fcbee5a7c9a4b157f036bc695b8dcc736aa79397a8a6177e",
-      "readOn": "2026-12-31",
+      "sha256": "071e51bbb05beac56984163a16f7cef0d6b8834192ed71415f6279d281bfddd6",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warrior/protection/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "997d8236f9f3b20b524252082dc8699475a6399e94aef2216b1d54e53c22be2d",
-      "readOn": "2026-12-31",
+      "sha256": "d43482573fafed51b46ce1ae59bba78c52f0df6825d3ea954ab01688a13209a9",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/guide/classes/warlock/demonology/bis-gear": {
       "etag": null,
       "lastModified": null,
-      "sha256": "9e167667c9866ab7909fcfbf0718bafffe715682dcb40b57fecb6b8c9a6f7793",
-      "readOn": "2026-12-31",
+      "sha256": "0d9c7188be6d1ff0dcd081bcf153724f970ade768320a4a92f2886f88fc074ac",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/sets": {
       "etag": null,
       "lastModified": null,
-      "sha256": "dd4f62da96a4a73d416548e0e4468592b491e7b4f9f50ceb14bc873c0eee1f68",
-      "readOn": "2026-12-31",
+      "sha256": "ab8d302433c83ed0d13184f2d2debbf31efab34d51f44b06dad9b4c5c3075228",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/news": {
       "etag": null,
       "lastModified": null,
-      "sha256": "286e48b1e901c21f6d979f45e6f125f2d50781a63490a71c144741c412d287dc",
-      "readOn": "2026-12-31",
+      "sha256": "db9440e3de274d1d37f7af4b187b8a3d715c969e847510c1b3b8f8680b729369",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/article/hotfix-1-60-1-71309-death-mark-hunter-talents": {
@@ -501,29 +501,29 @@
     "https://endgametools.com/en/wow-forever/bis/mage-arcane": {
       "etag": null,
       "lastModified": null,
-      "sha256": "338cf05909e4c27d0921fe39453e0cf975c68928cd11cb9e9fbc8393e511b52e",
-      "readOn": "2026-12-24",
+      "sha256": "b8aabe7949499cb6408874271572b07d631e561428847d5ac6d4dd9d659377d4",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://endgametools.com/en/wow-forever/bis/mage-fire": {
       "etag": null,
       "lastModified": null,
-      "sha256": "5503457ad90241fc3ad307d32c9c8a345379f9307f3b541e24bb219ee47d7af4",
-      "readOn": "2026-12-24",
+      "sha256": "f1a18af1d127d99910faf4f6ca415e7bb6c9d38c034cc12bb4e253c3ce50bfe1",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://endgametools.com/en/wow-forever/bis/mage-frost": {
       "etag": null,
       "lastModified": null,
-      "sha256": "2b1a463caf2bfcfdea1629a96721115a170b8ae73f10c118ad27bb70d97e8928",
-      "readOn": "2026-12-25",
+      "sha256": "8851efa43621bf93b16dbbc3a4344b6f5e0094881b3cd0e472ccafb9e09bce0b",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://endgametools.com/en/wow-forever/bis/paladin-holy": {
       "etag": null,
       "lastModified": null,
-      "sha256": "1f087283ca3c435955efe1f2184975c0f19fcdaf7a1b205ebed3a22b550fe5c8",
-      "readOn": "2026-12-25",
+      "sha256": "76dc19c4c6a832d43e6ad289c02b6b0271a0a863598b736f90396473d28f2dd3",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://endgametools.com/en/wow-forever/bis/paladin-protection": {
@@ -662,8 +662,8 @@
     "https://foreverdb.net/set/473": {
       "etag": null,
       "lastModified": null,
-      "sha256": "1e6a1e849ec30704d8cee12d3497d25c44d7ab38eb3541c1d85e2ae819ca196b",
-      "readOn": "2026-12-31",
+      "sha256": "cc0f114ce01f29ea8483400f447b1b969e3273c510fd60c3c6eceb91d83f267d",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/142": {
@@ -690,36 +690,36 @@
     "https://foreverdb.net/set/81": {
       "etag": null,
       "lastModified": null,
-      "sha256": "90b5e09ae40263beda72b21c57b5d60143d40b177776452b1e79b7fd86a70143",
-      "readOn": "2026-12-31",
+      "sha256": "5cbb9344171db087e7f377c49e5fabbd0d2f79edf991f36c42b1e4d622ad9906",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/1782": {
       "etag": null,
       "lastModified": null,
-      "sha256": "c34fa59eaa53667a2a947f106e28fcc4318b36f3f11e3c12d56c03f5477caf1d",
-      "readOn": "2026-12-31",
+      "sha256": "c186b1074add2d32b5d7add5fcf7f9cb5856f3702211feabecf9405324846266",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/181": {
       "etag": null,
       "lastModified": null,
-      "sha256": "ed8bb0a559306b07d8c77cd347631f90a7e2fca6f743af33b421979bd89a80f7",
-      "readOn": "2026-12-31",
+      "sha256": "3ac1345b6c7523c6217809c267a26988c3298cd7ce0e72fbb07296d60559d6f7",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/1670": {
       "etag": null,
       "lastModified": null,
-      "sha256": "4448d034fcd9b62bedc27f9103d0c5d7c0ab07c954497a9b9acf734e5180e8f2",
-      "readOn": "2026-12-31",
+      "sha256": "9ed84a39e0dc42af55a1346286e0a890069736556c02dad847a3cff307318999",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/144": {
       "etag": null,
       "lastModified": null,
-      "sha256": "1c8671b08abd855dc9a2dc5f13ad34d4ac34cf455d271a5a17fa76e31b15879f",
-      "readOn": "2026-12-31",
+      "sha256": "0c3715b2603658802db4cf896fcec4641411985805446873182521d7dc42b147",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/184": {
@@ -802,29 +802,29 @@
     "https://foreverdb.net/set/185": {
       "etag": null,
       "lastModified": null,
-      "sha256": "4025314e091c559eb37471425589e39f0e8715d91156c95cd6433454b3921a0d",
-      "readOn": "2026-12-31",
+      "sha256": "5fadae43e53622b26078dfc1a5feba341d4efb877caebcc3a132e2688e20cd7a",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/1666": {
       "etag": null,
       "lastModified": null,
-      "sha256": "c292321ecaeb281bd26ee3d706927491245343712dcb4aa8b55b8a1e98de672e",
-      "readOn": "2026-12-31",
+      "sha256": "f15d01a364356cc7b997f4ed1ea3f9855c822a8de508f0e1e099b8f1ca6dcb81",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/182": {
       "etag": null,
       "lastModified": null,
-      "sha256": "1c2755673aaff9649e88e61d7c5d4a4e50f14ca0ca20b612a2985f964e4d00e5",
-      "readOn": "2026-12-31",
+      "sha256": "a867d99e798800a07eb21ed3af3d6734c02548d3f3b7f2b532dcecb98e3d4b6b",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/1674": {
       "etag": null,
       "lastModified": null,
-      "sha256": "fe6d102264a5c5f5c85b53bd0e63dc69b056cf72b0846696dda40805daf000ca",
-      "readOn": "2026-12-31",
+      "sha256": "d3e27b5c0eed52aff5c52fdcdefaed697992760b4f98b2b27a2655ae0026860c",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/361": {
@@ -928,71 +928,71 @@
     "https://foreverdb.net/set/517": {
       "etag": null,
       "lastModified": null,
-      "sha256": "b03d292a70604f42b873b75edfaf265dc85611a2516a64406ea12d8ee9cc46c7",
-      "readOn": "2026-12-31",
+      "sha256": "a46ef8e6a7b05c5f22a85010a961481a316640e7e7e59cf14ffbbcdcab5b55c0",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/1671": {
       "etag": null,
       "lastModified": null,
-      "sha256": "8de48c59329fc07101e786da012746fd6d0056134cb672ac20cfa362a1a9c660",
-      "readOn": "2026-12-31",
+      "sha256": "12801fd4767d85ecb92876769ebf56549e5d9102076904c061eb882a3b830ae4",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/122": {
       "etag": null,
       "lastModified": null,
-      "sha256": "a53b82978971492cc5da84c8248c823f5c21f3b10ff24ef9784f1d3a65e284a2",
-      "readOn": "2026-12-31",
+      "sha256": "bcd7f2c9f16cc747f275e5b954b1faa37d9852c5c7c6bd0ec98aa3eacbb6c39b",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/1787": {
       "etag": null,
       "lastModified": null,
-      "sha256": "88dc7ccff2831d8edea835a112c58aa6d912af00816909771658c510e51a75cc",
-      "readOn": "2026-12-31",
+      "sha256": "bce32e5321d96e149cae5b880dd499dbd1399c690153fadf90ffd011c0326393",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/520": {
       "etag": null,
       "lastModified": null,
-      "sha256": "631a5d0e2a076701b59c58380b210a2ef99bb668730ec5d76fdc6e24021ab412",
-      "readOn": "2026-12-29",
+      "sha256": "1cb1b80a3a5fc727d64f7d74eaade1ae9c623ce3c6620344cc38013cfc9dcdab",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/1785": {
       "etag": null,
       "lastModified": null,
-      "sha256": "a5b5e7eca7438ccc6cf30d1015cb0dce4ddaee101809f4553738188fc4ae7390",
-      "readOn": "2026-12-29",
+      "sha256": "2a7a50c742aa6fb21794ea6e8b6cf898a80950b14bae2f0a2154c8da3008944d",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/387": {
       "etag": null,
       "lastModified": null,
-      "sha256": "4e27d27022a08fc3ae89e7f297d61d146b07c63372227575d40053cb990e47da",
-      "readOn": "2026-12-31",
+      "sha256": "8e2750afc2f7a6f8d57cc7af9b321093143b7d1b0007fe66737c167bd99db7e3",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/1727": {
       "etag": null,
       "lastModified": null,
-      "sha256": "9c6b90e7033293a52d00f0bafb9bbf3dc85f741b639e791b3528802c96c26bb6",
-      "readOn": "2026-12-31",
+      "sha256": "ec087b17a286f15b907cd771125157c7acb6dd7e0de030fbdfe2917e3f05649e",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/183": {
       "etag": null,
       "lastModified": null,
-      "sha256": "c39cccc0476e640cf37c499721a450ad2641af9a7e0884cbb948b13d20c022e2",
-      "readOn": "2026-12-31",
+      "sha256": "09ee92cdd5ae560fa3d83a8f8739e3c519a6ef8cc44a505c6f28781b1ad82d17",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/1680": {
       "etag": null,
       "lastModified": null,
-      "sha256": "766e0600c8f1a79d1bba946324066d78cb3e5a1672fb1c649273a5d8d3a856cd",
-      "readOn": "2026-12-31",
+      "sha256": "40be5aadcb82db6c18b17d4d063d73da706acc9c29954ea82076f16a95749fbf",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/341": {
@@ -1019,29 +1019,29 @@
     "https://foreverdb.net/set/516": {
       "etag": null,
       "lastModified": null,
-      "sha256": "e99437d6240b3260bdb34b658cce4ef289debe9c0c33c5e451788b9ec2c26e76",
-      "readOn": "2026-12-31",
+      "sha256": "a09dc915f609b17dc4c9fea927d32309149ca6d2df3b89dad73c7644db47df17",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/1673": {
       "etag": null,
       "lastModified": null,
-      "sha256": "9066e5709bdbd65b94a62c4fab1ea56d65877ce92288682dc520dcd74027ce9a",
-      "readOn": "2026-12-31",
+      "sha256": "4d214fc6c1584956554178e24ba0765c950a2399e3bc42ed30599cf918a76de6",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/402": {
       "etag": null,
       "lastModified": null,
-      "sha256": "a7f2aff5627e242b6bbd874dc5767d35d666064d57ab81c2351ec48553e0ca0d",
-      "readOn": "2026-12-31",
+      "sha256": "d303b8cfc7be19b630c8768db16f3c2d2951d76416a6ebdb697d414c08b42f13",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/401": {
       "etag": null,
       "lastModified": null,
-      "sha256": "0520a01dc893ae1cdc58c0c7a1fec51cd8285b8a9c37d23ba390d1fc639e6ba5",
-      "readOn": "2026-12-30",
+      "sha256": "9f824dff28fdf357c533df74e2e5fb6935841352a7a74e917b392ee5508ca17f",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/1744": {
@@ -3132,8 +3132,8 @@
     "https://foreverdb.net/set/470": {
       "etag": null,
       "lastModified": null,
-      "sha256": "0c4319f3aeb0344398567812c93003c2852a66718f7beb29a622b4f1a5edd4df",
-      "readOn": "2026-12-30",
+      "sha256": "621579263112c127b24b923dbfdfddb20fc1dc12c915bf96793f32563eaec30b",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/2105": {
@@ -3482,8 +3482,8 @@
     "https://www.wowhead.com/forever/item=278412&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "c08ca8111a88a0fd0baef1637a0158350d04a19714f7e7f9a2685a3a1ad56c9b",
-      "readOn": "2026-12-25",
+      "sha256": "fa33df895e49254e3d2226a878daa6822d7eeebd9fded09e99777001358302ab",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=278413&xml": {
@@ -3517,8 +3517,8 @@
     "https://www.wowhead.com/forever/item=278426&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "411ad3ac5a764df6f0f96132cf68a4dfb6108754dde3a50e169ee3848f270396",
-      "readOn": "2026-12-25",
+      "sha256": "80feb960a3180ca0f9b5db686b92bda9f59a0837fd441fdb6d1fde004a25f3ff",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=278416&xml": {
@@ -3720,8 +3720,8 @@
     "https://www.wowhead.com/forever/item=279047&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "93b35797991905dbb0765828a7e51b5915892f491cdbca2e24898f16535e6fb8",
-      "readOn": "2026-12-25",
+      "sha256": "fc03c4765dc4aa944225a49f9ee311d95a7addd1506e63b30db567663184f42d",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=279491&xml": {
@@ -3853,8 +3853,8 @@
     "https://foreverdb.net/set/2098": {
       "etag": null,
       "lastModified": null,
-      "sha256": "5fbd2cd7c84db7094ae32d534773ddcb479cfaa4e2067cd18498c8329b1d2650",
-      "readOn": "2026-12-31",
+      "sha256": "eb83f08b6d1ded0682e42e6e3d4c178ac4b0aa0fcfc1e0321590e39f30d18e67",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/set/2102": {
@@ -4574,8 +4574,8 @@
     "https://www.wowhead.com/forever/item=12930&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "8fc2b1d2e6d29bed5f849f82b2627f27d4db596dd2e63b028ce6f664997c4226",
-      "readOn": "2026-12-25",
+      "sha256": "feab3da46ed8972b79b6b711afb9266431947f0d4bb8a7673d8888585136e571",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=12940&xml": {
@@ -4728,8 +4728,8 @@
     "https://www.wowhead.com/forever/item=13098&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "98d821d1c79c822e837b86bcf0d9f073e7c3cd3134835fe28ac0e59295d14c77",
-      "readOn": "2026-12-25",
+      "sha256": "939e235e62670eed63a0efa306e20d49d798310f81c04bd04d43c09342039a9b",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=13101&xml": {
@@ -4798,8 +4798,8 @@
     "https://www.wowhead.com/forever/item=13141&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "72c1fef0568b8ecd78b2270b5418d0c86a643cffb6249309a660107ba713829d",
-      "readOn": "2026-12-25",
+      "sha256": "8ed07639fae18d2905b832f8e81606f7bc0af104a62e5fb57d65f50d839ad420",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=13146&xml": {
@@ -5743,8 +5743,8 @@
     "https://www.wowhead.com/forever/item=18102&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "318e29421112f31e3003e8f9be9af140d2daec959db4ce44b1b5abb55743fc7e",
-      "readOn": "2026-12-25",
+      "sha256": "0a987ed95b7f9e3869e5533c61de6b113e8ffaa7ee165a58a7431e7c96c5ee0b",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=18301&xml": {
@@ -5862,8 +5862,8 @@
     "https://www.wowhead.com/forever/item=18371&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "5f7c2b932c9f2950899f270353d9a299726da4532dbaaec70c5139c7d3e09998",
-      "readOn": "2026-12-25",
+      "sha256": "e63ef6c177c559dad9edfec38f2c5402e11032e6aa3683dbab0d8c616c9ebc33",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=18377&xml": {
@@ -6625,8 +6625,8 @@
     "https://www.wowhead.com/forever/item=22207&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "0ae7bd5986118048a1e14d2cb990cb1b15c8f9cb04f47149ea655699c3e62ab6",
-      "readOn": "2026-12-25",
+      "sha256": "ca6c6344bc53dda976545b710d7341c4829af7986310c655d3a2fb69aecbb6b1",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=22225&xml": {
@@ -6695,8 +6695,8 @@
     "https://www.wowhead.com/forever/item=22267&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "3ae25c0d24b8760eb6a78ea4cc1f6afb5ab898f1634ed71977d2454f354f7ec3",
-      "readOn": "2026-12-25",
+      "sha256": "1b68cef10439b1859b9c653e288484b24778d34b19e0899aabef8a3e2fad3a7c",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=22268&xml": {
@@ -6807,8 +6807,8 @@
     "https://www.wowhead.com/forever/item=22340&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "f9ff8513de6d7ecf3359db47cfda9a64fe8c33a09ac2ec3d5731ec3f759e20e6",
-      "readOn": "2026-12-25",
+      "sha256": "dacacbcdd18e805c88420bacf15071121525a1064b72f515bbf0ddf9d42957e8",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=22327&xml": {
@@ -9068,8 +9068,8 @@
     "https://www.wowhead.com/forever/item=278223&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "71ce3ec6ba62ccf33000647078b798bddb8ece96e3059938465eef1aa21c54d3",
-      "readOn": "2026-12-25",
+      "sha256": "9fa171191594b88b8b7e48c1fb4b5bac626147b4447a7f52ce15386231bbcdee",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=278226&xml": {
@@ -9194,8 +9194,8 @@
     "https://www.wowhead.com/forever/item=278294&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "de781e85864a9b7193fe970e7e23cb5c63d9df061f299d907a3f76cbff6eebef",
-      "readOn": "2026-12-25",
+      "sha256": "c469258a9dc0237a5a18f33b6057651efaccd2686f169b0693cd35c23ecbd103",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=278301&xml": {
@@ -9222,8 +9222,8 @@
     "https://www.wowhead.com/forever/item=278307&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "ea7a6f28fca57313c711e27b2162701234101bf4f5de0f1e10c756a515f348c1",
-      "readOn": "2026-12-25",
+      "sha256": "fa649c8b8baa214c3068a6b29c12416d97983dcd3bfdf685ae66acbc00581d47",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=278312&xml": {
@@ -9418,8 +9418,8 @@
     "https://www.wowhead.com/forever/item=278457&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "a790aaf23aab53d98bc37086f041442b119ec3c20e9545a5064a87e25ed0d1ff",
-      "readOn": "2026-12-30",
+      "sha256": "d1900303d216f5e481e75e7488684194e4793e7daf6795e3e8c2a3f4970f1e4b",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=278459&xml": {
@@ -9530,8 +9530,8 @@
     "https://www.wowhead.com/forever/item=278541&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "3e6a7eac4fdb8c6afb945ff09ddf11d44055977227e2b2e35ec158f3a609a022",
-      "readOn": "2026-12-25",
+      "sha256": "7a90265af167b9195d1b9708990ae518a5eb44bac58e1749cdafb7884f4b1ece",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=278545&xml": {
@@ -9838,8 +9838,8 @@
     "https://www.wowhead.com/forever/item=279495&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "5a23e2f605ad37744f29d2ca915b62d78069eb86dee96cac8f4dd495ad2e3a4e",
-      "readOn": "2026-12-25",
+      "sha256": "57537897125ecca1ca0cba288481f8a4b2b61f19cfc4a1d9ecaed8ab691671cd",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=279494&xml": {
@@ -9852,8 +9852,8 @@
     "https://www.wowhead.com/forever/item=279496&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "1b29cfc67292ea8f85676219069c4e6d60f297b67ea1d63fd5049d0f39e06dd3",
-      "readOn": "2026-12-25",
+      "sha256": "54b9936db3bdbf4578f69a63ef3b172aa9ab8ea06e919452596f443b90221e2b",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=279833&xml": {
@@ -10111,8 +10111,8 @@
     "https://www.wowhead.com/forever/item=284065&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "ae72708503dde7d64e3bf131f804306d85a7cda9be763351084cb5955a4ff491",
-      "readOn": "2026-12-25",
+      "sha256": "d42b442f059772cf946a58ab581f088ea8dfecb6fa6a4e22df47c7a83c4f4c75",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=284079&xml": {
@@ -10888,15 +10888,15 @@
     "https://foreverdb.net/article/december-18-hotfixes-camping-buffs-iron-will-free-apprentice-riding": {
       "etag": null,
       "lastModified": null,
-      "sha256": "44b5b3d4b368b9a17e5c7efacf8581ea7bdf541b2079da9e41dc308bf03fa907",
-      "readOn": "2026-12-31",
+      "sha256": "0aa833e5d503eee700ef3fac84b22bd442a422858580f03092804a45c5aae517",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://foreverdb.net/article/herb-flask-potion-prices-after-december-17-hotfix": {
       "etag": null,
       "lastModified": null,
-      "sha256": "2f605c203703c8be5254a3224c98cdda1a84ba6cfe8ed1270c96e1e5ae249c07",
-      "readOn": "2026-12-31",
+      "sha256": "8b16027d442663268c1abe3837e57db67b2a741ece9c7be33bd6f491cf1e3ed7",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=278228&xml": {
@@ -10923,8 +10923,8 @@
     "https://www.wowhead.com/forever/item=278965&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "79c030699a2849f8b42792bb328c0d97ccc53090f4803e84ca937df07caa335a",
-      "readOn": "2026-12-31",
+      "sha256": "8b808ecddf127bc0be609913fba0ab3c617c68b6235ac1bd8be559f4374d9616",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=278678&xml": {
@@ -11938,8 +11938,8 @@
     "https://foreverdb.net/article/december-22-hotfixes-dragonbreath-chili-oils-arcanum-of-rapidity-solo-farms": {
       "etag": null,
       "lastModified": null,
-      "sha256": "f0d765171a3af7a1940994eb14911bc92c43a4791f7720a46d052f8141fc2c36",
-      "readOn": "2026-12-31",
+      "sha256": "79accf2a60cc6605cf3f1306215d3523afe206774444b887a2e9cb55ad6c8978",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=20503&xml": {
@@ -11987,8 +11987,8 @@
     "https://www.wowhead.com/forever/item=278539&xml": {
       "etag": null,
       "lastModified": null,
-      "sha256": "f610e0cececd0baeee6162b895b9badc7f6729b106c8f7544293d707412a8032",
-      "readOn": "2026-12-30",
+      "sha256": "2be769513072806013ec78d1b174a7f80807c95fc30cae21f795a24438b74325",
+      "readOn": "2027-01-01",
       "status": 200
     },
     "https://www.wowhead.com/forever/item=272838&xml": {
@@ -160023,7 +160023,7 @@
       "id": 473,
       "name": "The Highlander's Intent",
       "url": "https://foreverdb.net/set/473",
-      "readOn": "2026-12-31",
+      "readOn": "2027-01-01",
       "pieces": [
         20054,
         20047,
@@ -160150,7 +160150,7 @@
       "id": 81,
       "name": "The Postmaster",
       "url": "https://foreverdb.net/set/81",
-      "readOn": "2026-12-31",
+      "readOn": "2027-01-01",
       "pieces": [
         13390,
         13388,
@@ -160181,7 +160181,7 @@
       "id": 1782,
       "name": "The Postmaster",
       "url": "https://foreverdb.net/set/1782",
-      "readOn": "2026-12-31",
+      "readOn": "2027-01-01",
       "pieces": [],
       "bonuses": [
         {
@@ -160214,7 +160214,7 @@
       "id": 181,
       "name": "Magister's Regalia",
       "url": "https://foreverdb.net/set/181",
-      "readOn": "2026-12-31",
+      "readOn": "2027-01-01",
       "pieces": [
         16685,
         16683,
@@ -160252,7 +160252,7 @@
       "id": 1670,
       "name": "Magister's Regalia",
       "url": "https://foreverdb.net/set/1670",
-      "readOn": "2026-12-31",
+      "readOn": "2027-01-01",
       "pieces": [],
       "bonuses": [
         {
@@ -160277,7 +160277,7 @@
       "id": 144,
       "name": "Ironfeather Armor",
       "url": "https://foreverdb.net/set/144",
-      "readOn": "2026-12-31",
+      "readOn": "2027-01-01",
       "pieces": [
         15066,
         15067
@@ -160584,7 +160584,7 @@
       "id": 185,
       "name": "Wildheart Raiment",
       "url": "https://foreverdb.net/set/185",
-      "readOn": "2026-12-31",
+      "readOn": "2027-01-01",
       "pieces": [
         16716,
         16715,
@@ -160626,7 +160626,7 @@
       "id": 1666,
       "name": "Wildheart Raiment",
       "url": "https://foreverdb.net/set/1666",
-      "readOn": "2026-12-31",
+      "readOn": "2027-01-01",
       "pieces": [],
       "bonuses": [
         {
@@ -160651,7 +160651,7 @@
       "id": 182,
       "name": "Vestments of the Devout",
       "url": "https://foreverdb.net/set/182",
-      "readOn": "2026-12-31",
+      "readOn": "2027-01-01",
       "pieces": [
         16696,
         16691,
@@ -160689,7 +160689,7 @@
       "id": 1674,
       "name": "Vestments of the Devout",
       "url": "https://foreverdb.net/set/1674",
-      "readOn": "2026-12-31",
+      "readOn": "2027-01-01",
       "pieces": [],
       "bonuses": [
         {
@@ -161099,7 +161099,7 @@
       "id": 517,
       "name": "Sorcerer's Regalia",
       "url": "https://foreverdb.net/set/517",
-      "readOn": "2026-12-31",
+      "readOn": "2027-01-01",
       "pieces": [
         22062,
         22063,
@@ -161133,7 +161133,7 @@
       "id": 1671,
       "name": "Sorcerer's Regalia",
       "url": "https://foreverdb.net/set/1671",
-      "readOn": "2026-12-31",
+      "readOn": "2027-01-01",
       "pieces": [
         226943,
         226944,
@@ -161171,7 +161171,7 @@
       "id": 122,
       "name": "Necropile Raiment",
       "url": "https://foreverdb.net/set/122",
-      "readOn": "2026-12-31",
+      "readOn": "2027-01-01",
       "pieces": [
         14631,
         14629,
@@ -161202,7 +161202,7 @@
       "id": 1787,
       "name": "Necropile Raiment",
       "url": "https://foreverdb.net/set/1787",
-      "readOn": "2026-12-31",
+      "readOn": "2027-01-01",
       "pieces": [],
       "bonuses": [
         {
@@ -161227,7 +161227,7 @@
       "id": 520,
       "name": "Ironweave Battlesuit",
       "url": "https://foreverdb.net/set/520",
-      "readOn": "2026-12-29",
+      "readOn": "2027-01-01",
       "pieces": [
         22306,
         22311,
@@ -161265,7 +161265,7 @@
       "id": 1785,
       "name": "Ironweave Battlesuit",
       "url": "https://foreverdb.net/set/1785",
-      "readOn": "2026-12-29",
+      "readOn": "2027-01-01",
       "pieces": [],
       "bonuses": [
         {
@@ -161286,7 +161286,7 @@
       "id": 387,
       "name": "Warlord's Regalia",
       "url": "https://foreverdb.net/set/387",
-      "readOn": "2026-12-31",
+      "readOn": "2027-01-01",
       "pieces": [
         272500,
         272505,
@@ -161314,7 +161314,7 @@
       "id": 1727,
       "name": "Warlord's Regalia",
       "url": "https://foreverdb.net/set/1727",
-      "readOn": "2026-12-31",
+      "readOn": "2027-01-01",
       "pieces": [
         231596,
         231601,
@@ -161341,7 +161341,7 @@
       "id": 183,
       "name": "Dreadmist Raiment",
       "url": "https://foreverdb.net/set/183",
-      "readOn": "2026-12-31",
+      "readOn": "2027-01-01",
       "pieces": [
         16702,
         16703,
@@ -161379,7 +161379,7 @@
       "id": 1680,
       "name": "Dreadmist Raiment",
       "url": "https://foreverdb.net/set/1680",
-      "readOn": "2026-12-31",
+      "readOn": "2027-01-01",
       "pieces": [],
       "bonuses": [
         {
@@ -161487,7 +161487,7 @@
       "id": 516,
       "name": "Soulforge Armor",
       "url": "https://foreverdb.net/set/516",
-      "readOn": "2026-12-31",
+      "readOn": "2027-01-01",
       "pieces": [
         22086,
         22087,
@@ -161521,7 +161521,7 @@
       "id": 1673,
       "name": "Soulforge Armor",
       "url": "https://foreverdb.net/set/1673",
-      "readOn": "2026-12-31",
+      "readOn": "2027-01-01",
       "pieces": [
         226999,
         227000,
@@ -161559,7 +161559,7 @@
       "id": 402,
       "name": "Field Marshal's Aegis",
       "url": "https://foreverdb.net/set/402",
-      "readOn": "2026-12-31",
+      "readOn": "2027-01-01",
       "pieces": [
         273329,
         273330,
@@ -161587,7 +161587,7 @@
       "id": 401,
       "name": "Lieutenant Commander's Aegis",
       "url": "https://foreverdb.net/set/401",
-      "readOn": "2026-12-30",
+      "readOn": "2027-01-01",
       "pieces": [
         273363,
         273365,
@@ -163352,7 +163352,7 @@
       "id": 470,
       "name": "The Highlander's Fortitude",
       "url": "https://foreverdb.net/set/470",
-      "readOn": "2026-12-30",
+      "readOn": "2027-01-01",
       "pieces": [
         20044,
         20051,
@@ -163481,7 +163481,7 @@
       "id": 2098,
       "name": "Manaflare Regalia",
       "url": "https://foreverdb.net/set/2098",
-      "readOn": "2026-12-31",
+      "readOn": "2027-01-01",
       "pieces": [
         280455,
         280454,
@@ -167032,11 +167032,10 @@
       3824,
       3829,
       3928,
-      4594,
       4625,
-      5095,
       6149,
-      6316,
+      6319,
+      7067,
       8831,
       8836,
       8838,
@@ -167060,13 +167059,14 @@
       13511,
       13512,
       13513,
-      13931,
+      14047,
+      14659,
       17756,
       18329,
+      224851,
       248821,
       248823,
       280603,
-      280929,
       286415
     ],
     "endgame": {
@@ -167077,1305 +167077,8 @@
       "hunter:beast_mastery": {},
       "hunter:marksmanship": {},
       "hunter:survival": {},
-      "mage:arcane": {
-        "head": [
-          {
-            "wowId": 278615,
-            "name": "Crown of the Hollow Queen",
-            "stats": "+29 Spell Power, +1% Hit Chance, +18 Int",
-            "place": 0,
-            "source": ""
-          },
-          {
-            "wowId": 278280,
-            "name": "Tempestwing Circlet",
-            "stats": "+20 Spell Power, +1.5% Critical Strike Chance, +28 Int",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 22267,
-            "name": "Spellweaver's Turban",
-            "stats": "+33 Spell Power, +1% Hit Chance, +13 Spi",
-            "place": 2,
-            "source": ""
-          },
-          {
-            "wowId": 226935,
-            "name": "Sorcerer's Crown",
-            "stats": "+21 Spell Power, +25 Int, +1% Critical Strike Chance",
-            "place": 3,
-            "source": ""
-          },
-          {
-            "wowId": 280455,
-            "name": "Manaflare Crown",
-            "stats": "+28 Spell Power, +22 Int, +1.1% Critical Strike Chance, +10 Nature Res",
-            "place": 4,
-            "source": ""
-          },
-          {
-            "wowId": 278247,
-            "name": "Hood of Twisted Renewal",
-            "stats": "+2% Critical Strike Chance, +22 Int, +10 Spell Damage",
-            "place": 5,
-            "source": ""
-          }
-        ],
-        "neck": [
-          {
-            "wowId": 278495,
-            "name": "King's Covenant",
-            "stats": "+27 Spell Power, +1.1% Hit Chance, +6 Int",
-            "place": 0,
-            "source": ""
-          },
-          {
-            "wowId": 278546,
-            "name": "Shockseed Amulet",
-            "stats": "+15 Spell Power, +1% Critical Strike Chance, +3 Spell Piercing",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 19426,
-            "name": "Orb of the Darkmoon",
-            "stats": "+22 Spell Power, +8 Spi, +11 Sta",
-            "place": 2,
-            "source": ""
-          },
-          {
-            "wowId": 22403,
-            "name": "Nacreous Shell Necklace",
-            "stats": "+1% Hit Chance, +9 Spell Power, +8 Int",
-            "place": 3,
-            "source": ""
-          },
-          {
-            "wowId": 12103,
-            "name": "Star of Mystaria",
-            "stats": "+1.3% Hit Chance, +7 Int, +7 Spi",
-            "place": 4,
-            "source": ""
-          },
-          {
-            "wowId": 278913,
-            "name": "Umbrinoth's Heart",
-            "stats": "+13 Spell Damage, +10 Int, +11 Spi",
-            "place": 5,
-            "source": ""
-          }
-        ],
-        "shoulders": [
-          {
-            "wowId": 280454,
-            "name": "Manaflare Mantle",
-            "stats": "+16 Spell Power, +1% Hit Chance, +4 Spell Piercing, +8 Nature Res",
-            "place": 0,
-            "source": ""
-          },
-          {
-            "wowId": 278946,
-            "name": "Deepburn Mantle",
-            "stats": "+26 Spell Power, +1.5% Hit Chance, +1% Critical Strike Chance",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 278441,
-            "name": "Dreamless Sky Epaulets",
-            "stats": "+21 Spell Power, +1.4% Hit Chance, +19 Int",
-            "place": 2,
-            "source": ""
-          },
-          {
-            "wowId": 19050,
-            "name": "Mantle of the Timbermaw",
-            "stats": "+17 Spell Power, +1% Critical Strike Chance, +13 Int",
-            "place": 3,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 278263,
-            "name": "Spritewing Mantle",
-            "stats": "+26 Int, +10 Spell Damage, +1% Critical Strike Chance",
-            "place": 4,
-            "source": ""
-          },
-          {
-            "wowId": 13185,
-            "name": "Sunderseer Mantle",
-            "stats": "+8 Spell Power, +17 Int, +3 Spell Piercing",
-            "place": 5,
-            "source": ""
-          }
-        ],
-        "back": [
-          {
-            "wowId": 278270,
-            "name": "Decayer's Drape",
-            "stats": "+16 Spell Power, +5 Spell Piercing, +1% Hit Chance",
-            "place": 0,
-            "source": ""
-          },
-          {
-            "wowId": 278539,
-            "name": "Astral Veil",
-            "stats": "+19 Spell Power, +1.1% Hit Chance, +10 Int",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 272411,
-            "name": "Arcanoweave Cloak",
-            "stats": "+16 Spell Power, +1% Hit Chance, +8 Int",
-            "place": 2,
-            "source": ""
-          },
-          {
-            "wowId": 17078,
-            "name": "Sapphiron Drape",
-            "stats": "+18 Spell Power, +11 Int, +0.5% Critical Strike Chance, +6 Frost Res, +6 Arcane Res",
-            "place": 3,
-            "source": ""
-          },
-          {
-            "wowId": 278917,
-            "name": "Drape of the Black March",
-            "stats": "+1.5% Critical Strike Chance, +9 Spell Damage, +6 Int",
-            "place": 4,
-            "source": ""
-          },
-          {
-            "wowId": 280205,
-            "name": "Cloak of Wild Majesty",
-            "stats": "+11 Spell Damage, +11 Int, +1% Haste",
-            "place": 5,
-            "source": ""
-          }
-        ],
-        "chest": [
-          {
-            "wowId": 280450,
-            "name": "Manaflare Robes",
-            "stats": "+21 Spell Power, +1.2% Hit Chance, +1.1% Critical Strike Chance, +10 Nature Res",
-            "place": 0,
-            "source": ""
-          },
-          {
-            "wowId": 14152,
-            "name": "Robe of the Archmage",
-            "stats": "+40 Spell Power, +1% Critical Strike Chance, +12 Int",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 278541,
-            "name": "Vest of Unshackled Beasts",
-            "stats": "+30 Spell Power, +5 Spell Piercing, +23 Int, +21 Spell Damage vs Humanoids",
-            "place": 2,
-            "source": ""
-          },
-          {
-            "wowId": 278236,
-            "name": "Robe of Withered Boughs",
-            "stats": "+30 Spell Power, +2% Hit Chance, +12 Int",
-            "place": 3,
-            "source": ""
-          },
-          {
-            "wowId": 278964,
-            "name": "Darlissa's Embrace",
-            "stats": "+30 Spell Power, +6 Spell Piercing, +19 Sta, +35 Spell Damage vs Demons",
-            "place": 4,
-            "source": ""
-          },
-          {
-            "wowId": 13314,
-            "name": "Alanna's Embrace",
-            "stats": "+23 Spell Power, +5 Spell Piercing, +20 Int",
-            "place": 5,
-            "source": ""
-          }
-        ],
-        "wrists": [
-          {
-            "wowId": 278210,
-            "name": "Moonwake Bands",
-            "stats": "+15 Spell Power, +1% Hit Chance, +12 Spi",
-            "place": 0,
-            "source": ""
-          },
-          {
-            "wowId": 280208,
-            "name": "Bracers of the Unmade King",
-            "stats": "+18 Spell Power, +3 Spell Piercing, +12 Int",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 19595,
-            "name": "Dryad's Wrist Bindings",
-            "stats": "+22 Spell Power, +8 Int, +7 Spi",
-            "place": 2,
-            "source": "Illiyana Moonblaze \u2014 Ashenvale \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Ashenvale",
-              "droppedBy": "Illiyana Moonblaze"
-            }
-          },
-          {
-            "wowId": 19595,
-            "name": "Dryad's Wrist Bindings",
-            "stats": "+22 Spell Power, +8 Int, +7 Spi",
-            "place": 3,
-            "source": "Kelm Hargunth \u2014 The Barrens \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 The Barrens",
-              "droppedBy": "Kelm Hargunth"
-            }
-          },
-          {
-            "wowId": 226929,
-            "name": "Sorcerer's Bindings",
-            "stats": "+4 Spell Piercing, +7 Spell Power, +10 Int",
-            "place": 4,
-            "source": ""
-          },
-          {
-            "wowId": 278505,
-            "name": "Shackles of Lost Sisters",
-            "stats": "+14 Spell Damage, +13 Spi, +15 Sta",
-            "place": 5,
-            "source": ""
-          },
-          {
-            "wowId": 18497,
-            "name": "Sublime Wristguards",
-            "stats": "+12 Spell Power, +10 Int, +6 Spi",
-            "place": 6,
-            "source": ""
-          }
-        ],
-        "hands": [
-          {
-            "wowId": 280451,
-            "name": "Manaflare Gloves",
-            "stats": "+15 Spell Power, +1.1% Hit Chance, +16 Int, +8 Nature Res",
-            "place": 0,
-            "source": ""
-          },
-          {
-            "wowId": 278971,
-            "name": "Gloves of Distant Self",
-            "stats": "+25 Spell Power, +1.5% Critical Strike Chance, +16 Int",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 226930,
-            "name": "Sorcerer's Gauntlets",
-            "stats": "+1% Hit Chance, +12 Spell Power, +14 Int",
-            "place": 2,
-            "source": ""
-          },
-          {
-            "wowId": 14146,
-            "name": "Gloves of Spell Mastery",
-            "stats": "+2% Critical Strike Chance, +9 Spell Power, +10 Int",
-            "place": 3,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 13253,
-            "name": "Hands of Power",
-            "stats": "+23 Spell Power, +9 Int, +8 Spi",
-            "place": 4,
-            "source": ""
-          },
-          {
-            "wowId": 278923,
-            "name": "Grips of Tortured Worlds",
-            "stats": "+1.5% Critical Strike Chance, +11 Spell Damage, +23 Int",
-            "place": 5,
-            "source": ""
-          }
-        ],
-        "waist": [
-          {
-            "wowId": 18405,
-            "name": "Belt of the Archmage",
-            "stats": "+20 Spell Power, +1% Critical Strike Chance, +16 Int",
-            "place": 0,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 278428,
-            "name": "Cincture of Possession",
-            "stats": "+15 Spell Power, +5 Spell Piercing, +16 Int",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 278986,
-            "name": "Defiance Waistcord",
-            "stats": "+11 Spell Damage, +1% Critical Strike Chance, +19 Spi",
-            "place": 2,
-            "source": ""
-          },
-          {
-            "wowId": 278272,
-            "name": "Belt of Restorative Gales",
-            "stats": "+20 Spell Damage, +15 Int, +15 Spi",
-            "place": 3,
-            "source": ""
-          },
-          {
-            "wowId": 272393,
-            "name": "Magician's Cord",
-            "stats": "+19 Spell Power, +24 Int, +12 Sta",
-            "place": 4,
-            "source": ""
-          },
-          {
-            "wowId": 279267,
-            "name": "Mana-infused Cord",
-            "stats": "+20 Arcane Damage, +18 Spi, +21 Sta",
-            "place": 5,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          }
-        ],
-        "legs": [
-          {
-            "wowId": 280453,
-            "name": "Manaflare Pants",
-            "stats": "+23 Spell Power, +5 Spell Piercing, +22 Int, +10 Nature Res",
-            "place": 0,
-            "source": ""
-          },
-          {
-            "wowId": 278970,
-            "name": "Legwraps of Gathering Flame",
-            "stats": "+15 Spell Damage, +1% Critical Strike Chance, +17 Int",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 278520,
-            "name": "Moonscribe Trousers",
-            "stats": "+26 Spell Power, +32 Int, +1% Hit Chance",
-            "place": 2,
-            "source": ""
-          },
-          {
-            "wowId": 22752,
-            "name": "Sentinel's Silk Leggings",
-            "stats": "+28 Spell Power, +19 Int, +10 Spi",
-            "place": 3,
-            "source": "Illiyana Moonblaze \u2014 Ashenvale \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Ashenvale",
-              "droppedBy": "Illiyana Moonblaze"
-            }
-          },
-          {
-            "wowId": 22747,
-            "name": "Outrider's Silk Leggings",
-            "stats": "+28 Spell Power, +19 Int, +10 Spi",
-            "place": 4,
-            "source": "Kelm Hargunth \u2014 The Barrens \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 The Barrens",
-              "droppedBy": "Kelm Hargunth"
-            }
-          },
-          {
-            "wowId": 278389,
-            "name": "Wildweave Pants",
-            "stats": "+27 Spell Power, +1.6% Hit Chance, +21 Int, +10 Fire Res",
-            "place": 5,
-            "source": ""
-          },
-          {
-            "wowId": 278934,
-            "name": "Dreadspun Legwraps",
-            "stats": "+21 Spell Power, +1.5% Hit Chance, +1% Critical Strike Chance, +12 Shadow Res",
-            "place": 6,
-            "source": ""
-          }
-        ],
-        "feet": [
-          {
-            "wowId": 280452,
-            "name": "Manaflare Boots",
-            "stats": "+28 Spell Power, +13 Int, +16 Sta, +8 Nature Res",
-            "place": 0,
-            "source": ""
-          },
-          {
-            "wowId": 278501,
-            "name": "Blackthorne Boots",
-            "stats": "+12 Spell Damage, +12 Int, +11 Spi",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 226931,
-            "name": "Sorcerer's Sandals",
-            "stats": "+21 Spell Power, +16 Int, +11 Spi",
-            "place": 2,
-            "source": ""
-          },
-          {
-            "wowId": 278455,
-            "name": "Footwraps of Serenity",
-            "stats": "+10 Spell Damage, +1% Critical Strike Chance, +18 Spi",
-            "place": 3,
-            "source": ""
-          },
-          {
-            "wowId": 278254,
-            "name": "Footwraps of the Fallen Watch",
-            "stats": "+19 Spell Power, +14 Int, +12 Spi, +19 Spell Damage vs Undead",
-            "place": 4,
-            "source": ""
-          },
-          {
-            "wowId": 278976,
-            "name": "Footpads of Final Judgment",
-            "stats": "+21 Spell Power, +19 Int, +8 Sta, +30 Spell Damage vs Humanoids",
-            "place": 5,
-            "source": ""
-          }
-        ],
-        "rings": [
-          {
-            "wowId": 278981,
-            "name": "Signet of Darkhallow",
-            "stats": "+16 Spell Power, +1.2% Hit Chance, +3 Spell Piercing",
-            "place": 0,
-            "source": ""
-          },
-          {
-            "wowId": 279499,
-            "name": "Paradox Band",
-            "stats": "+37 Arcane Damage, +10 Sta",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 275982,
-            "name": "Warden's Signet of Brilliance",
-            "stats": "+18 Spell Power, +1% Critical Strike Chance, +13 Sta",
-            "place": 2,
-            "source": "Nelanna Keeneye \u2014 Winterspring \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Winterspring",
-              "droppedBy": "Nelanna Keeneye"
-            }
-          },
-          {
-            "wowId": 12543,
-            "name": "Songstone of Ironforge",
-            "stats": "+18 Spell Power, +2 Spell Piercing, +7 Int",
-            "place": 3,
-            "source": ""
-          },
-          {
-            "wowId": 12545,
-            "name": "Eye of Orgrimmar",
-            "stats": "+18 Spell Power, +2 Spell Piercing, +7 Int",
-            "place": 4,
-            "source": ""
-          },
-          {
-            "wowId": 278498,
-            "name": "Astraea's Promise",
-            "stats": "+13 Spell Damage, +14 Spi, +11 Int",
-            "place": 5,
-            "source": ""
-          },
-          {
-            "wowId": 275977,
-            "name": "Watcher's Signet of Brilliance",
-            "stats": "+15 Spell Power, +1% Critical Strike Chance, +10 Sta",
-            "place": 6,
-            "source": "Nelanna Keeneye \u2014 Winterspring \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Winterspring",
-              "droppedBy": "Nelanna Keeneye"
-            }
-          },
-          {
-            "wowId": 278395,
-            "name": "Band of the Bound Wyrm",
-            "stats": "+1.3% Hit Chance, +15 Spell Power, +8 Sta, +28 Spell Damage vs Demons",
-            "place": 7,
-            "source": ""
-          }
-        ],
-        "trinkets": [
-          {
-            "wowId": 270276,
-            "name": "Cleansed Vilebranch Icon",
-            "stats": "+8 Spell Damage, +0.5% Critical Strike Chance",
-            "place": 0,
-            "source": ""
-          },
-          {
-            "wowId": 278304,
-            "name": "Prism of Duality",
-            "stats": "+1.2% Hit Chance",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 270225,
-            "name": "Jewel of the Guard Captain",
-            "stats": "+8 Spell Damage, +0.5% Critical Strike Chance",
-            "place": 2,
-            "source": ""
-          },
-          {
-            "wowId": 278304,
-            "name": "Prism of Duality",
-            "stats": "+1.2% Hit Chance",
-            "place": 3,
-            "source": ""
-          },
-          {
-            "wowId": 18468,
-            "name": "Royal Seal of Eldre'Thalas",
-            "stats": "+21 Arcane Damage, +4 MP5, +15 Nature Res",
-            "place": 4,
-            "source": ""
-          },
-          {
-            "wowId": 272438,
-            "name": "Weakness Analyzer",
-            "stats": "+18 Spell Power",
-            "place": 5,
-            "source": ""
-          },
-          {
-            "wowId": 12930,
-            "name": "Briarwood Reed",
-            "stats": "+15 Spell Damage",
-            "place": 6,
-            "source": ""
-          },
-          {
-            "wowId": 278990,
-            "name": "Left Tusk of Umbrinoth",
-            "stats": "+1.1% Hit Chance",
-            "place": 7,
-            "source": ""
-          },
-          {
-            "wowId": 219345,
-            "name": "Infernal Lasso",
-            "stats": "+8 Spell Power",
-            "place": 8,
-            "source": ""
-          }
-        ]
-      },
-      "mage:fire": {
-        "head": [
-          {
-            "wowId": 280455,
-            "name": "Manaflare Crown",
-            "stats": "+28 Spell Power, +1.1% Critical Strike Chance, +22 Int, +10 Nature Res",
-            "place": 0,
-            "source": ""
-          },
-          {
-            "wowId": 278615,
-            "name": "Crown of the Hollow Queen",
-            "stats": "+29 Spell Power, +1% Hit Chance, +18 Int",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 226935,
-            "name": "Sorcerer's Crown",
-            "stats": "+21 Spell Power, +25 Int, +1% Critical Strike Chance",
-            "place": 2,
-            "source": ""
-          },
-          {
-            "wowId": 278280,
-            "name": "Tempestwing Circlet",
-            "stats": "+20 Spell Power, +1.5% Critical Strike Chance, +28 Int",
-            "place": 3,
-            "source": ""
-          },
-          {
-            "wowId": 278247,
-            "name": "Hood of Twisted Renewal",
-            "stats": "+2% Critical Strike Chance, +22 Int, +10 Spell Damage",
-            "place": 4,
-            "source": ""
-          },
-          {
-            "wowId": 278940,
-            "name": "Circlet of Preserved Moments",
-            "stats": "+29 Spell Damage, +26 Int",
-            "place": 5,
-            "source": ""
-          }
-        ],
-        "neck": [
-          {
-            "wowId": 278495,
-            "name": "King's Covenant",
-            "stats": "+27 Spell Power, +1.1% Hit Chance, +6 Int",
-            "place": 0,
-            "source": ""
-          },
-          {
-            "wowId": 278546,
-            "name": "Shockseed Amulet",
-            "stats": "+15 Spell Power, +1% Critical Strike Chance, +3 Spell Piercing",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 22403,
-            "name": "Nacreous Shell Necklace",
-            "stats": "+1% Hit Chance, +9 Spell Power, +8 Int",
-            "place": 2,
-            "source": ""
-          },
-          {
-            "wowId": 18404,
-            "name": "Onyxia Tooth Pendant",
-            "stats": "+1% Hit Chance, +1% Critical Strike Chance, +8 Sta, +10 Fire Res",
-            "place": 3,
-            "source": ""
-          },
-          {
-            "wowId": 18404,
-            "name": "Onyxia Tooth Pendant",
-            "stats": "+1% Hit Chance, +1% Critical Strike Chance, +8 Sta, +10 Fire Res",
-            "place": 4,
-            "source": ""
-          },
-          {
-            "wowId": 278980,
-            "name": "Hunter's Trophy",
-            "stats": "+1.6% Hit Chance, +11 Sta, +33 Attack Power vs Humanoids",
-            "place": 5,
-            "source": ""
-          },
-          {
-            "wowId": 12103,
-            "name": "Star of Mystaria",
-            "stats": "+1.3% Hit Chance, +7 Int, +7 Spi",
-            "place": 6,
-            "source": ""
-          }
-        ],
-        "shoulders": [
-          {
-            "wowId": 278946,
-            "name": "Deepburn Mantle",
-            "stats": "+26 Spell Power, +1.5% Hit Chance, +1% Critical Strike Chance",
-            "place": 0,
-            "source": ""
-          },
-          {
-            "wowId": 280454,
-            "name": "Manaflare Mantle",
-            "stats": "+16 Spell Power, +1% Hit Chance, +4 Spell Piercing, +8 Nature Res",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 278441,
-            "name": "Dreamless Sky Epaulets",
-            "stats": "+1.4% Hit Chance, +21 Spell Power, +19 Int",
-            "place": 2,
-            "source": ""
-          },
-          {
-            "wowId": 19050,
-            "name": "Mantle of the Timbermaw",
-            "stats": "+17 Spell Power, +1% Critical Strike Chance, +13 Int",
-            "place": 3,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 278263,
-            "name": "Spritewing Mantle",
-            "stats": "+26 Int, +1% Critical Strike Chance, +10 Spell Damage",
-            "place": 4,
-            "source": ""
-          },
-          {
-            "wowId": 18681,
-            "name": "Burial Shawl",
-            "stats": "+20 Spell Power, +16 Int, +4 Sta",
-            "place": 5,
-            "source": ""
-          }
-        ],
-        "back": [
-          {
-            "wowId": 278270,
-            "name": "Decayer's Drape",
-            "stats": "+1% Hit Chance, +16 Spell Power, +5 Spell Piercing",
-            "place": 0,
-            "source": ""
-          },
-          {
-            "wowId": 278539,
-            "name": "Astral Veil",
-            "stats": "+19 Spell Power, +1.1% Hit Chance, +10 Int",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 272411,
-            "name": "Arcanoweave Cloak",
-            "stats": "+16 Spell Power, +1% Hit Chance, +8 Int",
-            "place": 2,
-            "source": ""
-          },
-          {
-            "wowId": 278917,
-            "name": "Drape of the Black March",
-            "stats": "+1.5% Critical Strike Chance, +9 Spell Damage, +6 Int",
-            "place": 3,
-            "source": ""
-          },
-          {
-            "wowId": 17078,
-            "name": "Sapphiron Drape",
-            "stats": "+18 Spell Power, +0.5% Critical Strike Chance, +11 Int, +6 Frost Res, +6 Arcane Res",
-            "place": 4,
-            "source": ""
-          },
-          {
-            "wowId": 18204,
-            "name": "Eskhandar's Pelt",
-            "stats": "+1% Hit Chance, +1% Critical Strike Chance, +10 Sta, +15 Attack Power vs Humanoids",
-            "place": 5,
-            "source": ""
-          }
-        ],
-        "chest": [
-          {
-            "wowId": 280450,
-            "name": "Manaflare Robes",
-            "stats": "+21 Spell Power, +1.2% Hit Chance, +1.1% Critical Strike Chance, +10 Nature Res",
-            "place": 0,
-            "source": ""
-          },
-          {
-            "wowId": 278236,
-            "name": "Robe of Withered Boughs",
-            "stats": "+2% Hit Chance, +30 Spell Power, +12 Int",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 14152,
-            "name": "Robe of the Archmage",
-            "stats": "+40 Spell Power, +1% Critical Strike Chance, +12 Int",
-            "place": 2,
-            "source": ""
-          },
-          {
-            "wowId": 278541,
-            "name": "Vest of Unshackled Beasts",
-            "stats": "+30 Spell Power, +5 Spell Piercing, +23 Int, +21 Spell Damage vs Humanoids",
-            "place": 3,
-            "source": ""
-          },
-          {
-            "wowId": 280057,
-            "name": "Robes of Dark Summons",
-            "stats": "+1.8% Hit Chance, +21 Spell Power, +14 Sta",
-            "place": 4,
-            "source": ""
-          },
-          {
-            "wowId": 13314,
-            "name": "Alanna's Embrace",
-            "stats": "+23 Spell Power, +5 Spell Piercing, +20 Int",
-            "place": 5,
-            "source": ""
-          }
-        ],
-        "wrists": [
-          {
-            "wowId": 279047,
-            "name": "Black Court Bindings",
-            "stats": "+33 Fire Damage, +1% Hit Chance, +10 Sta",
-            "place": 0,
-            "source": ""
-          },
-          {
-            "wowId": 280208,
-            "name": "Bracers of the Unmade King",
-            "stats": "+18 Spell Power, +3 Spell Piercing, +12 Int",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 278210,
-            "name": "Moonwake Bands",
-            "stats": "+1% Hit Chance, +15 Spell Power, +12 Spi",
-            "place": 2,
-            "source": ""
-          },
-          {
-            "wowId": 19595,
-            "name": "Dryad's Wrist Bindings",
-            "stats": "+22 Spell Power, +8 Int, +8 Sta",
-            "place": 3,
-            "source": "Illiyana Moonblaze \u2014 Ashenvale \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Ashenvale",
-              "droppedBy": "Illiyana Moonblaze"
-            }
-          },
-          {
-            "wowId": 19595,
-            "name": "Dryad's Wrist Bindings",
-            "stats": "+22 Spell Power, +8 Int, +8 Sta",
-            "place": 4,
-            "source": "Kelm Hargunth \u2014 The Barrens \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 The Barrens",
-              "droppedBy": "Kelm Hargunth"
-            }
-          },
-          {
-            "wowId": 226929,
-            "name": "Sorcerer's Bindings",
-            "stats": "+4 Spell Piercing, +7 Spell Power, +10 Int",
-            "place": 5,
-            "source": ""
-          },
-          {
-            "wowId": 272747,
-            "name": "Premier Knight-Captain's Silk Bracers",
-            "stats": "+12 Spell Power, +10 Int, +21 Sta",
-            "place": 6,
-            "source": ""
-          },
-          {
-            "wowId": 272503,
-            "name": "Premier Legionnaire's Magus Cuffs",
-            "stats": "+12 Spell Power, +10 Int, +21 Sta",
-            "place": 7,
-            "source": ""
-          }
-        ],
-        "hands": [
-          {
-            "wowId": 278971,
-            "name": "Gloves of Distant Self",
-            "stats": "+25 Spell Power, +1.5% Critical Strike Chance, +16 Int",
-            "place": 0,
-            "source": ""
-          },
-          {
-            "wowId": 278923,
-            "name": "Grips of Tortured Worlds",
-            "stats": "+1.5% Critical Strike Chance, +23 Int, +11 Spell Damage",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 280451,
-            "name": "Manaflare Gloves",
-            "stats": "+1.1% Hit Chance, +15 Spell Power, +16 Int, +8 Nature Res",
-            "place": 2,
-            "source": ""
-          },
-          {
-            "wowId": 14146,
-            "name": "Gloves of Spell Mastery",
-            "stats": "+2% Critical Strike Chance, +9 Spell Power, +10 Int",
-            "place": 3,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 18408,
-            "name": "Inferno Gloves",
-            "stats": "+33 Fire Damage, +9 Int",
-            "place": 4,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 20716,
-            "name": "Sandworm Skin Gloves",
-            "stats": "+27 Spell Power, +5 Int, +8 Sta",
-            "place": 5,
-            "source": ""
-          }
-        ],
-        "waist": [
-          {
-            "wowId": 18405,
-            "name": "Belt of the Archmage",
-            "stats": "+20 Spell Power, +1% Critical Strike Chance, +16 Int",
-            "place": 0,
-            "source": "Tailoring",
-            "resolvedSource": {
-              "sourceType": "crafting",
-              "location": "Crafting (Tailoring)",
-              "droppedBy": "Tailoring"
-            }
-          },
-          {
-            "wowId": 278428,
-            "name": "Cincture of Possession",
-            "stats": "+15 Spell Power, +5 Spell Piercing, +16 Int",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 272393,
-            "name": "Magician's Cord",
-            "stats": "+19 Spell Power, +24 Int, +12 Sta",
-            "place": 2,
-            "source": ""
-          },
-          {
-            "wowId": 278986,
-            "name": "Defiance Waistcord",
-            "stats": "+1% Critical Strike Chance, +11 Spell Damage, +12 Int",
-            "place": 3,
-            "source": ""
-          },
-          {
-            "wowId": 278659,
-            "name": "Webwoven Sash",
-            "stats": "+1% Hit Chance, +13 Spell Power, +16 Int, +28 Spell Damage vs Beasts",
-            "place": 4,
-            "source": ""
-          },
-          {
-            "wowId": 20047,
-            "name": "Highlander's Cloth Girdle",
-            "stats": "+14 Spell Power, +1% Critical Strike Chance, +6 Int",
-            "place": 5,
-            "source": "Samuel Hawke \u2014 Arathi Highlands \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Arathi Highlands",
-              "droppedBy": "Samuel Hawke"
-            }
-          },
-          {
-            "wowId": 20163,
-            "name": "Defiler's Cloth Girdle",
-            "stats": "+14 Spell Power, +1% Critical Strike Chance, +6 Int",
-            "place": 6,
-            "source": "Rutherford Twing \u2014 Arathi Highlands \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Arathi Highlands",
-              "droppedBy": "Rutherford Twing"
-            }
-          }
-        ],
-        "legs": [
-          {
-            "wowId": 280453,
-            "name": "Manaflare Pants",
-            "stats": "+23 Spell Power, +5 Spell Piercing, +22 Int, +10 Nature Res",
-            "place": 0,
-            "source": ""
-          },
-          {
-            "wowId": 278970,
-            "name": "Legwraps of Gathering Flame",
-            "stats": "+15 Spell Damage, +1% Critical Strike Chance, +17 Int",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 278520,
-            "name": "Moonscribe Trousers",
-            "stats": "+26 Spell Power, +32 Int, +1% Hit Chance",
-            "place": 2,
-            "source": ""
-          },
-          {
-            "wowId": 278934,
-            "name": "Dreadspun Legwraps",
-            "stats": "+1.5% Hit Chance, +21 Spell Power, +1% Critical Strike Chance, +12 Shadow Res",
-            "place": 3,
-            "source": ""
-          },
-          {
-            "wowId": 278389,
-            "name": "Wildweave Pants",
-            "stats": "+27 Spell Power, +1.6% Hit Chance, +21 Int, +10 Fire Res",
-            "place": 4,
-            "source": ""
-          },
-          {
-            "wowId": 22752,
-            "name": "Sentinel's Silk Leggings",
-            "stats": "+28 Spell Power, +19 Int, +23 Sta",
-            "place": 5,
-            "source": "Illiyana Moonblaze \u2014 Ashenvale \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Ashenvale",
-              "droppedBy": "Illiyana Moonblaze"
-            }
-          },
-          {
-            "wowId": 22747,
-            "name": "Outrider's Silk Leggings",
-            "stats": "+28 Spell Power, +19 Int, +23 Sta",
-            "place": 6,
-            "source": "Kelm Hargunth \u2014 The Barrens \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 The Barrens",
-              "droppedBy": "Kelm Hargunth"
-            }
-          }
-        ],
-        "feet": [
-          {
-            "wowId": 280452,
-            "name": "Manaflare Boots",
-            "stats": "+28 Spell Power, +13 Int, +16 Sta, +8 Nature Res",
-            "place": 0,
-            "source": ""
-          },
-          {
-            "wowId": 278501,
-            "name": "Blackthorne Boots",
-            "stats": "+12 Spell Damage, +12 Int, +12 Sta",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 278976,
-            "name": "Footpads of Final Judgment",
-            "stats": "+21 Spell Power, +19 Int, +8 Sta, +30 Spell Damage vs Humanoids",
-            "place": 2,
-            "source": ""
-          },
-          {
-            "wowId": 226931,
-            "name": "Sorcerer's Sandals",
-            "stats": "+21 Spell Power, +16 Int, +12 Sta",
-            "place": 3,
-            "source": ""
-          },
-          {
-            "wowId": 278455,
-            "name": "Footwraps of Serenity",
-            "stats": "+1% Critical Strike Chance, +10 Spell Damage, +11 Int",
-            "place": 4,
-            "source": ""
-          },
-          {
-            "wowId": 278254,
-            "name": "Footwraps of the Fallen Watch",
-            "stats": "+19 Spell Power, +14 Int, +14 Sta, +19 Spell Damage vs Undead",
-            "place": 5,
-            "source": ""
-          }
-        ],
-        "rings": [
-          {
-            "wowId": 278981,
-            "name": "Signet of Darkhallow",
-            "stats": "+1.2% Hit Chance, +16 Spell Power, +3 Spell Piercing",
-            "place": 0,
-            "source": ""
-          },
-          {
-            "wowId": 278395,
-            "name": "Band of the Bound Wyrm",
-            "stats": "+1.3% Hit Chance, +15 Spell Power, +8 Sta, +28 Spell Damage vs Demons",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 272406,
-            "name": "Channeler's Ring",
-            "stats": "+1% Hit Chance, +9 Spell Power, +14 Int",
-            "place": 2,
-            "source": ""
-          },
-          {
-            "wowId": 275982,
-            "name": "Warden's Signet of Brilliance",
-            "stats": "+18 Spell Power, +1% Critical Strike Chance, +13 Sta",
-            "place": 3,
-            "source": "Nelanna Keeneye \u2014 Winterspring \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Winterspring",
-              "droppedBy": "Nelanna Keeneye"
-            }
-          },
-          {
-            "wowId": 22339,
-            "name": "Rune Band of Wizardry",
-            "stats": "+1% Hit Chance, +13 Spell Power, +7 Sta, +7 Arcane Res",
-            "place": 4,
-            "source": ""
-          },
-          {
-            "wowId": 19325,
-            "name": "Don Julio's Band",
-            "stats": "+1% Hit Chance, +1% Critical Strike Chance, +10 Sta",
-            "place": 5,
-            "source": "Thanthaldis Snowgleam \u2014 Alterac Mountains \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Alterac Mountains",
-              "droppedBy": "Thanthaldis Snowgleam"
-            }
-          },
-          {
-            "wowId": 19325,
-            "name": "Don Julio's Band",
-            "stats": "+1% Hit Chance, +1% Critical Strike Chance, +10 Sta",
-            "place": 6,
-            "source": "Jekyll Flandring \u2014 Alterac Mountains \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Alterac Mountains",
-              "droppedBy": "Jekyll Flandring"
-            }
-          },
-          {
-            "wowId": 275977,
-            "name": "Watcher's Signet of Brilliance",
-            "stats": "+15 Spell Power, +1% Critical Strike Chance, +10 Sta",
-            "place": 7,
-            "source": "Nelanna Keeneye \u2014 Winterspring \u00b7 Vendor",
-            "resolvedSource": {
-              "sourceType": "vendor",
-              "location": "Vendor \u2014 Winterspring",
-              "droppedBy": "Nelanna Keeneye"
-            }
-          }
-        ],
-        "trinkets": [
-          {
-            "wowId": 270276,
-            "name": "Cleansed Vilebranch Icon",
-            "stats": "+8 Spell Damage, +0.5% Critical Strike Chance",
-            "place": 0,
-            "source": ""
-          },
-          {
-            "wowId": 278304,
-            "name": "Prism of Duality",
-            "stats": "+1.2% Hit Chance",
-            "place": 1,
-            "source": ""
-          },
-          {
-            "wowId": 270225,
-            "name": "Jewel of the Guard Captain",
-            "stats": "+8 Spell Damage, +0.5% Critical Strike Chance",
-            "place": 2,
-            "source": ""
-          },
-          {
-            "wowId": 278304,
-            "name": "Prism of Duality",
-            "stats": "+1.2% Hit Chance",
-            "place": 3,
-            "source": ""
-          },
-          {
-            "wowId": 272438,
-            "name": "Weakness Analyzer",
-            "stats": "+18 Spell Power",
-            "place": 4,
-            "source": ""
-          },
-          {
-            "wowId": 278990,
-            "name": "Left Tusk of Umbrinoth",
-            "stats": "+1.1% Hit Chance",
-            "place": 5,
-            "source": ""
-          },
-          {
-            "wowId": 13213,
-            "name": "Smolderweb's Eye",
-            "stats": "+1% Hit Chance, +5 Nature Res",
-            "place": 6,
-            "source": ""
-          },
-          {
-            "wowId": 12930,
-            "name": "Briarwood Reed",
-            "stats": "+15 Spell Damage",
-            "place": 7,
-            "source": ""
-          },
-          {
-            "wowId": 278975,
-            "name": "Inverted Stopwatch",
-            "stats": "+1.5% Haste",
-            "place": 8,
-            "source": ""
-          }
-        ]
-      },
+      "mage:arcane": {},
+      "mage:fire": {},
       "mage:frost": {},
       "paladin:holy": {},
       "paladin:protection": {},
